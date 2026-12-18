@@ -174,8 +174,34 @@ td.hora{color:#ffd60a;font-weight:bold;white-space:nowrap;width:128px}
 
 <div class="promo-cartao">
 <h3>🏆 Ganhadores</h3>
-<p>Quando sair um ganhador, o nome dele aparece aqui, com o CPF escondido no meio.</p>
+<div id="listaGanhadoresPagina"><p>Quando sair um ganhador, o nome dele aparece aqui, com o CPF escondido no meio.</p></div>
+<button class="promo-botao" type="button" id="btnAtualizarGanhadoresPagina">🔄 Atualizar ganhadores</button>
 </div>
+<script>
+(function(){
+  function esc(t){return String(t||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
+  function valida(d){var itens=d&&(d.ganhadores||d);if(!Array.isArray(itens))return null;
+    return itens.filter(function(g){return g&&g.nome&&/^\d{3}\.\*\*\*\.\*\*\*-\d{3}$/.test(String(g.cpf||"").trim());})
+    .map(function(g){return{titulo:String(g.titulo||g.promocao||"Promoção da Rádio RS").slice(0,90),
+      nome:String(g.nome).trim().slice(0,60),bairro:String(g.bairro||"").trim().slice(0,40),
+      cidade:String(g.cidade||"").trim().slice(0,40),cpf:String(g.cpf).trim(),
+      data:String(g.data||"").slice(0,30)};});}
+  function desenha(lista){var a=document.getElementById("listaGanhadoresPagina");if(!a)return;
+    if(!lista||!lista.length){a.innerHTML="<p>Quando sair um ganhador, o nome dele aparece aqui, com o CPF escondido no meio.</p>";return;}
+    a.innerHTML=lista.map(function(g){var lugar=[g.bairro,g.cidade].filter(Boolean).join(", ");
+      return "<p>🏆 <b>"+esc(g.nome)+"</b><br>"+esc(g.titulo)+"<br>CPF "+esc(g.cpf)+
+      (lugar?" • "+esc(lugar):"")+(g.data?"<br>Sorteio em "+esc(g.data):"")+"</p>";}).join("");}
+  function guardados(){try{return valida(JSON.parse(localStorage.getItem("radio-rs-ganhadores")||"null"))||[];}catch(e){return[];}}
+  function atualizar(){desenha(guardados());
+    fetch("ganhadores.json",{cache:"no-store"}).then(function(r){if(!r.ok)throw 0;return r.json();})
+    .then(function(d){var l=valida(d);if(!l)throw 0;
+      try{localStorage.setItem("radio-rs-ganhadores",JSON.stringify({ganhadores:l}));}catch(e){}
+      desenha(l);}).catch(function(){});}
+  var b=document.getElementById("btnAtualizarGanhadoresPagina");
+  if(b)b.addEventListener("click",atualizar);
+  atualizar();
+})();
+</script>
 </section>
 
 <section class="onde" aria-labelledby="onde-ouvir">
