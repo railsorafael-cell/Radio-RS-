@@ -1,0 +1,93 @@
+{
+  "descricao": "Lista das músicas da pastinha Música do DJ da Rádio RS, para escolher no pedido. Atualizar este arquivo para a lista mudar no aplicativo do ouvinte sem instalar de novo.",
+  "cantores": [
+    {
+      "cantor": "Rick e Renner",
+      "musicas": [
+        {
+          "titulo": "A Força do Amor",
+          "arquivo": "a-forca-do-amor.m4a"
+        }
+      ]
+    },
+    {
+      "cantor": "Teodoro e Sampaio",
+      "musicas": [
+        {
+          "titulo": "Afogar o Ganso",
+          "arquivo": "afogar-o-ganso.m4a"
+        },
+        {
+          "titulo": "Cidade Grande",
+          "arquivo": "cidade-grande.m4a"
+        }
+      ]
+    },
+    {
+      "cantor": "Trio Parada Dura",
+      "musicas": [
+        {
+          "titulo": "Avião das Nove",
+          "arquivo": "aviao-das-nove.m4a"
+        },
+        {
+          "titulo": "Barco de Papel",
+          "arquivo": "barco-de-papel.m4a"
+        },
+        {
+          "titulo": "Castelo de Amor",
+          "arquivo": "castelo-de-amor.m4a"
+        },
+        {
+          "titulo": "Uma Vez por Mês",
+          "arquivo": "uma-vez-por-mes.m4a"
+        }
+      ]
+    },
+    {
+      "cantor": "Outras músicas da Rádio RS",
+      "musicas": [
+        {
+          "titulo": "Agarradinho",
+          "arquivo": "agarradinho.m4a"
+        },
+        {
+          "titulo": "Alô Mulherada",
+          "arquivo": "alo-mulherada.m4a"
+        },
+        {
+          "titulo": "Ao Lado de Deus",
+          "arquivo": "ao-lado-de-deus.m4a"
+        },
+        {
+          "titulo": "Apaixonado por Você",
+          "arquivo": "apaixonado-por-voce.m4a"
+        },
+        {
+          "titulo": "Arrependido",
+          "arquivo": "arrependido.m4a"
+        },
+        {
+          "titulo": "Barquinha de Ouro",
+          "arquivo": "barquinha-de-ouro.m4a"
+        },
+        {
+          "titulo": "Campeão do Milênio",
+          "arquivo": "campeao-do-milenio.m4a"
+        },
+        {
+          "titulo": "Cheirinho de Mulher",
+          "arquivo": "cheirinho-de-mulher.m4a"
+        },
+        {
+          "titulo": "Conta pra Ela",
+          "arquivo": "conta-pra-ela.m4a"
+        },
+        {
+          "titulo": "Vida da Fazenda",
+          "arquivo": "vida-da-fazenda.m4a"
+        }
+      ]
+    }
+  ]
+}
