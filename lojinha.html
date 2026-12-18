@@ -18,14 +18,17 @@ h2{color:#0a2a6b;font-size:26px}.grade{display:grid;grid-template-columns:1fr 1f
 .card h3{margin:4px 0;font-size:21px;min-height:50px}.preco{color:#ffe600;font-size:28px;font-weight:900;text-shadow:0 1px 2px #0008}
 button{background:#0a2a6b;color:#fff;border:0;border-radius:12px;padding:14px 18px;font-size:20px;font-weight:700;width:100%;cursor:pointer;margin-top:10px}
 button.verde{background:#1faa4d}button.amarelo{background:#ffc400;color:#123}
+a.baixar{display:block;background:#1faa4d;color:#fff;text-align:center;text-decoration:none;border-radius:12px;padding:18px;font-size:24px;font-weight:900;margin-top:10px}
 label{font-size:19px;font-weight:700;color:#0a2a6b;display:block;margin:14px 0 6px}
 input,select{width:100%;padding:15px;font-size:20px;border:2px solid #0a2a6b;border-radius:12px}
 .aviso{background:#fff3cd;border:2px solid #ffc400;border-radius:12px;padding:14px;font-size:18px;margin:16px 0}
 .ok{background:#d9f7df;border:2px solid #1faa4d;border-radius:12px;padding:16px;font-size:20px;display:none}
 footer{color:#fff;text-align:center;padding:18px;font-size:17px}</style></head><body>
 <header><img class="logo" src="lojinha-logo.jpg" alt="Rádio RS Pará de Minas"><h1>Lojinha <span>RÁDIO RS</span></h1><p>Pará de Minas e região</p></header>
-<main><button class="amarelo" id="btnInstalar" style="font-size:23px;padding:18px">📲 Instalar aplicativo da lojinha</button>
-<div class="aviso" id="comoInstalar" style="display:none"><b>Se você abriu dentro do Instagram, não instala.</b> Abra esta página no <b>Chrome</b> para instalar: copie o link da lojinha, cole no Chrome, toque nos <b>três pontinhos</b> e depois em <b>Instalar aplicativo</b> ou <b>Adicionar à tela inicial</b>. Aí a lojinha fica no seu celular como aplicativo, com o desenho da Rádio RS.</div>
+<main><a class="baixar" href="lojinha-cliente.apk" download>📲 Baixar aplicativo da lojinha</a>
+<div class="aviso"><b>Para instalar:</b> toque no botão verde aqui em cima, espere baixar e toque no arquivo baixado. Se o celular perguntar, toque em <b>Instalar</b> e permita instalar deste lugar. Pronto: a lojinha fica no seu celular com o desenho da Rádio RS.</div>
+<button class="amarelo" id="btnInstalar" style="font-size:21px;padding:16px">Ou instalar pelo Chrome</button>
+<div class="aviso" id="comoInstalar" style="display:none"><b>Se você abriu dentro do Instagram, esse jeito não instala.</b> Use o botão verde <b>Baixar aplicativo da lojinha</b> aqui em cima, ou abra esta página no <b>Chrome</b>: copie o link da lojinha, cole no Chrome, toque nos <b>três pontinhos</b> e depois em <b>Instalar aplicativo</b> ou <b>Adicionar à tela inicial</b>.</div>
 <h2>Nossos produtos</h2><p style="font-size:19px">Escolha o produto e toque em <b>Pedir</b>.</p>
 <div class="grade"><div class="card"><h3>Caneca</h3><div class="preco">R$ 45,00</div><button onclick="escolher('Caneca',45)">Pedir</button></div><div class="card"><h3>Camiseta</h3><div class="preco">R$ 65,00</div><button onclick="escolher('Camiseta',65)">Pedir</button></div><div class="card"><h3>Adesivo</h3><div class="preco">R$ 10,00</div><button onclick="escolher('Adesivo',10)">Pedir</button></div><div class="card"><h3>Chaveirinho</h3><div class="preco">R$ 15,00</div><button onclick="escolher('Chaveirinho',15)">Pedir</button></div><div class="card"><h3>Calendário 2027</h3><div class="preco">R$ 25,00</div><button onclick="escolher('Calendário 2027',25)">Pedir</button></div><div class="card"><h3>Placa de Pix</h3><div class="preco">R$ 30,00</div><button onclick="escolher('Placa de Pix',30)">Pedir</button></div><div class="card"><h3>Kit caneca + adesivo</h3><div class="preco">R$ 50,00</div><button onclick="escolher('Kit caneca + adesivo',50)">Pedir</button></div></div>
 <div class="aviso">Feito sob encomenda. Pagamento no <b>Pix antes</b> de mandar fazer.</div>

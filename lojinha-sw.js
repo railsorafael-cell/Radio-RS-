@@ -1,4 +1,4 @@
-const CACHE="lojinha-radio-rs-v2";
+const CACHE="lojinha-radio-rs-v3";
 const ARQUIVOS=["./lojinha.html","./lojinha.webmanifest","./lojinha-logo.jpg","./lojinha-icone-192.png","./lojinha-icone-512.png","./lojinha-icone-maskable-512.png","./lojinha-icone-180.png"];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ARQUIVOS)).then(()=>self.skipWaiting()));});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});
