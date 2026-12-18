@@ -128,29 +128,62 @@ td.hora{color:#ffd60a;font-weight:bold;white-space:nowrap;width:128px}
 
 <section class="promo" aria-labelledby="promocoes">
 <h2 id="promocoes">🎁 Promoções da Rádio RS</h2>
-<p class="texto">Participe das promoções com produtos da <strong>Lojinha Rádio RS</strong>. Cada promoção vale enquanto estiver aberta aqui na página e no aplicativo. Faça seu cadastro e boa sorte! O ganhador é avisado no WhatsApp e aparece na parte de ganhadores, com o CPF escondido no meio.</p>
+<p class="texto">Participe das promoções com produtos da <strong>Lojinha Rádio RS</strong>. Você pode se cadastrar em quantas promoções quiser. Vale esta semana, de domingo a sábado. Domingo às 00:00 o cadastro abre de novo para a nova semana. Se o sorteio de uma promoção sair durante a semana, no outro dia o cadastro dela abre de novo. O ganhador é avisado no WhatsApp e aparece na parte de ganhadores, com o prêmio que ganhou e o CPF escondido no meio.</p>
 
 <div class="promo-cartao">
 <img src="promo-caneca.jpg" alt="Caneca da Rádio RS">
 <h3>Concorra a uma caneca da Rádio RS</h3>
 <p>Prêmio: <strong>uma caneca da Rádio RS</strong> • <span class="promo-preco">R$ 45 na Lojinha</span></p>
-<p>Faça seu cadastro aqui embaixo e já está participando.</p>
+<p>Vale esta semana, de domingo a sábado. Domingo às 00:00 abre de novo.</p>
 <button class="promo-botao" type="button" data-abrir-promo="caneca">🎁 Participar</button>
+</div>
+
+<div class="promo-cartao">
+<img src="promo-camiseta.jpg" alt="Camiseta da Rádio RS">
+<h3>Concorra a uma camiseta da Rádio RS</h3>
+<p>Prêmio: <strong>uma camiseta da Rádio RS</strong> • <span class="promo-preco">R$ 65 na Lojinha</span></p>
+<p>Vale esta semana, de domingo a sábado. Domingo às 00:00 abre de novo.</p>
+<button class="promo-botao" type="button" data-abrir-promo="camiseta">🎁 Participar</button>
+</div>
+
+<div class="promo-cartao">
+<img src="promo-adesivo-produto.jpg" alt="Adesivo da Rádio RS">
+<h3>Concorra a um adesivo da Rádio RS</h3>
+<p>Prêmio: <strong>um adesivo da Rádio RS</strong> • <span class="promo-preco">R$ 10 na Lojinha</span></p>
+<p>Vale esta semana, de domingo a sábado. Domingo às 00:00 abre de novo.</p>
+<button class="promo-botao" type="button" data-abrir-promo="adesivo">🎁 Participar</button>
 </div>
 
 <div class="promo-cartao">
 <img src="promo-chaveirinho.jpg" alt="Chaveirinho da Rádio RS">
 <h3>Concorra a um chaveirinho da Rádio RS</h3>
 <p>Prêmio: <strong>um chaveirinho da Rádio RS</strong> • <span class="promo-preco">R$ 15 na Lojinha</span></p>
-<p>Faça seu cadastro aqui embaixo e já está participando.</p>
+<p>Vale esta semana, de domingo a sábado. Domingo às 00:00 abre de novo.</p>
 <button class="promo-botao" type="button" data-abrir-promo="chaveirinho">🎁 Participar</button>
 </div>
 
 <div class="promo-cartao">
-<img src="promo-adesivo.jpg" alt="Adesivo da Rádio RS">
-<h3>Kit caneca + adesivo da Rádio RS</h3>
-<p><span class="promo-preco">R$ 50 na Lojinha</span></p>
-<p>Quer garantir o seu sem esperar sorteio? Peça na Lojinha Rádio RS.</p>
+<img src="promo-calendario.jpg" alt="Calendário 2027 da Rádio RS">
+<h3>Concorra a um calendário 2027 da Rádio RS</h3>
+<p>Prêmio: <strong>um calendário 2027 da Rádio RS</strong> • <span class="promo-preco">R$ 25 na Lojinha</span></p>
+<p>Vale esta semana, de domingo a sábado. Domingo às 00:00 abre de novo.</p>
+<button class="promo-botao" type="button" data-abrir-promo="calendario">🎁 Participar</button>
+</div>
+
+<div class="promo-cartao">
+<img src="promo-placa-pix.jpg" alt="Placa de Pix da Rádio RS">
+<h3>Concorra a uma placa de Pix da Rádio RS</h3>
+<p>Prêmio: <strong>uma placa de Pix da Rádio RS</strong> • <span class="promo-preco">R$ 30 na Lojinha</span></p>
+<p>Vale esta semana, de domingo a sábado. Domingo às 00:00 abre de novo.</p>
+<button class="promo-botao" type="button" data-abrir-promo="placa-pix">🎁 Participar</button>
+</div>
+
+<div class="promo-cartao">
+<img src="promo-adesivo.jpg" alt="Kit caneca e adesivo da Rádio RS">
+<h3>Concorra ao kit caneca + adesivo da Rádio RS</h3>
+<p>Prêmio: <strong>kit caneca + adesivo da Rádio RS</strong> • <span class="promo-preco">R$ 50 na Lojinha</span></p>
+<p>Vale esta semana, de domingo a sábado. Domingo às 00:00 abre de novo.</p>
+<button class="promo-botao" type="button" data-abrir-promo="kit">🎁 Participar</button>
 <a class="promo-botao" href="lojinha.html">🛍️ Pedir na lojinha</a>
 </div>
 
@@ -183,13 +216,15 @@ td.hora{color:#ffd60a;font-weight:bold;white-space:nowrap;width:128px}
   function valida(d){var itens=d&&(d.ganhadores||d);if(!Array.isArray(itens))return null;
     return itens.filter(function(g){return g&&g.nome&&/^\d{3}\.\*\*\*\.\*\*\*-\d{3}$/.test(String(g.cpf||"").trim());})
     .map(function(g){return{titulo:String(g.titulo||g.promocao||"Promoção da Rádio RS").slice(0,90),
+      premio:String(g.premio||"").slice(0,90),
       nome:String(g.nome).trim().slice(0,60),bairro:String(g.bairro||"").trim().slice(0,40),
       cidade:String(g.cidade||"").trim().slice(0,40),cpf:String(g.cpf).trim(),
       data:String(g.data||"").slice(0,30)};});}
   function desenha(lista){var a=document.getElementById("listaGanhadoresPagina");if(!a)return;
     if(!lista||!lista.length){a.innerHTML="<p>Quando sair um ganhador, o nome dele aparece aqui, com o CPF escondido no meio.</p>";return;}
     a.innerHTML=lista.map(function(g){var lugar=[g.bairro,g.cidade].filter(Boolean).join(", ");
-      return "<p>🏆 <b>"+esc(g.nome)+"</b><br>"+esc(g.titulo)+"<br>CPF "+esc(g.cpf)+
+      return "<p>🏆 <b>"+esc(g.nome)+"</b><br>"+esc(g.titulo)+
+      (g.premio?"<br>🎁 Prêmio que ganhou: <b>"+esc(g.premio)+"</b>":"")+"<br>CPF "+esc(g.cpf)+
       (lugar?" • "+esc(lugar):"")+(g.data?"<br>Sorteio em "+esc(g.data):"")+"</p>";}).join("");}
   function guardados(){try{return valida(JSON.parse(localStorage.getItem("radio-rs-ganhadores")||"null"))||[];}catch(e){return[];}}
   function atualizar(){desenha(guardados());
@@ -277,8 +312,60 @@ t.onplay=function(){b.textContent='⏸ PARAR';};
    enviar; só três primeiros e três últimos dígitos saem daqui. */
 var PROMO_TITULOS = {
   caneca: "Concorra a uma caneca da Rádio RS",
-  chaveirinho: "Concorra a um chaveirinho da Rádio RS"
+  camiseta: "Concorra a uma camiseta da Rádio RS",
+  adesivo: "Concorra a um adesivo da Rádio RS",
+  chaveirinho: "Concorra a um chaveirinho da Rádio RS",
+  calendario: "Concorra a um calendário 2027 da Rádio RS",
+  "placa-pix": "Concorra a uma placa de Pix da Rádio RS",
+  kit: "Concorra ao kit caneca + adesivo da Rádio RS"
 };
+var PROMO_PREMIOS = {
+  caneca: "Uma caneca da Rádio RS", camiseta: "Uma camiseta da Rádio RS",
+  adesivo: "Um adesivo da Rádio RS",
+  chaveirinho: "Um chaveirinho da Rádio RS",
+  calendario: "Um calendário 2027 da Rádio RS",
+  "placa-pix": "Uma placa de Pix da Rádio RS",
+  kit: "Kit caneca + adesivo da Rádio RS"
+};
+function chaveSemanaPagina(agora) {
+  var d = agora instanceof Date ? agora : new Date(agora || Date.now());
+  var partes = {};
+  new Intl.DateTimeFormat("en-US", { timeZone: "America/Sao_Paulo",
+    year: "numeric", month: "2-digit", day: "2-digit", weekday: "short" })
+    .formatToParts(d).forEach(function (x) { partes[x.type] = x.value; });
+  var dias = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
+  return new Date(Date.UTC(+partes.year, +partes.month - 1,
+    +partes.day - (dias[partes.weekday] || 0))).toISOString().slice(0, 10);
+}
+function hojeChavePagina() {
+  var partes = {};
+  new Intl.DateTimeFormat("en-US", { timeZone: "America/Sao_Paulo",
+    year: "numeric", month: "2-digit", day: "2-digit" })
+    .formatToParts(new Date()).forEach(function (x) { partes[x.type] = x.value; });
+  return partes.year + "-" + partes.month + "-" + partes.day;
+}
+function rodadaPagina(promocaoId) {
+  var maior = "";
+  try {
+    var dados = JSON.parse(localStorage.getItem("radio-rs-ganhadores") || "null");
+    ((dados && dados.ganhadores) || []).forEach(function (g) {
+      if (g.promocao !== promocaoId) return;
+      var m = String(g.data || "").match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+      var chave = m ? m[3] + "-" + m[2] + "-" + m[1] : "";
+      if (chave > maior) maior = chave;
+    });
+  } catch (e) {}
+  if (maior && hojeChavePagina() > maior) return maior;
+  return chaveSemanaPagina();
+}
+function jaParticipouPagina(promocaoId) {
+  try {
+    var reg = JSON.parse(localStorage.getItem(
+      "radio-rs-promocao-" + promocaoId) || "null");
+    return !!(reg && reg.semana === chaveSemanaPagina() &&
+      reg.rodada === rodadaPagina(promocaoId));
+  } catch (e) { return false; }
+}
 var promoAbertaPagina = "";
 function esconderCpfPagina(cpf) {
   var d = String(cpf || "").replace(/\D/g, "");
@@ -294,8 +381,8 @@ Array.prototype.forEach.call(document.querySelectorAll("[data-abrir-promo]"), fu
       "Cadastro: " + PROMO_TITULOS[promoAbertaPagina];
     caixa.style.display = "block";
     try {
-      if (localStorage.getItem("radio-rs-promocao-" + promoAbertaPagina)) {
-        estado.textContent = "✅ Você já está participando desta promoção. Boa sorte!";
+      if (jaParticipouPagina(promoAbertaPagina)) {
+        estado.textContent = "✅ Você já está participando desta promoção! Depois do sorteio, no outro dia o cadastro abre de novo. Você pode participar das outras promoções também.";
       } else { estado.textContent = ""; }
     } catch (e) {}
     caixa.scrollIntoView();
@@ -310,8 +397,8 @@ document.getElementById("btnParticiparPagina").addEventListener("click", functio
   var bairro = document.getElementById("promoBairroPagina").value.trim().slice(0, 40);
   if (!promoAbertaPagina) { estado.textContent = "⚠️ Escolha uma promoção aqui em cima."; return; }
   try {
-    if (localStorage.getItem("radio-rs-promocao-" + promoAbertaPagina)) {
-      estado.textContent = "✅ Você já está participando desta promoção. Boa sorte!";
+    if (jaParticipouPagina(promoAbertaPagina)) {
+      estado.textContent = "✅ Você já está participando desta promoção! Depois do sorteio, no outro dia o cadastro abre de novo. Você pode participar das outras promoções também.";
       return;
     }
   } catch (e) {}
@@ -325,12 +412,17 @@ document.getElementById("btnParticiparPagina").addEventListener("click", functio
     method: "POST",
     headers: { "Content-Type": "text/plain; charset=utf-8" },
     body: JSON.stringify({ tipo: "promocao", promocao: promoAbertaPagina,
-      titulo: PROMO_TITULOS[promoAbertaPagina], nome: nome, cpf: cpf,
+      titulo: PROMO_TITULOS[promoAbertaPagina],
+      premio: PROMO_PREMIOS[promoAbertaPagina],
+      semana: chaveSemanaPagina(), rodada: rodadaPagina(promoAbertaPagina),
+      nome: nome, cpf: cpf,
       whatsapp: whats, cidade: cidade, bairro: bairro })
   }).then(function (r) {
     if (!r.ok) throw new Error("sem resposta");
-    try { localStorage.setItem("radio-rs-promocao-" + promoAbertaPagina, "1"); } catch (e) {}
-    estado.textContent = "✅ Você está participando! Boa sorte! Fique ligado na Rádio RS para saber quem ganhou.";
+    try { localStorage.setItem("radio-rs-promocao-" + promoAbertaPagina,
+      JSON.stringify({ semana: chaveSemanaPagina(),
+        rodada: rodadaPagina(promoAbertaPagina) })); } catch (e) {}
+    estado.textContent = "✅ Você está participando! Boa sorte! Você pode se cadastrar nas outras promoções também, quantas quiser.";
   }).catch(function () {
     estado.textContent = "📵 Não deu para enviar agora. Confira a internet e tente de novo.";
   });
