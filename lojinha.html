@@ -1,0 +1,86 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lojinha Rádio RS</title><style>*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#0a2a6b;color:#123}
+header{background:#0a2a6b;color:#fff;text-align:center;padding:22px 12px;border-bottom:6px solid #ffc400}
+header h1{margin:0;font-size:34px}header h1 span{color:#ffc400}header p{font-size:18px;margin:6px 0 0}
+main{max-width:640px;margin:0 auto;padding:16px;background:#eef4ff;min-height:70vh}
+h2{color:#0a2a6b;font-size:26px}.grade{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.card{background:#2fae4e;border-radius:16px;padding:16px;text-align:center;color:#fff}
+.card h3{margin:4px 0;font-size:21px;min-height:50px}.preco{color:#ffe600;font-size:28px;font-weight:900;text-shadow:0 1px 2px #0008}
+button{background:#0a2a6b;color:#fff;border:0;border-radius:12px;padding:14px 18px;font-size:20px;font-weight:700;width:100%;cursor:pointer;margin-top:10px}
+button.verde{background:#1faa4d}button.amarelo{background:#ffc400;color:#123}
+label{font-size:19px;font-weight:700;color:#0a2a6b;display:block;margin:14px 0 6px}
+input,select{width:100%;padding:15px;font-size:20px;border:2px solid #0a2a6b;border-radius:12px}
+.aviso{background:#fff3cd;border:2px solid #ffc400;border-radius:12px;padding:14px;font-size:18px;margin:16px 0}
+.ok{background:#d9f7df;border:2px solid #1faa4d;border-radius:12px;padding:16px;font-size:20px;display:none}
+footer{color:#fff;text-align:center;padding:18px;font-size:17px}</style></head><body>
+<header><h1>Lojinha <span>RÁDIO RS</span></h1><p>Pará de Minas e região</p></header>
+<main><h2>Nossos produtos</h2><p style="font-size:19px">Escolha o produto e toque em <b>Pedir</b>.</p>
+<div class="grade"><div class="card"><h3>Caneca</h3><div class="preco">R$ 45,00</div><button onclick="escolher('Caneca',45)">Pedir</button></div><div class="card"><h3>Camiseta</h3><div class="preco">R$ 65,00</div><button onclick="escolher('Camiseta',65)">Pedir</button></div><div class="card"><h3>Adesivo</h3><div class="preco">R$ 10,00</div><button onclick="escolher('Adesivo',10)">Pedir</button></div><div class="card"><h3>Chaveirinho</h3><div class="preco">R$ 15,00</div><button onclick="escolher('Chaveirinho',15)">Pedir</button></div><div class="card"><h3>Calendário 2027</h3><div class="preco">R$ 25,00</div><button onclick="escolher('Calendário 2027',25)">Pedir</button></div><div class="card"><h3>Placa de Pix</h3><div class="preco">R$ 30,00</div><button onclick="escolher('Placa de Pix',30)">Pedir</button></div><div class="card"><h3>Kit caneca + adesivo</h3><div class="preco">R$ 50,00</div><button onclick="escolher('Kit caneca + adesivo',50)">Pedir</button></div></div>
+<div class="aviso">Feito sob encomenda. Pagamento no <b>Pix antes</b> de mandar fazer.</div>
+<h2 id="formTitulo">Faça seu pedido</h2>
+<label>Produto escolhido</label><input id="produto" readonly value="Toque em Pedir num produto">
+<label>Seu nome</label><input id="nome" placeholder="Seu nome" autocomplete="name">
+<label>Seu WhatsApp</label><input id="whats" placeholder="37 9 9999-9999" inputmode="tel" autocomplete="tel">
+<div id="tamWrap" style="display:none"><label>Tamanho da camiseta</label>
+<select id="tamanho"><option>P</option><option selected>M</option><option>G</option><option>GG</option></select></div>
+<button class="verde" id="enviar" onclick="enviarPedido()">Enviar pedido</button>
+<div class="ok" id="ok"></div>
+<button class="amarelo" id="btnWhats" style="display:none" onclick="avisarWhats()">Avisar no WhatsApp da Rádio RS</button>
+</main><footer>@radiorsparademinas<br>Ouça a Rádio RS pelo link na bio</footer>
+<script>
+const TOPICO="lojinha-rs-947a34326c9c56d95cdb9fe7864491d6309c", PUB={"key_ops": ["encrypt"], "ext": true, "alg": "RSA-OAEP-256", "kty": "RSA", "n": "txXbCzklr-AWCtWZrfOF21md4kNeuhwpOOZVoTAOEy9Z6Z-2qEe5Tj9DrUi5Ch60e9NEEUT_z-RkFegOUbQScWNRhd2trR36CECMSKHl2uQwC30isqshllE2cwtIvjMxKsYTKfhIUM6x6MYYSghLsdya0N59w9Ls7h05br5erdHaaFSdj7DJB3XtCy0Ll5YynplC7JNAylmcKmMgu0ZeCx2AqYFKkSnL2eF8APaIJmcq3T-5LYkj3ak-uAMRpYEK-YI69D3PnlIdWXpaA-xb8t-njpRhyBkyTygkjLZVGGmHk8KbrAbltWd4Btdrd0fjfqoWPI4MzfE7AZgOcmy-1Q", "e": "AQAB"};
+let preco=0, ultimoPedido=null;
+
+const b64=a=>btoa(String.fromCharCode(...new Uint8Array(a)));
+const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function cifrarPedido(pedido,pubJwk){
+ const pub=await crypto.subtle.importKey('jwk',pubJwk,{name:'RSA-OAEP',hash:'SHA-256'},false,['encrypt']);
+ const aes=await crypto.subtle.generateKey({name:'AES-GCM',length:256},true,['encrypt','decrypt']);
+ const iv=crypto.getRandomValues(new Uint8Array(12));
+ const dados=await crypto.subtle.encrypt({name:'AES-GCM',iv},aes,new TextEncoder().encode(JSON.stringify(pedido)));
+ const chaveBruta=await crypto.subtle.exportKey('raw',aes);
+ const chaveCifrada=await crypto.subtle.encrypt({name:'RSA-OAEP'},pub,chaveBruta);
+ return b64(new TextEncoder().encode(JSON.stringify({v:1,k:b64(chaveCifrada),iv:b64(iv),d:b64(dados)})));
+}
+async function decifrarPedido(texto,privJwk){
+ const pacote=JSON.parse(new TextDecoder().decode(unb64(texto.trim())));
+ const priv=await crypto.subtle.importKey('jwk',privJwk,{name:'RSA-OAEP',hash:'SHA-256'},false,['decrypt']);
+ const chaveBruta=await crypto.subtle.decrypt({name:'RSA-OAEP'},priv,unb64(pacote.k));
+ const aes=await crypto.subtle.importKey('raw',chaveBruta,{name:'AES-GCM'},false,['decrypt']);
+ const dados=await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(pacote.iv)},aes,unb64(pacote.d));
+ return JSON.parse(new TextDecoder().decode(dados));
+}
+const SERVIDORES=['https://ntfy.envs.net','https://ntfy.sh'];
+
+function escolher(nome,p){document.getElementById('produto').value=nome+' - R$ '+p+',00';preco=p;
+ document.getElementById('tamWrap').style.display=nome==='Camiseta'?'block':'none';
+ document.getElementById('formTitulo').scrollIntoView({behavior:'smooth'});}
+async function enviarPedido(){
+ const nome=document.getElementById('nome').value.trim(), whats=document.getElementById('whats').value.trim();
+ const prod=document.getElementById('produto').value;
+ if(!preco){alert('Toque em Pedir num produto primeiro.');return}
+ if(nome.length<2){alert('Escreva seu nome.');return}
+ if(whats.replace(/\D/g,'').length<10){alert('Escreva seu WhatsApp com DDD.');return}
+ const pedido={id:Date.now().toString(36)+Math.random().toString(36).slice(2,8),nome,whats,
+  produto:prod.split(' - ')[0],preco,tamanho:document.getElementById('tamWrap').style.display==='none'?'':document.getElementById('tamanho').value,
+  quando:new Date().toISOString(),origem:'pagina-lojinha'};
+ const btn=document.getElementById('enviar');btn.disabled=true;btn.textContent='Enviando...';
+ try{
+  const corpo=await cifrarPedido(pedido,PUB); let enviado=false;
+  for(const s of SERVIDORES){try{const r=await fetch(s+'/'+TOPICO,{method:'POST',headers:{'Title':'Pedido novo na Lojinha Radio RS','Tags':'shopping_bags'},body:corpo});
+   if(r.ok){enviado=true;break}}catch(e){}}
+  if(!enviado)throw new Error('sem envio');
+  ultimoPedido=pedido;
+  const ok=document.getElementById('ok');ok.style.display='block';
+  ok.innerHTML='<b>Pedido enviado!</b><br>'+pedido.produto+' - R$ '+pedido.preco+',00<br>A Rádio RS vai falar com você no WhatsApp para o Pix.';
+  document.getElementById('btnWhats').style.display='block';
+  btn.textContent='Pedido enviado';
+ }catch(e){btn.disabled=false;btn.textContent='Enviar pedido';
+  alert('Não consegui enviar agora. Toque no botão amarelo para avisar no WhatsApp.');ultimoPedido=pedido;
+  document.getElementById('btnWhats').style.display='block';}
+}
+function avisarWhats(){if(!ultimoPedido)return;
+ const p=ultimoPedido,t='Olá! Fiz um pedido na Lojinha Rádio RS: '+p.produto+(p.tamanho?' tamanho '+p.tamanho:'')+' - R$ '+p.preco+',00. Meu nome é '+p.nome+'.';
+ location.href='https://wa.me/5537999594853?text='+encodeURIComponent(t);}
+</script></body></html>
