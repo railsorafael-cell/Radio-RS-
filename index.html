@@ -99,6 +99,17 @@ td.hora{color:#ffd60a;font-weight:bold;white-space:nowrap;width:128px}
 .rodape{text-align:center;padding:26px 16px 36px;font-size:16px;line-height:1.6}
 .rodape a{color:#ffd60a}
 @media (max-width:480px){h1{font-size:32px}.texto,.onde p{font-size:18px}.botao{font-size:19px;padding:16px 12px}td{padding:10px}td.hora{width:112px;font-size:15px}}
+
+.promo{max-width:720px;margin:0 auto}
+.promo-cartao{background:#0d2a5c;border:2px solid #ffd60a;border-radius:20px;padding:18px;margin:16px 0}
+.promo-cartao img{width:100%;height:auto;border-radius:14px;display:block}
+.promo-cartao h3{color:#ffd60a;font-size:24px;line-height:1.3;margin:14px 0 8px}
+.promo-cartao p{font-size:18px;line-height:1.55;margin:8px 0}
+.promo-preco{color:#ffd60a;font-weight:bold}
+.promo-cartao label{display:block;font-weight:bold;font-size:17px;margin:14px 0 6px}
+.promo-cartao input{width:100%;padding:15px;font-size:18px;border-radius:12px;border:2px solid #1b3f7d;background:#071a3a;color:#fff}
+.promo-botao{display:block;width:100%;text-align:center;text-decoration:none;font-weight:bold;border-radius:999px;padding:17px;margin:16px 0 4px;font-size:20px;cursor:pointer;border:0;background:#ff9800;color:#071a3a}
+#estadoPromocaoPagina{color:#ffe98a;font-size:17px;line-height:1.55;text-align:center}
 </style>
 </head>
 <body>
@@ -112,6 +123,60 @@ td.hora{color:#ffd60a;font-weight:bold;white-space:nowrap;width:128px}
 <button class="botao ouvir" id="botaoOuvir">▶ OUVIR AO VIVO</button>
 <audio id="tocador" controls preload="none" src="https://eu1.playnhost.com:8443/25657/stream"></audio>
 <a class="botao baixar" href="RadioRS.apk" download>⬇ BAIXAR O APLICATIVO RÁDIO RS</a>
+<a class="botao" style="background:#ff9800;color:#071a3a" href="#promocoes" id="btnPromocoesPagina">🎁 PROMOÇÕES</a>
+
+
+<section class="promo" aria-labelledby="promocoes">
+<h2 id="promocoes">🎁 Promoções da Rádio RS</h2>
+<p class="texto">Participe das promoções com produtos da <strong>Lojinha Rádio RS</strong>. Cada promoção vale enquanto estiver aberta aqui na página e no aplicativo. Faça seu cadastro e boa sorte! O ganhador é avisado no WhatsApp e aparece na parte de ganhadores, com o CPF escondido no meio.</p>
+
+<div class="promo-cartao">
+<img src="promo-caneca.jpg" alt="Caneca da Rádio RS">
+<h3>Concorra a uma caneca da Rádio RS</h3>
+<p>Prêmio: <strong>uma caneca da Rádio RS</strong> • <span class="promo-preco">R$ 45 na Lojinha</span></p>
+<p>Faça seu cadastro aqui embaixo e já está participando.</p>
+<button class="promo-botao" type="button" data-abrir-promo="caneca">🎁 Participar</button>
+</div>
+
+<div class="promo-cartao">
+<img src="promo-chaveirinho.jpg" alt="Chaveirinho da Rádio RS">
+<h3>Concorra a um chaveirinho da Rádio RS</h3>
+<p>Prêmio: <strong>um chaveirinho da Rádio RS</strong> • <span class="promo-preco">R$ 15 na Lojinha</span></p>
+<p>Faça seu cadastro aqui embaixo e já está participando.</p>
+<button class="promo-botao" type="button" data-abrir-promo="chaveirinho">🎁 Participar</button>
+</div>
+
+<div class="promo-cartao">
+<img src="promo-adesivo.jpg" alt="Adesivo da Rádio RS">
+<h3>Kit caneca + adesivo da Rádio RS</h3>
+<p><span class="promo-preco">R$ 50 na Lojinha</span></p>
+<p>Quer garantir o seu sem esperar sorteio? Peça na Lojinha Rádio RS.</p>
+<a class="promo-botao" href="lojinha.html">🛍️ Pedir na lojinha</a>
+</div>
+
+<div class="promo-cartao" id="cadastroPromocaoPagina" style="display:none">
+<h3 id="tituloCadastroPromo">Cadastro na promoção</h3>
+<p>Passos: <strong>1. Entrar • 2. Seus dados • 3. Pronto</strong></p>
+<p>Seus dados ficam com a Rádio RS e só são usados nas promoções. O CPF vai escondido no meio: só os três primeiros e os três últimos dígitos.</p>
+<label for="promoNomePagina">Nome completo</label>
+<input id="promoNomePagina" type="text" maxlength="60" autocomplete="name" placeholder="Ex.: Maria da Silva">
+<label for="promoCpfPagina">CPF</label>
+<input id="promoCpfPagina" type="text" inputmode="numeric" maxlength="14" placeholder="Ex.: 123.456.789-00">
+<label for="promoWhatsPagina">WhatsApp com DDD</label>
+<input id="promoWhatsPagina" type="tel" maxlength="20" autocomplete="tel" placeholder="Ex.: 37 9 9999-9999">
+<label for="promoCidadePagina">Cidade</label>
+<input id="promoCidadePagina" type="text" maxlength="40" placeholder="Ex.: Pará de Minas">
+<label for="promoBairroPagina">Bairro</label>
+<input id="promoBairroPagina" type="text" maxlength="40" placeholder="Ex.: Centro">
+<button class="promo-botao" type="button" id="btnParticiparPagina">🎁 Participar</button>
+<p id="estadoPromocaoPagina" role="status"></p>
+</div>
+
+<div class="promo-cartao">
+<h3>🏆 Ganhadores</h3>
+<p>Quando sair um ganhador, o nome dele aparece aqui, com o CPF escondido no meio.</p>
+</div>
+</section>
 
 <section class="onde" aria-labelledby="onde-ouvir">
 <h2 id="onde-ouvir">Onde ouvir a Rádio RS</h2>
@@ -180,6 +245,70 @@ var t=document.getElementById('tocador'),b=document.getElementById('botaoOuvir')
 b.onclick=function(){if(t.paused){t.play();b.textContent='⏸ PARAR';}else{t.pause();b.textContent='▶ OUVIR AO VIVO';}};
 t.onpause=function(){b.textContent='▶ OUVIR AO VIVO';};
 t.onplay=function(){b.textContent='⏸ PARAR';};
+
+/* Promoções na página: mesmo canal gratuito dos pedidos do
+   aplicativo. CPF completo é escondido no meio aqui, antes de
+   enviar; só três primeiros e três últimos dígitos saem daqui. */
+var PROMO_TITULOS = {
+  caneca: "Concorra a uma caneca da Rádio RS",
+  chaveirinho: "Concorra a um chaveirinho da Rádio RS"
+};
+var promoAbertaPagina = "";
+function esconderCpfPagina(cpf) {
+  var d = String(cpf || "").replace(/\D/g, "");
+  if (d.length !== 11) return "";
+  return d.slice(0, 3) + ".***.***-" + d.slice(8);
+}
+Array.prototype.forEach.call(document.querySelectorAll("[data-abrir-promo]"), function (b) {
+  b.addEventListener("click", function () {
+    promoAbertaPagina = b.getAttribute("data-abrir-promo");
+    var caixa = document.getElementById("cadastroPromocaoPagina");
+    var estado = document.getElementById("estadoPromocaoPagina");
+    document.getElementById("tituloCadastroPromo").textContent =
+      "Cadastro: " + PROMO_TITULOS[promoAbertaPagina];
+    caixa.style.display = "block";
+    try {
+      if (localStorage.getItem("radio-rs-promocao-" + promoAbertaPagina)) {
+        estado.textContent = "✅ Você já está participando desta promoção. Boa sorte!";
+      } else { estado.textContent = ""; }
+    } catch (e) {}
+    caixa.scrollIntoView();
+  });
+});
+document.getElementById("btnParticiparPagina").addEventListener("click", function () {
+  var estado = document.getElementById("estadoPromocaoPagina");
+  var nome = document.getElementById("promoNomePagina").value.trim().slice(0, 60);
+  var cpf = esconderCpfPagina(document.getElementById("promoCpfPagina").value);
+  var whats = document.getElementById("promoWhatsPagina").value.trim().slice(0, 20);
+  var cidade = document.getElementById("promoCidadePagina").value.trim().slice(0, 40);
+  var bairro = document.getElementById("promoBairroPagina").value.trim().slice(0, 40);
+  if (!promoAbertaPagina) { estado.textContent = "⚠️ Escolha uma promoção aqui em cima."; return; }
+  try {
+    if (localStorage.getItem("radio-rs-promocao-" + promoAbertaPagina)) {
+      estado.textContent = "✅ Você já está participando desta promoção. Boa sorte!";
+      return;
+    }
+  } catch (e) {}
+  if (!nome) { estado.textContent = "⚠️ Escreva seu nome completo."; return; }
+  if (!cpf) { estado.textContent = "⚠️ Confira o CPF: são 11 números. Pode escrever com pontos e traço."; return; }
+  if (whats.replace(/\D/g, "").length < 10) { estado.textContent = "⚠️ Escreva seu WhatsApp com DDD."; return; }
+  if (!cidade) { estado.textContent = "⚠️ Escreva sua cidade."; return; }
+  if (!bairro) { estado.textContent = "⚠️ Escreva seu bairro."; return; }
+  estado.textContent = "📨 Enviando seu cadastro...";
+  fetch("https://ntfy.adminforge.de/radio-rs-pedidos-f1f7b3fec7ad529e", {
+    method: "POST",
+    headers: { "Content-Type": "text/plain; charset=utf-8" },
+    body: JSON.stringify({ tipo: "promocao", promocao: promoAbertaPagina,
+      titulo: PROMO_TITULOS[promoAbertaPagina], nome: nome, cpf: cpf,
+      whatsapp: whats, cidade: cidade, bairro: bairro })
+  }).then(function (r) {
+    if (!r.ok) throw new Error("sem resposta");
+    try { localStorage.setItem("radio-rs-promocao-" + promoAbertaPagina, "1"); } catch (e) {}
+    estado.textContent = "✅ Você está participando! Boa sorte! Fique ligado na Rádio RS para saber quem ganhou.";
+  }).catch(function () {
+    estado.textContent = "📵 Não deu para enviar agora. Confira a internet e tente de novo.";
+  });
+});
 </script>
 </body>
 </html>
