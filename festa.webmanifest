@@ -1,0 +1,31 @@
+{
+ "name": "Festa Pronta",
+ "short_name": "Festa Pronta",
+ "lang": "pt-BR",
+ "start_url": "./festa.html",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#581ca0",
+ "theme_color": "#581ca0",
+ "description": "Convites e personalizados de festa. Toque em Pedir e faça sua encomenda.",
+ "icons": [
+  {
+   "src": "festa-icone-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "festa-icone-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "festa-icone-maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}
