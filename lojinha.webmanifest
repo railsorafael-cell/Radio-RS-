@@ -5,8 +5,8 @@
   "start_url": "./lojinha.html",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#0a2a6b",
-  "theme_color": "#0a2a6b",
+  "background_color": "#010727",
+  "theme_color": "#010727",
   "description": "Produtos da Rádio RS Pará de Minas. Toque em Pedir e faça sua encomenda.",
   "icons": [
     {

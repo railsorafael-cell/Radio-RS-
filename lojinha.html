@@ -2,14 +2,15 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Lojinha Rádio RS</title>
 <link rel="manifest" href="lojinha.webmanifest">
-<meta name="theme-color" content="#0a2a6b">
+<meta name="theme-color" content="#010727">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Lojinha RS">
 <link rel="apple-touch-icon" href="lojinha-icone-180.png">
 <link rel="icon" type="image/png" sizes="192x192" href="lojinha-icone-192.png">
-<style>*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#0a2a6b;color:#123}
-header{background:#0a2a6b;color:#fff;text-align:center;padding:22px 12px;border-bottom:6px solid #ffc400}
+<style>*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#010727;color:#123}
+header{background:#010727;color:#fff;text-align:center;padding:10px 12px 18px;border-bottom:6px solid #ffc400}
+header img.logo{width:min(330px,84vw);height:auto;display:block;margin:0 auto}
 header h1{margin:0;font-size:34px}header h1 span{color:#ffc400}header p{font-size:18px;margin:6px 0 0}
 main{max-width:640px;margin:0 auto;padding:16px;background:#eef4ff;min-height:70vh}
 h2{color:#0a2a6b;font-size:26px}.grade{display:grid;grid-template-columns:1fr 1fr;gap:12px}
@@ -22,9 +23,9 @@ input,select{width:100%;padding:15px;font-size:20px;border:2px solid #0a2a6b;bor
 .aviso{background:#fff3cd;border:2px solid #ffc400;border-radius:12px;padding:14px;font-size:18px;margin:16px 0}
 .ok{background:#d9f7df;border:2px solid #1faa4d;border-radius:12px;padding:16px;font-size:20px;display:none}
 footer{color:#fff;text-align:center;padding:18px;font-size:17px}</style></head><body>
-<header><h1>Lojinha <span>RÁDIO RS</span></h1><p>Pará de Minas e região</p></header>
+<header><img class="logo" src="lojinha-logo.jpg" alt="Rádio RS Pará de Minas"><h1>Lojinha <span>RÁDIO RS</span></h1><p>Pará de Minas e região</p></header>
 <main><button class="amarelo" id="btnInstalar" style="font-size:23px;padding:18px">📲 Instalar aplicativo da lojinha</button>
-<div class="aviso" id="comoInstalar" style="display:none">Para instalar: toque nos <b>três pontinhos</b> do navegador e depois em <b>Instalar aplicativo</b> ou <b>Adicionar à tela inicial</b>. Aí a lojinha fica no seu celular como aplicativo.</div>
+<div class="aviso" id="comoInstalar" style="display:none"><b>Se você abriu dentro do Instagram, não instala.</b> Abra esta página no <b>Chrome</b> para instalar: copie o link da lojinha, cole no Chrome, toque nos <b>três pontinhos</b> e depois em <b>Instalar aplicativo</b> ou <b>Adicionar à tela inicial</b>. Aí a lojinha fica no seu celular como aplicativo, com o desenho da Rádio RS.</div>
 <h2>Nossos produtos</h2><p style="font-size:19px">Escolha o produto e toque em <b>Pedir</b>.</p>
 <div class="grade"><div class="card"><h3>Caneca</h3><div class="preco">R$ 45,00</div><button onclick="escolher('Caneca',45)">Pedir</button></div><div class="card"><h3>Camiseta</h3><div class="preco">R$ 65,00</div><button onclick="escolher('Camiseta',65)">Pedir</button></div><div class="card"><h3>Adesivo</h3><div class="preco">R$ 10,00</div><button onclick="escolher('Adesivo',10)">Pedir</button></div><div class="card"><h3>Chaveirinho</h3><div class="preco">R$ 15,00</div><button onclick="escolher('Chaveirinho',15)">Pedir</button></div><div class="card"><h3>Calendário 2027</h3><div class="preco">R$ 25,00</div><button onclick="escolher('Calendário 2027',25)">Pedir</button></div><div class="card"><h3>Placa de Pix</h3><div class="preco">R$ 30,00</div><button onclick="escolher('Placa de Pix',30)">Pedir</button></div><div class="card"><h3>Kit caneca + adesivo</h3><div class="preco">R$ 50,00</div><button onclick="escolher('Kit caneca + adesivo',50)">Pedir</button></div></div>
 <div class="aviso">Feito sob encomenda. Pagamento no <b>Pix antes</b> de mandar fazer.</div>
