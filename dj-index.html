@@ -1012,7 +1012,11 @@
     locutor que o Muse mandar — o DJ <b>entra ao vivo sozinho</b>,
     toca a gravação, <b>sai sozinho</b> e o programa volta, sem
     você apertar nada. Não entra no meio do jornal nem dos seus
-    programas ao vivo. Precisa deixar o DJ aberto neste celular.</p>
+    programas ao vivo. <b>Ligou uma vez, fica ligado guardado:</b>
+    pode minimizar e, se o DJ fechar ou travar, ao abrir de novo
+    ele volta ligado sozinho, sem apertar. Só desliga de verdade
+    no botão DESLIGAR. Se fechar tudo nos recentes, o telefone
+    pode impedir de voltar sozinho: aí é só abrir o DJ de novo.</p>
     <button type="button" class="principal" id="btnAutomaticoAoVivo">
       🔴 LIGAR o automático ao vivo</button>
     <p class="estado-pedidos" id="estadoAutomaticoAoVivo" role="status"></p>
@@ -1027,8 +1031,12 @@
     abraço e pedido do povo entram na hora. O locutor fala
     antes de cada música: nunca tocam duas músicas seguidas sem
     ele falar no meio. No fim do horário ele sai sozinho e a
-    programação volta. Precisa deixar o DJ aberto neste celular,
-    com internet.</p>
+    programação volta. <b>Ligou uma vez, fica ligado guardado:</b>
+    pode minimizar e, se o DJ fechar ou travar, ao abrir de novo
+    ele volta ligado sozinho e entra no programa do horário, sem
+    apertar. Só desliga de verdade no botão DESLIGAR. Se fechar
+    tudo nos recentes, o telefone pode impedir de voltar
+    sozinho: aí é só abrir o DJ de novo. Precisa de internet.</p>
     <button type="button" class="principal" id="btnProgramaLocutor">
       🎙️ LIGAR o programa ao vivo com locutor</button>
     <button type="button" class="som-celular" id="btnSomNesteCelular"
@@ -1204,7 +1212,7 @@
 <footer>
   Precisa de ajuda? Fale com o suporte: <b>Railso</b>
   <a href="https://wa.me/5537999594853?text=Ol%C3%A1%2C%20Railso!%20Preciso%20de%20ajuda%20com%20o%20DJ%20R%C3%A1dio%20RS." target="_blank" rel="noopener">💬 Chamar no WhatsApp</a>
-  <p class="versao-dj">DJ Rádio RS • Versão 3.01</p>
+  <p class="versao-dj">DJ Rádio RS • Versão 3.02</p>
 </footer>
 </section>
 <audio id="audio" preload="auto" crossorigin="anonymous"></audio>
@@ -3452,6 +3460,18 @@ DJCore.ESPERA_REENTRADA_LOCUTOR_MS = 60000;
 DJCore.podeTentarEntrarLocutor = function (agoraMs, proximaMs) {
   return !proximaMs || agoraMs >= proximaMs;
 };
+/* Bem automático mesmo (19/12/2026, 19:03): Railso ligou,
+   minimizou, o telefone travou, o DJ fechou sozinho e o botão
+   voltou para LIGAR. Ligado fica guardado neste celular e
+   volta ligado sozinho ao abrir, sem apertar de novo. Falha,
+   travamento e sem som NÃO desligam o botão: só o DESLIGAR
+   apertado na mão desliga de verdade e não volta sozinho. */
+DJCore.restaurarLigadoGuardado = function (valorGuardado) {
+  return valorGuardado === "1";
+};
+DJCore.manterLigadoAposFalha = function (ligado, desligadoNaMao) {
+  return !!ligado && !desligadoNaMao;
+};
 /* Atualização da tela dentro do aplicativo (19/12/2026): o
    Railso não quer instalar arquivo a cada correção. A tela
    nova é publicada em dj-tela.json/dj-index.html na página da
@@ -3459,7 +3479,7 @@ DJCore.podeTentarEntrarLocutor = function (agoraMs, proximaMs) {
    DJ_TELA_VERSAO sobe a cada tela publicada (publicar-tela-dj.sh).
    Correção só de tela entra sem APK; mudança nativa de verdade
    (permissão/serviço do aparelho) ainda pede arquivo novo. */
-var DJ_TELA_VERSAO = 1;
+var DJ_TELA_VERSAO = 2;
 var DJ_TELA_DATA = "19/12/2026";
 DJCore.TELA_VERSAO = DJ_TELA_VERSAO;
 DJCore.TELA_DATA = DJ_TELA_DATA;
@@ -8057,8 +8077,8 @@ if (typeof document !== "undefined" && document.getElementById) {
      depois de ouvido inteiro; gravação do locutor vem do Muse. */
   var automaticoAoVivoLigado = false;
   try {
-    automaticoAoVivoLigado =
-      localStorage.getItem("dj-radio-rs-automatico-ao-vivo") === "1";
+    automaticoAoVivoLigado = DJCore.restaurarLigadoGuardado(
+      localStorage.getItem("dj-radio-rs-automatico-ao-vivo"));
   } catch (e) {}
   var gravacoesAjudante = [];
   var gravacoesAjudanteTocadas = [];
@@ -8202,12 +8222,20 @@ if (typeof document !== "undefined" && document.getElementById) {
       })
       .catch(function () {});
   }
+  function avisarServicoAutomatico() {
+    if (window.AndroidDJ && window.AndroidDJ.estadoAutomaticoAoVivo) {
+      try {
+        window.AndroidDJ.estadoAutomaticoAoVivo(automaticoAoVivoLigado);
+      } catch (e) {}
+    }
+  }
   $("btnAutomaticoAoVivo").addEventListener("click", function () {
     automaticoAoVivoLigado = !automaticoAoVivoLigado;
     guardarAutoAoVivo();
+    avisarServicoAutomatico();
     if (automaticoAoVivoLigado) {
-      estadoAutomaticoAoVivo("🔴 Automático ligado. Deixe o DJ "
-        + "aberto neste celular.");
+      estadoAutomaticoAoVivo("🔴 Automático ligado e guardado. "
+        + "Pode minimizar: continua ligado sozinho.");
       conferirGravacoesAjudante();
       tentarAutomaticoAoVivo();
     } else {
@@ -8216,9 +8244,11 @@ if (typeof document !== "undefined" && document.getElementById) {
     }
   });
   estadoAutomaticoAoVivo(automaticoAoVivoLigado
-    ? "🔴 Automático ligado. Deixe o DJ aberto neste celular."
+    ? "🔴 Automático ligado e guardado. Pode minimizar: "
+      + "continua ligado sozinho."
     : "Automático desligado. Aperte LIGAR para entrar sozinho "
       + "nos outros programas.");
+  avisarServicoAutomatico();
   setInterval(conferirGravacoesAjudante, 20000);
   conferirGravacoesAjudante();
 
@@ -8228,8 +8258,8 @@ if (typeof document !== "undefined" && document.getElementById) {
      fim. Fora do horário, quem manda é a programação gravada. */
   var programaLocutorLigado = false;
   try {
-    programaLocutorLigado =
-      localStorage.getItem("dj-radio-rs-programa-locutor") === "1";
+    programaLocutorLigado = DJCore.restaurarLigadoGuardado(
+      localStorage.getItem("dj-radio-rs-programa-locutor"));
   } catch (e) {}
   var progLocutor = { ativo: false, entrouSozinho: false,
     indiceMusica: 0, indiceFala: 0, indiceAdivinhacao: 0,
@@ -8308,10 +8338,16 @@ if (typeof document !== "undefined" && document.getElementById) {
     progLocutor.itemUrl = "";
     progLocutor.aguardandoEntrar = false;
     progLocutor.entrouSozinho = false;
-    /* Desliga o botão também: ligado, ele tentaria entrar de
-       novo em 15 segundos e poderia ficar calado outra vez. */
-    programaLocutorLigado = false;
-    try { localStorage.setItem("dj-radio-rs-programa-locutor", "0"); }
+    /* NÃO desliga o botão: falha/travamento não é o Railso
+       desligando. Fica ligado guardado, sai do ao vivo para o
+       servidor voltar e tenta de novo em 1 minuto. Só o
+       DESLIGAR na mão desliga de verdade. */
+    programaLocutorLigado = DJCore.manterLigadoAposFalha(
+      programaLocutorLigado, false);
+    progLocutor.proximaTentativaEm = Date.now()
+      + DJCore.ESPERA_REENTRADA_LOCUTOR_MS;
+    try { localStorage.setItem("dj-radio-rs-programa-locutor",
+      programaLocutorLigado ? "1" : "0"); }
     catch (e) {}
     if (typeof avisarServicoLocutor === "function")
       avisarServicoLocutor();
@@ -8322,8 +8358,8 @@ if (typeof document !== "undefined" && document.getElementById) {
     desenharFila();
     estadoProgramaLocutor("⚠️ O programa com locutor ficou sem som. "
       + "Saí do ao vivo sozinho para a música do servidor voltar. "
-      + "O programa com locutor foi desligado: confira o som do "
-      + "celular e ligue de novo quando quiser.");
+      + "O botão continua ligado guardado: vou tentar de novo em "
+      + "1 minuto, sem você apertar nada.");
   }
   function falhaItemLocutor(url) {
     if (!progLocutor.ativo || !url || url !== progLocutor.itemUrl)
@@ -8632,9 +8668,9 @@ if (typeof document !== "undefined" && document.getElementById) {
       tocarItemLocutor({ nome: "🎙️ Fechamento ao vivo", tipoLocutor: "fechamento",
         url: "falas-locutor/fechamento-" + progLocutor.chave + ".mp3" });
     } else if (!horario) {
-      estadoProgramaLocutor("🎙️ Programa ao vivo com locutor ligado. "
-        + "Ele entra sozinho às 02:01, 09:37, 16:21 e 18:13, e domingo "
-        + "das 06:00 às 22:00. Deixe o DJ aberto.");
+      estadoProgramaLocutor("🎙️ Programa ao vivo com locutor ligado "
+        + "e guardado. Ele entra sozinho às 02:01, 09:37, 16:21 e "
+        + "18:13, e domingo das 06:00 às 22:00. Pode minimizar.");
     }
   }
   $("btnProgramaLocutor").addEventListener("click", function () {
@@ -8714,7 +8750,8 @@ if (typeof document !== "undefined" && document.getElementById) {
     vigiaLocutor();
   };
   estadoProgramaLocutor(programaLocutorLigado
-    ? "🎙️ Programa ao vivo com locutor ligado. Deixe o DJ aberto."
+    ? "🎙️ Programa ao vivo com locutor ligado e guardado. "
+      + "Pode minimizar: continua ligado sozinho."
     : "Programa ao vivo com locutor desligado.");
   avisarServicoLocutor();
   setInterval(conferirProgramaLocutor, 15000);
