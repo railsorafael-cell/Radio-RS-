@@ -576,6 +576,83 @@
   .linha-tres button{display:flex;flex-direction:column;align-items:center;
     justify-content:center;gap:5px;min-height:88px;border-radius:20px;padding:10px 5px}
   .linha-tres .icone-tres{font-size:25px;line-height:1;color:#ffd60a}
+
+  /* ===== Roteiros dos programas gravados pelo servidor
+     (aprovado pelo Railso em 19/12/2026, tela versão 4):
+     seção embaixo na tela principal, visível ao descer.
+     Apertar Entrar no programa só marca rodando neste
+     celular; quem roda é o servidor. ===== */
+  .roteiros-gravados{flex:none;margin-top:10px}
+  .roteiros-gravados .intro-roteiros{color:#c6cffb;line-height:1.55;
+    font-size:16px;margin:8px 0 0}
+  .aviso-roteiros-gravados{display:none;background:#3a2a00;
+    border:3px solid #ffd60a;border-radius:16px;padding:14px;
+    margin-top:12px;font-size:19px;font-weight:900;line-height:1.45}
+  .aviso-roteiros-gravados.mostrando{display:block}
+  .aviso-entrada-roteiro{color:#7dffc4;font-size:17px;font-weight:800;
+    line-height:1.55;margin-top:12px}
+  .aviso-entrada-roteiro:empty{display:none}
+  .cartao-roteiro-gravado{background:#101a4d;border:2px solid #2a3a8f;
+    border-radius:18px;padding:16px;margin-top:14px}
+  .cartao-roteiro-gravado.hora-de-entrar{border:4px solid #ffd60a;
+    background:#2a2103}
+  .cartao-roteiro-gravado.rodando{border:4px solid #2ecc71;
+    background:#0d2b16}
+  .cartao-roteiro-gravado h3{margin:0;font-size:23px;line-height:1.3}
+  .cartao-roteiro-gravado .horario-roteiro{color:#ffd60a;
+    font-size:18px;font-weight:900;line-height:1.45;margin-top:6px}
+  .legenda-cores-roteiro{list-style:none;margin:12px 0 0;padding:12px;
+    background:#101a4d;border:2px solid #2a3a8f;border-radius:16px;
+    color:#fff;line-height:1.5;font-size:16px}
+  .legenda-cores-roteiro li{display:flex;gap:10px;align-items:flex-start;
+    margin-top:8px}
+  .legenda-cores-roteiro li:first-child{margin-top:0}
+  .legenda-cores-roteiro .cor{flex:none;width:26px;height:26px;
+    border-radius:7px;border:2px solid #fff;margin-top:1px}
+  .legenda-cores-roteiro .cor-vermelho{background:#7f1d1d}
+  .legenda-cores-roteiro .cor-amarelo{background:#facc15}
+  .legenda-cores-roteiro .cor-verde{background:#14532d}
+  .legenda-cores-roteiro .cor-lilas{background:#a47dab}
+  .partes-roteiro-gravado{list-style:none;margin:10px 0 0;padding:0;
+    line-height:1.5;font-size:16px}
+  .partes-roteiro-gravado li{margin-top:8px;border-radius:10px;
+    padding:10px 12px}
+  /* Cores de identificação já usadas no roteiro: vermelho
+     fixo, amarelo já preenchido, verde livre. Lilás por cima
+     quando o horário da parte já passou hoje. */
+  .partes-roteiro-gravado li.parte-fixa{background:#7f1d1d;color:#fff;
+    border:3px solid #ef4444;box-shadow:inset 0 0 0 2px #fecaca}
+  .partes-roteiro-gravado li.parte-preenchida{background:#facc15;
+    color:#111827;border:3px solid #eab308}
+  .partes-roteiro-gravado li.parte-livre{background:#14532d;color:#fff;
+    border:3px solid #22c55e;box-shadow:inset 0 0 0 2px #bbf7d0}
+  .partes-roteiro-gravado li.ja-passou{background:#a47dab;color:#2a1233;
+    border:3px solid #7c4d8f;box-shadow:inset 0 0 0 2px #fff}
+  .partes-roteiro-gravado .hora-parte{font-weight:900}
+  .partes-roteiro-gravado li.parte-preenchida .hora-parte{color:#991b1b}
+  .partes-roteiro-gravado li.parte-fixa .hora-parte{color:#fecaca}
+  .partes-roteiro-gravado li.parte-livre .hora-parte{color:#bbf7d0}
+  .partes-roteiro-gravado li.ja-passou .hora-parte{color:#5b2a6e}
+  .selo-fixado{display:inline-block;background:#ef4444;color:#fff;
+    font-weight:900;font-size:14px;border-radius:999px;
+    padding:3px 10px;margin-left:6px;line-height:1.3}
+  li.ja-passou .selo-fixado{background:#5b2a6e}
+  .estado-parte{font-weight:900}
+  .btn-colocar-pedido-roteiro{display:block;width:100%;min-height:56px;
+    margin-top:10px;border:0;border-radius:14px;background:#ffd60a;
+    color:#141414;font-size:18px;font-weight:900;line-height:1.3;
+    padding:12px;cursor:pointer}
+  .estado-roteiro-gravado{font-size:18px;font-weight:900;
+    line-height:1.5;margin-top:14px;color:#ffe98a}
+  .cartao-roteiro-gravado.rodando .estado-roteiro-gravado{color:#7dffc4}
+  .btn-entrar-roteiro-gravado{width:100%;min-height:64px;margin-top:10px;
+    border:0;border-radius:16px;background:#12805c;color:#fff;
+    font-size:21px;font-weight:900;line-height:1.3;padding:14px;
+    cursor:pointer}
+  .btn-entrar-roteiro-gravado:disabled{background:#3a3f5c;
+    color:#9aa7e8;cursor:default}
+  .cartao-roteiro-gravado.rodando .btn-entrar-roteiro-gravado:disabled{
+    background:#14532d;color:#fff}
 </style>
 </head>
 <body>
@@ -655,7 +732,126 @@
     <button type="button" id="btnAbrirProgramacao"><span class="icone-tres" aria-hidden="true">🕐</span>Programação<small>de hoje</small></button>
     <button type="button" id="btnAbrirServidor"><span class="icone-tres" aria-hidden="true">🗄️</span>Servidor<small>da rádio</small></button>
   </div>
-  <div class="tudo-nesta-tela">Tudo nesta tela, sem precisar descer</div>
+  <div class="tudo-nesta-tela" id="avisoRolarRoteiros">⬇️ Desça para ver os Roteiros dos programas</div>
+  <section class="roteiros-gravados" id="roteirosGravados" aria-label="Roteiros dos programas">
+    <div class="secao-rotulo">ROTEIROS DOS PROGRAMAS</div>
+    <h2 style="margin:8px 0 0;font-size:26px;line-height:1.25">Roteiros dos programas</h2>
+    <p class="intro-roteiros">Programas <b>gravados</b>, comandados aqui
+    no DJ e rodando <b>pelo servidor</b>, sem precisar de arquivo novo do
+    aplicativo. Quando chegar a hora, aparece o aviso
+    <b>Hora de entrar no programa</b>: aperta <b>Entrar no programa</b>
+    uma vez. Apertar só marca que entrou: <b>não liga a transmissão
+    deste celular e não toca música aqui</b>. Depois pode
+    <b>minimizar ou fechar</b> o DJ, porque quem roda é o servidor.
+    Início, intervalos e final são <b>fixados, não mudam</b>.
+    A única coisa para colocar aqui é <b>pedido de abraços e
+    pedidos</b>, no espaço verde de cada roteiro.</p>
+    <ul class="legenda-cores-roteiro" aria-label="Legenda de cores dos roteiros">
+      <li><span class="cor cor-vermelho" aria-hidden="true"></span><span><b>Vermelho = fixado, não muda</b> (início, intervalo e final do programa)</span></li>
+      <li><span class="cor cor-amarelo" aria-hidden="true"></span><span><b>Amarelo = já preenchido/trocável onde aplicável</b> (aqui, a única coisa editável é abraços e pedidos)</span></li>
+      <li><span class="cor cor-verde" aria-hidden="true"></span><span><b>Verde = espaço livre</b> (para colocar pedido de abraços e pedidos)</span></li>
+      <li><span class="cor cor-lilas" aria-hidden="true"></span><span><b>Lilás = já passou hoje, precisa trocar/atualizar</b> (música já passada, notícia já passada, anúncio que já passou hoje e pode passar amanhã ou no próximo dia)</span></li>
+    </ul>
+    <div class="aviso-roteiros-gravados" id="avisoRoteirosGravados" role="alert"></div>
+    <p class="aviso-entrada-roteiro" id="avisoEntradaRoteiroGravado" role="status"></p>
+
+    <article class="cartao-roteiro-gravado" data-roteiro-gravado="madrugada">
+      <h3>1. Madrugada com Zé da Madrugada</h3>
+      <div class="horario-roteiro">🕐 02:01 às 03:59 • segunda a sábado • gravado pelo servidor</div>
+      <ol class="partes-roteiro-gravado">
+        <li class="parte-roteiro parte-fixa" data-hora-parte="02:01"><span class="hora-parte">02:01</span> Abertura com Zé da Madrugada <span class="selo-fixado">🔒 fixado, não muda</span><span class="estado-parte"></span></li>
+        <li class="parte-roteiro parte-preenchida" data-hora-parte="02:05"><span class="hora-parte">02:05</span> Músicas sertanejas, com fala entre as músicas<span class="estado-parte"></span></li>
+        <li class="parte-roteiro parte-livre" data-hora-parte="02:30"><span class="hora-parte">02:30</span> Abraços e pedidos maiores, para quem trabalha na madrugada<span class="estado-parte"></span>
+        <button type="button" class="btn-colocar-pedido-roteiro" data-abrir-pedidos-roteiro="madrugada">🤗 Colocar pedido de abraços e pedidos</button></li>
+        <li class="parte-roteiro parte-fixa" data-hora-parte="02:55"><span class="hora-parte">02:55</span> <b>Intervalo:</b> chamada do intervalo → 3 propagandas ou música curtinha → volta do intervalo <span class="selo-fixado">🔒 fixado, não muda</span><span class="estado-parte"></span></li>
+        <li class="parte-roteiro parte-livre" data-hora-parte="03:05"><span class="hora-parte">03:05</span> Mais músicas, com abraços e pedidos maiores<span class="estado-parte"></span>
+        <button type="button" class="btn-colocar-pedido-roteiro" data-abrir-pedidos-roteiro="madrugada">🤗 Colocar pedido de abraços e pedidos</button></li>
+        <li class="parte-roteiro parte-preenchida" data-hora-parte="03:35"><span class="hora-parte">03:35</span> Músicas finais da madrugada<span class="estado-parte"></span></li>
+        <li class="parte-roteiro parte-fixa" data-hora-parte="03:57"><span class="hora-parte">03:57</span> Encerramento <span class="selo-fixado">🔒 fixado, não muda</span><span class="estado-parte"></span></li>
+      </ol>
+      <p class="estado-roteiro-gravado" id="estadoRoteiroGravado-madrugada" role="status">Conferindo o horário…</p>
+      <button type="button" class="btn-entrar-roteiro-gravado" data-entrar-roteiro-gravado="madrugada" disabled>▶️ Entrar no programa</button>
+    </article>
+
+    <article class="cartao-roteiro-gravado" data-roteiro-gravado="manha">
+      <h3>2. Manhã com Tonho da Viola</h3>
+      <div class="horario-roteiro">🕐 09:37 às 10:30 • segunda a sábado • gravado pelo servidor</div>
+      <ol class="partes-roteiro-gravado">
+        <li class="parte-roteiro parte-fixa" data-hora-parte="09:37"><span class="hora-parte">09:37</span> Abertura com Tonho da Viola <span class="selo-fixado">🔒 fixado, não muda</span><span class="estado-parte"></span></li>
+        <li class="parte-roteiro parte-preenchida" data-hora-parte="09:40"><span class="hora-parte">09:40</span> Músicas sertanejas, com fala entre as músicas<span class="estado-parte"></span></li>
+        <li class="parte-roteiro parte-livre" data-hora-parte="09:55"><span class="hora-parte">09:55</span> Abraços e pedidos em parte menor, do tamanho que cabe neste horário curto<span class="estado-parte"></span>
+        <button type="button" class="btn-colocar-pedido-roteiro" data-abrir-pedidos-roteiro="manha">🤗 Colocar pedido de abraços e pedidos</button></li>
+        <li class="parte-roteiro parte-fixa" data-hora-parte="10:05"><span class="hora-parte">10:05</span> <b>Intervalo:</b> chamada do intervalo → 3 propagandas ou música curtinha → volta do intervalo <span class="selo-fixado">🔒 fixado, não muda</span><span class="estado-parte"></span></li>
+        <li class="parte-roteiro parte-preenchida" data-hora-parte="10:15"><span class="hora-parte">10:15</span> Músicas finais e recado curto<span class="estado-parte"></span></li>
+        <li class="parte-roteiro parte-fixa" data-hora-parte="10:28"><span class="hora-parte">10:28</span> Encerramento <span class="selo-fixado">🔒 fixado, não muda</span><span class="estado-parte"></span></li>
+      </ol>
+      <p class="estado-roteiro-gravado" id="estadoRoteiroGravado-manha" role="status">Conferindo o horário…</p>
+      <button type="button" class="btn-entrar-roteiro-gravado" data-entrar-roteiro-gravado="manha" disabled>▶️ Entrar no programa</button>
+    </article>
+
+    <article class="cartao-roteiro-gravado" data-roteiro-gravado="tarde">
+      <h3>3. Tarde com Chico Sertanejo</h3>
+      <div class="horario-roteiro">🕐 16:21 às 17:59 • segunda a sábado • gravado pelo servidor</div>
+      <ol class="partes-roteiro-gravado">
+        <li class="parte-roteiro parte-fixa" data-hora-parte="16:21"><span class="hora-parte">16:21</span> Abertura com Chico Sertanejo <span class="selo-fixado">🔒 fixado, não muda</span><span class="estado-parte"></span></li>
+        <li class="parte-roteiro parte-preenchida" data-hora-parte="16:25"><span class="hora-parte">16:25</span> Músicas sertanejas, com fala entre as músicas<span class="estado-parte"></span></li>
+        <li class="parte-roteiro parte-livre" data-hora-parte="16:45"><span class="hora-parte">16:45</span> Abraços e pedidos maiores da tarde<span class="estado-parte"></span>
+        <button type="button" class="btn-colocar-pedido-roteiro" data-abrir-pedidos-roteiro="tarde">🤗 Colocar pedido de abraços e pedidos</button></li>
+        <li class="parte-roteiro parte-fixa" data-hora-parte="17:05"><span class="hora-parte">17:05</span> <b>Intervalo:</b> chamada do intervalo → 3 propagandas ou música curtinha → volta do intervalo <span class="selo-fixado">🔒 fixado, não muda</span><span class="estado-parte"></span></li>
+        <li class="parte-roteiro parte-livre" data-hora-parte="17:15"><span class="hora-parte">17:15</span> Mais músicas, com abraços e pedidos maiores<span class="estado-parte"></span>
+        <button type="button" class="btn-colocar-pedido-roteiro" data-abrir-pedidos-roteiro="tarde">🤗 Colocar pedido de abraços e pedidos</button></li>
+        <li class="parte-roteiro parte-preenchida" data-hora-parte="17:45"><span class="hora-parte">17:45</span> Músicas finais da tarde<span class="estado-parte"></span></li>
+        <li class="parte-roteiro parte-fixa" data-hora-parte="17:57"><span class="hora-parte">17:57</span> Encerramento <span class="selo-fixado">🔒 fixado, não muda</span><span class="estado-parte"></span></li>
+      </ol>
+      <p class="estado-roteiro-gravado" id="estadoRoteiroGravado-tarde" role="status">Conferindo o horário…</p>
+      <button type="button" class="btn-entrar-roteiro-gravado" data-entrar-roteiro-gravado="tarde" disabled>▶️ Entrar no programa</button>
+    </article>
+
+    <article class="cartao-roteiro-gravado" data-roteiro-gravado="noite">
+      <h3>4. Noite com Zé do Rádio</h3>
+      <div class="horario-roteiro">🕐 18:13 às 19:29 e volta 19:37 às 20:00 • segunda a sábado • gravado pelo servidor</div>
+      <ol class="partes-roteiro-gravado">
+        <li class="parte-roteiro parte-fixa" data-hora-parte="18:13"><span class="hora-parte">18:13</span> Abertura com Zé do Rádio <span class="selo-fixado">🔒 fixado, não muda</span><span class="estado-parte"></span></li>
+        <li class="parte-roteiro parte-preenchida" data-hora-parte="18:17"><span class="hora-parte">18:17</span> Músicas sertanejas, com fala entre as músicas<span class="estado-parte"></span></li>
+        <li class="parte-roteiro parte-livre" data-hora-parte="18:40"><span class="hora-parte">18:40</span> Abraços e pedidos maiores da noite<span class="estado-parte"></span>
+        <button type="button" class="btn-colocar-pedido-roteiro" data-abrir-pedidos-roteiro="noite">🤗 Colocar pedido de abraços e pedidos</button></li>
+        <li class="parte-roteiro parte-fixa" data-hora-parte="19:00"><span class="hora-parte">19:00</span> <b>Intervalo:</b> chamada do intervalo → 3 propagandas ou música curtinha → volta do intervalo <span class="selo-fixado">🔒 fixado, não muda</span><span class="estado-parte"></span></li>
+        <li class="parte-roteiro parte-livre" data-hora-parte="19:10"><span class="hora-parte">19:10</span> Mais músicas, com abraços e pedidos<span class="estado-parte"></span>
+        <button type="button" class="btn-colocar-pedido-roteiro" data-abrir-pedidos-roteiro="noite">🤗 Colocar pedido de abraços e pedidos</button></li>
+        <li class="parte-roteiro parte-fixa" data-hora-parte="19:27"><span class="hora-parte">19:27</span> Pausa do programa, para a chamada de emprego das 19:30 às 19:36 <span class="selo-fixado">🔒 fixado, não muda</span><span class="estado-parte"></span></li>
+        <li class="parte-roteiro parte-fixa" data-hora-parte="19:37"><span class="hora-parte">19:37</span> Volta do programa: músicas e recado curto, sem parte grande de abraços porque o tempo é curto <span class="selo-fixado">🔒 fixado, não muda</span><span class="estado-parte"></span></li>
+        <li class="parte-roteiro parte-fixa" data-hora-parte="19:58"><span class="hora-parte">19:58</span> Encerramento <span class="selo-fixado">🔒 fixado, não muda</span><span class="estado-parte"></span></li>
+      </ol>
+      <p class="estado-roteiro-gravado" id="estadoRoteiroGravado-noite" role="status">Conferindo o horário…</p>
+      <button type="button" class="btn-entrar-roteiro-gravado" data-entrar-roteiro-gravado="noite" disabled>▶️ Entrar no programa</button>
+    </article>
+
+    <article class="cartao-roteiro-gravado" data-roteiro-gravado="domingo">
+      <h3>5. Domingo com Tonho da Viola</h3>
+      <div class="horario-roteiro">🕐 06:00 às 22:00 • domingo • gravado pelo servidor</div>
+      <ol class="partes-roteiro-gravado">
+        <li class="parte-roteiro parte-fixa" data-hora-parte="06:00"><span class="hora-parte">06:00</span> Abertura com Tonho da Viola <span class="selo-fixado">🔒 fixado, não muda</span><span class="estado-parte"></span></li>
+        <li class="parte-roteiro parte-preenchida" data-hora-parte="06:10"><span class="hora-parte">06:10</span> Músicas da manhã, com fala entre as músicas<span class="estado-parte"></span></li>
+        <li class="parte-roteiro parte-livre" data-hora-parte="08:00"><span class="hora-parte">08:00</span> Abraços e pedidos maiores da manhã<span class="estado-parte"></span>
+        <button type="button" class="btn-colocar-pedido-roteiro" data-abrir-pedidos-roteiro="domingo">🤗 Colocar pedido de abraços e pedidos</button></li>
+        <li class="parte-roteiro parte-fixa" data-hora-parte="09:30"><span class="hora-parte">09:30</span> <b>Intervalo:</b> chamada do intervalo → 3 propagandas ou música curtinha → volta do intervalo <span class="selo-fixado">🔒 fixado, não muda</span><span class="estado-parte"></span></li>
+        <li class="parte-roteiro parte-livre" data-hora-parte="10:00"><span class="hora-parte">10:00</span> Mais músicas, com abraços e pedidos maiores<span class="estado-parte"></span>
+        <button type="button" class="btn-colocar-pedido-roteiro" data-abrir-pedidos-roteiro="domingo">🤗 Colocar pedido de abraços e pedidos</button></li>
+        <li class="parte-roteiro parte-fixa" data-hora-parte="12:00"><span class="hora-parte">12:00</span> <b>Intervalo:</b> chamada do intervalo → 3 propagandas ou música curtinha → volta do intervalo <span class="selo-fixado">🔒 fixado, não muda</span><span class="estado-parte"></span></li>
+        <li class="parte-roteiro parte-livre" data-hora-parte="13:00"><span class="hora-parte">13:00</span> Músicas da tarde, com abraços e pedidos maiores<span class="estado-parte"></span>
+        <button type="button" class="btn-colocar-pedido-roteiro" data-abrir-pedidos-roteiro="domingo">🤗 Colocar pedido de abraços e pedidos</button></li>
+        <li class="parte-roteiro parte-fixa" data-hora-parte="15:30"><span class="hora-parte">15:30</span> <b>Intervalo:</b> chamada do intervalo → 3 propagandas ou música curtinha → volta do intervalo <span class="selo-fixado">🔒 fixado, não muda</span><span class="estado-parte"></span></li>
+        <li class="parte-roteiro parte-livre" data-hora-parte="16:00"><span class="hora-parte">16:00</span> Mais músicas, com abraços e pedidos maiores<span class="estado-parte"></span>
+        <button type="button" class="btn-colocar-pedido-roteiro" data-abrir-pedidos-roteiro="domingo">🤗 Colocar pedido de abraços e pedidos</button></li>
+        <li class="parte-roteiro parte-fixa" data-hora-parte="18:30"><span class="hora-parte">18:30</span> <b>Intervalo:</b> chamada do intervalo → 3 propagandas ou música curtinha → volta do intervalo <span class="selo-fixado">🔒 fixado, não muda</span><span class="estado-parte"></span></li>
+        <li class="parte-roteiro parte-livre" data-hora-parte="19:00"><span class="hora-parte">19:00</span> Músicas da noite, com abraços e pedidos maiores<span class="estado-parte"></span>
+        <button type="button" class="btn-colocar-pedido-roteiro" data-abrir-pedidos-roteiro="domingo">🤗 Colocar pedido de abraços e pedidos</button></li>
+        <li class="parte-roteiro parte-fixa" data-hora-parte="21:45"><span class="hora-parte">21:45</span> Encerramento do domingo <span class="selo-fixado">🔒 fixado, não muda</span><span class="estado-parte"></span></li>
+      </ol>
+      <p class="estado-roteiro-gravado" id="estadoRoteiroGravado-domingo" role="status">Conferindo o horário…</p>
+      <button type="button" class="btn-entrar-roteiro-gravado" data-entrar-roteiro-gravado="domingo" disabled>▶️ Entrar no programa</button>
+    </article>
+  </section>
 </main>
 <section class="tela-dentro escondido" id="telaRoteiro">
   <div class="cabeca-dentro">
@@ -3441,6 +3637,315 @@ DJCore.programaLocutorAgora = function (diaSemana, minutos) {
   }
   return null;
 };
+/* ===== Roteiros dos programas gravados pelo servidor
+   (aprovado pelo Railso em 19/12/2026, tela versão 4, sem
+   arquivo novo do aplicativo): os 5 programas abaixo rodam
+   gravados pelo servidor e são comandados aqui no DJ, na
+   seção embaixo da tela principal. Apertar Entrar no
+   programa só marca rodando neste celular, guardado por dia
+   e por roteiro; não liga a transmissão deste celular nem
+   toca música aqui, e pode minimizar ou fechar. Isto NÃO
+   mexe no programa com locutor que já existia, nem no
+   Bom Dia Viola, nem no Reta Final da Noite.
+   Início, intervalos e final são FIXADOS, não mudam, sem
+   botão de mexer nessas partes. A única coisa editável é
+   colocar pedido de abraços e pedidos, pelo botão que abre
+   Pedidos do povo, como já fazia.
+   Cores de identificação já usadas no roteiro: vermelho =
+   fixo; amarelo = já preenchido; verde = espaço livre para
+   abraços e pedidos; lilás = já passou hoje, precisa
+   trocar/atualizar (música já passada, notícia já passada,
+   anúncio que já passou hoje e pode passar amanhã ou no
+   próximo dia). Parte cujo horário já passou hoje fica
+   lilás na tela, mesmo sendo fixada. ===== */
+DJCore.ROTEIROS_GRAVADOS = [
+  { numero: 1, id: "madrugada", nome: "Madrugada com Zé da Madrugada",
+    locutor: "Zé da Madrugada", dias: [1, 2, 3, 4, 5, 6],
+    diasTexto: "segunda a sábado", horarioTexto: "02:01 às 03:59",
+    janelas: [{ inicio: "02:01", fim: "03:59" }],
+    partes: [
+      { hora: "02:01", tipo: "abertura", fixado: true,
+        nome: "Abertura com Zé da Madrugada" },
+      { hora: "02:05", tipo: "musica",
+        nome: "Músicas sertanejas, com fala entre as músicas" },
+      { hora: "02:30", tipo: "abracos-pedidos", tamanho: "maior",
+        editavel: true,
+        nome: "Abraços e pedidos maiores, para quem trabalha na madrugada" },
+      { hora: "02:55", tipo: "intervalo", fixado: true,
+        nome: "Intervalo",
+        detalhe: "chamada do intervalo → 3 propagandas ou música curtinha → volta do intervalo" },
+      { hora: "03:05", tipo: "abracos-pedidos", tamanho: "maior",
+        editavel: true,
+        nome: "Mais músicas, com abraços e pedidos maiores" },
+      { hora: "03:35", tipo: "musica",
+        nome: "Músicas finais da madrugada" },
+      { hora: "03:57", tipo: "encerramento", fixado: true,
+        nome: "Encerramento" }
+    ] },
+  { numero: 2, id: "manha", nome: "Manhã com Tonho da Viola",
+    locutor: "Tonho da Viola", dias: [1, 2, 3, 4, 5, 6],
+    diasTexto: "segunda a sábado", horarioTexto: "09:37 às 10:30",
+    janelas: [{ inicio: "09:37", fim: "10:30" }],
+    partes: [
+      { hora: "09:37", tipo: "abertura", fixado: true,
+        nome: "Abertura com Tonho da Viola" },
+      { hora: "09:40", tipo: "musica",
+        nome: "Músicas sertanejas, com fala entre as músicas" },
+      { hora: "09:55", tipo: "abracos-pedidos", tamanho: "menor",
+        editavel: true,
+        nome: "Abraços e pedidos em parte menor, do tamanho que cabe neste horário curto" },
+      { hora: "10:05", tipo: "intervalo", fixado: true,
+        nome: "Intervalo",
+        detalhe: "chamada do intervalo → 3 propagandas ou música curtinha → volta do intervalo" },
+      { hora: "10:15", tipo: "musica",
+        nome: "Músicas finais e recado curto" },
+      { hora: "10:28", tipo: "encerramento", fixado: true,
+        nome: "Encerramento" }
+    ] },
+  { numero: 3, id: "tarde", nome: "Tarde com Chico Sertanejo",
+    locutor: "Chico Sertanejo", dias: [1, 2, 3, 4, 5, 6],
+    diasTexto: "segunda a sábado", horarioTexto: "16:21 às 17:59",
+    janelas: [{ inicio: "16:21", fim: "17:59" }],
+    partes: [
+      { hora: "16:21", tipo: "abertura", fixado: true,
+        nome: "Abertura com Chico Sertanejo" },
+      { hora: "16:25", tipo: "musica",
+        nome: "Músicas sertanejas, com fala entre as músicas" },
+      { hora: "16:45", tipo: "abracos-pedidos", tamanho: "maior",
+        editavel: true, nome: "Abraços e pedidos maiores da tarde" },
+      { hora: "17:05", tipo: "intervalo", fixado: true,
+        nome: "Intervalo",
+        detalhe: "chamada do intervalo → 3 propagandas ou música curtinha → volta do intervalo" },
+      { hora: "17:15", tipo: "abracos-pedidos", tamanho: "maior",
+        editavel: true,
+        nome: "Mais músicas, com abraços e pedidos maiores" },
+      { hora: "17:45", tipo: "musica",
+        nome: "Músicas finais da tarde" },
+      { hora: "17:57", tipo: "encerramento", fixado: true,
+        nome: "Encerramento" }
+    ] },
+  { numero: 4, id: "noite", nome: "Noite com Zé do Rádio",
+    locutor: "Zé do Rádio", dias: [1, 2, 3, 4, 5, 6],
+    diasTexto: "segunda a sábado",
+    horarioTexto: "18:13 às 19:29 e volta 19:37 às 20:00",
+    janelas: [{ inicio: "18:13", fim: "19:29" },
+      { inicio: "19:37", fim: "20:00" }],
+    partes: [
+      { hora: "18:13", tipo: "abertura", fixado: true,
+        nome: "Abertura com Zé do Rádio" },
+      { hora: "18:17", tipo: "musica",
+        nome: "Músicas sertanejas, com fala entre as músicas" },
+      { hora: "18:40", tipo: "abracos-pedidos", tamanho: "maior",
+        editavel: true, nome: "Abraços e pedidos maiores da noite" },
+      { hora: "19:00", tipo: "intervalo", fixado: true,
+        nome: "Intervalo",
+        detalhe: "chamada do intervalo → 3 propagandas ou música curtinha → volta do intervalo" },
+      { hora: "19:10", tipo: "abracos-pedidos", tamanho: "maior",
+        editavel: true, nome: "Mais músicas, com abraços e pedidos" },
+      { hora: "19:27", tipo: "pausa", fixado: true,
+        nome: "Pausa do programa, para a chamada de emprego das 19:30 às 19:36" },
+      { hora: "19:37", tipo: "volta", fixado: true,
+        tamanho: "curto",
+        nome: "Volta do programa: músicas e recado curto, sem parte grande de abraços porque o tempo é curto" },
+      { hora: "19:58", tipo: "encerramento", fixado: true,
+        nome: "Encerramento" }
+    ] },
+  { numero: 5, id: "domingo", nome: "Domingo com Tonho da Viola",
+    locutor: "Tonho da Viola", dias: [0],
+    diasTexto: "domingo", horarioTexto: "06:00 às 22:00",
+    janelas: [{ inicio: "06:00", fim: "22:00" }],
+    partes: [
+      { hora: "06:00", tipo: "abertura", fixado: true,
+        nome: "Abertura com Tonho da Viola" },
+      { hora: "06:10", tipo: "musica",
+        nome: "Músicas da manhã, com fala entre as músicas" },
+      { hora: "08:00", tipo: "abracos-pedidos", tamanho: "maior",
+        editavel: true, nome: "Abraços e pedidos maiores da manhã" },
+      { hora: "09:30", tipo: "intervalo", fixado: true,
+        nome: "Intervalo",
+        detalhe: "chamada do intervalo → 3 propagandas ou música curtinha → volta do intervalo" },
+      { hora: "10:00", tipo: "abracos-pedidos", tamanho: "maior",
+        editavel: true,
+        nome: "Mais músicas, com abraços e pedidos maiores" },
+      { hora: "12:00", tipo: "intervalo", fixado: true,
+        nome: "Intervalo",
+        detalhe: "chamada do intervalo → 3 propagandas ou música curtinha → volta do intervalo" },
+      { hora: "13:00", tipo: "abracos-pedidos", tamanho: "maior",
+        editavel: true,
+        nome: "Músicas da tarde, com abraços e pedidos maiores" },
+      { hora: "15:30", tipo: "intervalo", fixado: true,
+        nome: "Intervalo",
+        detalhe: "chamada do intervalo → 3 propagandas ou música curtinha → volta do intervalo" },
+      { hora: "16:00", tipo: "abracos-pedidos", tamanho: "maior",
+        editavel: true,
+        nome: "Mais músicas, com abraços e pedidos maiores" },
+      { hora: "18:30", tipo: "intervalo", fixado: true,
+        nome: "Intervalo",
+        detalhe: "chamada do intervalo → 3 propagandas ou música curtinha → volta do intervalo" },
+      { hora: "19:00", tipo: "abracos-pedidos", tamanho: "maior",
+        editavel: true,
+        nome: "Músicas da noite, com abraços e pedidos maiores" },
+      { hora: "21:45", tipo: "encerramento", fixado: true,
+        nome: "Encerramento do domingo" }
+    ] }
+];
+DJCore.roteiroGravadoPorId = function (id) {
+  var achado = null;
+  DJCore.ROTEIROS_GRAVADOS.forEach(function (roteiro) {
+    if (roteiro.id === id) achado = roteiro;
+  });
+  return achado;
+};
+/* Cor de identificação da parte, sem contar o lilás de já
+   passou: fixado é vermelho, abraços e pedidos é o espaço
+   livre verde, o resto já vem preenchido em amarelo. */
+DJCore.corParteRoteiroGravado = function (parte) {
+  if (!parte) return "";
+  if (parte.fixado) return "vermelho-fixo";
+  if (parte.tipo === "abracos-pedidos") return "verde-livre";
+  return "amarelo-preenchido";
+};
+/* Única coisa editável: colocar pedido de abraços e pedidos.
+   Início, intervalo e final fixados nunca são editáveis. */
+DJCore.parteRoteiroGravadoEditavel = function (parte) {
+  return !!(parte && !parte.fixado && parte.editavel
+    && parte.tipo === "abracos-pedidos");
+};
+/* Lilás: a parte já passou hoje quando hoje é dia do
+   programa e o horário dela já ficou para trás. No minuto
+   exato ela está começando, ainda não passou. Em dia que
+   não é do programa, nada fica lilás. */
+DJCore.parteRoteiroGravadoJaPassou = function (roteiro, parte,
+    diaSemana, minutos) {
+  if (!roteiro || !parte || roteiro.dias.indexOf(diaSemana) < 0)
+    return false;
+  return minutos > DJCore.minutosDoHorario(parte.hora);
+};
+DJCore.classeParteRoteiroGravado = function (roteiro, parte,
+    diaSemana, minutos) {
+  var cor = DJCore.corParteRoteiroGravado(parte);
+  var classe = cor === "vermelho-fixo" ? "parte-fixa"
+    : cor === "verde-livre" ? "parte-livre" : "parte-preenchida";
+  if (DJCore.parteRoteiroGravadoJaPassou(roteiro, parte,
+      diaSemana, minutos))
+    classe += " ja-passou";
+  return classe;
+};
+/* Data de hoje em Brasília (ano-mês-dia), para guardar por
+   dia quem já entrou em cada roteiro. */
+DJCore.dataHojeBrasilia = function (data) {
+  var quando = data || new Date();
+  try {
+    var partes = new Intl.DateTimeFormat("en-US", {
+      timeZone: "America/Sao_Paulo", year: "numeric",
+      month: "2-digit", day: "2-digit"
+    }).formatToParts(quando);
+    var mapa = {};
+    partes.forEach(function (parte) { mapa[parte.type] = parte.value; });
+    return mapa.year + "-" + mapa.month + "-" + mapa.day;
+  } catch (e) {
+    return quando.getFullYear() + "-"
+      + ("0" + (quando.getMonth() + 1)).slice(-2) + "-"
+      + ("0" + quando.getDate()).slice(-2);
+  }
+};
+DJCore.chaveRoteiroGravado = function (id) {
+  return "dj-radio-rs-roteiro-gravado-" + id;
+};
+/* Guardado vale só para o dia gravado: virou o dia, o
+   roteiro volta a esperar a hora de entrar. */
+DJCore.marcadoRoteiroGravadoHoje = function (valorGuardado, dataHoje) {
+  return !!dataHoje && valorGuardado === dataHoje;
+};
+/* Estado do roteiro gravado agora. diaSemana: 0 domingo …
+   6 sábado. minutos: minutos do dia em Brasília. A janela
+   vale do minuto do início até o minuto do fim, igual à
+   grade. marcadoHoje: já apertou Entrar no programa hoje. */
+DJCore.estadoRoteiroGravado = function (roteiro, diaSemana, minutos,
+    marcadoHoje) {
+  if (!roteiro) return { estado: "fora-do-dia", podeEntrar: false,
+    texto: "" };
+  if (roteiro.dias.indexOf(diaSemana) < 0) {
+    return { estado: "fora-do-dia", podeEntrar: false,
+      texto: roteiro.id === "domingo"
+        ? "É só no domingo, das " + roteiro.horarioTexto + "."
+        : "De segunda a sábado, das " + roteiro.horarioTexto
+          + ". Hoje é domingo, não entra." };
+  }
+  var janelaAgora = null, proxima = null, ultima = null;
+  roteiro.janelas.forEach(function (janela) {
+    var de = DJCore.minutosDoHorario(janela.inicio);
+    var ate = DJCore.minutosDoHorario(janela.fim);
+    if (minutos >= de && minutos <= ate) janelaAgora = janela;
+    if (!proxima && minutos < de) proxima = janela;
+    ultima = janela;
+  });
+  if (janelaAgora) {
+    if (marcadoHoje) return { estado: "rodando", podeEntrar: false,
+      janela: janelaAgora,
+      texto: "▶️ Rodando pelo servidor. Pode minimizar ou fechar "
+        + "o DJ: o programa continua pelo servidor." };
+    return { estado: "hora-de-entrar", podeEntrar: true,
+      janela: janelaAgora,
+      texto: "⏰ Hora de entrar no programa! Aperta Entrar no programa." };
+  }
+  if (proxima && minutos > DJCore.minutosDoHorario(
+      roteiro.janelas[0].fim)) {
+    /* Pausa entre a primeira parte e a volta (noite). */
+    if (marcadoHoje) return { estado: "pausa", podeEntrar: false,
+      janela: proxima,
+      texto: "⏸️ Pausa do programa. Volta às " + proxima.inicio
+        + " e já está marcado para hoje; continua pelo servidor. "
+        + "Pode minimizar ou fechar o DJ." };
+    return { estado: "pausa", podeEntrar: true, janela: proxima,
+      texto: "⏸️ Pausa do programa. Volta às " + proxima.inicio
+        + ": aperta Entrar no programa para deixar marcado." };
+  }
+  if (proxima) return { estado: "antes", podeEntrar: false,
+    janela: proxima,
+    texto: "Começa às " + proxima.inicio
+      + ". Quando chegar a hora, aparece o aviso aqui." };
+  return { estado: "acabou", podeEntrar: false, janela: ultima,
+    texto: marcadoHoje
+      ? "✅ Já rodou hoje pelo servidor e acabou às " + ultima.fim + "."
+      : "Já acabou hoje, às " + ultima.fim + ". "
+        + (roteiro.id === "domingo"
+          ? "Volta no próximo domingo às "
+            + roteiro.janelas[0].inicio + "."
+          : "Volta amanhã às " + roteiro.janelas[0].inicio + ".") };
+};
+/* Apertar Entrar no programa: só decide a marca guardada.
+   Não liga transmissão nenhuma deste celular e não toca
+   música aqui; quem roda é o servidor. Fora da hora, não
+   marca nada. */
+DJCore.entrarRoteiroGravado = function (roteiro, diaSemana, minutos,
+    dataHoje, marcadoHoje) {
+  var estado = DJCore.estadoRoteiroGravado(roteiro, diaSemana, minutos,
+    marcadoHoje);
+  if (!estado.podeEntrar) return { marcar: false, estado: estado,
+    texto: estado.texto };
+  return { marcar: true, estado: estado,
+    chave: DJCore.chaveRoteiroGravado(roteiro.id), valor: dataHoje,
+    texto: "✅ " + roteiro.nome + " rodando pelo servidor. "
+      + "Apertar só marcou que entrou: não ligou a transmissão "
+      + "deste celular e não tocou música aqui. Pode minimizar "
+      + "ou fechar o DJ, porque quem roda é o servidor." };
+};
+/* Aviso grande da seção: só quando algum roteiro está na
+   hora de entrar. itens: [{ roteiro, estado }]. */
+DJCore.textoAvisoRoteirosGravados = function (itens) {
+  var naHora = (itens || []).filter(function (item) {
+    return item && item.estado
+      && item.estado.estado === "hora-de-entrar";
+  });
+  if (!naHora.length) return "";
+  return "⏰ Hora de entrar no programa: " + naHora.map(function (item) {
+    return item.roteiro.numero + ". " + item.roteiro.nome
+      + " (" + item.estado.janela.inicio + " às "
+      + item.estado.janela.fim + ")";
+  }).join("; ") + ". Aperta Entrar no programa no cartão dele.";
+};
+
 /* Fala do locutor fora de hora (19/12/2026): as mensagens de
    "Boa noite" anunciam o Reta Final da Noite, mas às 18:13 quem
    está no ar é o Zé do Rádio. Fala que anuncia programa do
@@ -3500,7 +4005,7 @@ DJCore.manterLigadoAposFalha = function (ligado, desligadoNaMao) {
    DJ_TELA_VERSAO sobe a cada tela publicada (publicar-tela-dj.sh).
    Correção só de tela entra sem APK; mudança nativa de verdade
    (permissão/serviço do aparelho) ainda pede arquivo novo. */
-var DJ_TELA_VERSAO = 3;
+var DJ_TELA_VERSAO = 4;
 var DJ_TELA_DATA = "19/12/2026";
 DJCore.TELA_VERSAO = DJ_TELA_VERSAO;
 DJCore.TELA_DATA = DJ_TELA_DATA;
@@ -9546,6 +10051,118 @@ if (typeof document !== "undefined" && document.getElementById) {
   setInterval(desenharGrade, 30000);
   document.addEventListener("visibilitychange", function () {
     if (!document.hidden) desenharGrade();
+  });
+
+  /* ----- Roteiros dos programas gravados pelo servidor -----
+     Só estado, aviso e marca guardada neste celular. Apertar
+     Entrar no programa não chama transmissão nenhuma deste
+     celular e não toca música aqui: quem roda é o servidor,
+     pode minimizar ou fechar. Início, intervalos e final
+     fixados não têm botão de mexer; a única coisa editável é
+     colocar pedido de abraços e pedidos, que abre Pedidos
+     do povo como já fazia. Parte com horário já passado hoje
+     fica lilás. */
+  function desenharRoteirosGravados() {
+    var secao = $("roteirosGravados");
+    if (!secao) return;
+    var agora = DJCore.agoraBrasilia();
+    var dataHoje = DJCore.dataHojeBrasilia();
+    var itens = [];
+    DJCore.ROTEIROS_GRAVADOS.forEach(function (roteiro) {
+      var guardado = null;
+      try {
+        guardado = localStorage.getItem(
+          DJCore.chaveRoteiroGravado(roteiro.id));
+      } catch (e) {}
+      var marcado = DJCore.marcadoRoteiroGravadoHoje(guardado, dataHoje);
+      var estado = DJCore.estadoRoteiroGravado(roteiro,
+        agora.diaSemana, agora.minutos, marcado);
+      itens.push({ roteiro: roteiro, estado: estado });
+      var cartao = secao.querySelector(
+        '[data-roteiro-gravado="' + roteiro.id + '"]');
+      if (!cartao) return;
+      cartao.classList.toggle("hora-de-entrar",
+        estado.estado === "hora-de-entrar");
+      cartao.classList.toggle("rodando", estado.estado === "rodando");
+      var caixaEstado = $("estadoRoteiroGravado-" + roteiro.id);
+      if (caixaEstado) caixaEstado.textContent = estado.texto;
+      var botao = cartao.querySelector(
+        "[data-entrar-roteiro-gravado]");
+      if (botao) {
+        botao.disabled = !estado.podeEntrar;
+        botao.textContent = estado.estado === "rodando"
+          ? "✅ Rodando pelo servidor" : "▶️ Entrar no programa";
+      }
+      /* Lilás no que já passou hoje, parte por parte, na
+         mesma ordem dos dados. */
+      var linhas = cartao.querySelectorAll("[data-hora-parte]");
+      Array.prototype.forEach.call(linhas, function (linha, indice) {
+        var parte = roteiro.partes[indice];
+        if (!parte) return;
+        var jaPassou = DJCore.parteRoteiroGravadoJaPassou(roteiro,
+          parte, agora.diaSemana, agora.minutos);
+        linha.className = "parte-roteiro "
+          + DJCore.classeParteRoteiroGravado(roteiro, parte,
+            agora.diaSemana, agora.minutos);
+        var seloEstado = linha.querySelector(".estado-parte");
+        if (seloEstado) seloEstado.textContent = jaPassou
+          ? " • já passou hoje, precisa trocar/atualizar" : "";
+      });
+    });
+    var aviso = DJCore.textoAvisoRoteirosGravados(itens);
+    var caixaAviso = $("avisoRoteirosGravados");
+    if (caixaAviso) {
+      caixaAviso.textContent = aviso;
+      caixaAviso.classList.toggle("mostrando", !!aviso);
+    }
+    var rolar = $("avisoRolarRoteiros");
+    if (rolar) rolar.textContent = aviso
+      ? "⏰ Hora de entrar no programa — desça para os Roteiros dos programas"
+      : "⬇️ Desça para ver os Roteiros dos programas";
+  }
+  var secaoRoteirosGravados = $("roteirosGravados");
+  if (secaoRoteirosGravados) {
+    secaoRoteirosGravados.addEventListener("click", function (ev) {
+      var botaoPedidos = ev.target.closest(
+        "[data-abrir-pedidos-roteiro]");
+      if (botaoPedidos) {
+        /* Única coisa editável: colocar pedido de abraços e
+           pedidos, na tela Pedidos do povo, como já fazia. */
+        mostrarTela("telaPedidos");
+        if (typeof desenharPedidos === "function") desenharPedidos();
+        if (typeof desenharAudiosPovo === "function")
+          desenharAudiosPovo();
+        return;
+      }
+      var botao = ev.target.closest("[data-entrar-roteiro-gravado]");
+      if (!botao || botao.disabled) return;
+      var roteiro = DJCore.roteiroGravadoPorId(
+        botao.getAttribute("data-entrar-roteiro-gravado"));
+      if (!roteiro) return;
+      var agora = DJCore.agoraBrasilia();
+      var dataHoje = DJCore.dataHojeBrasilia();
+      var guardado = null;
+      try {
+        guardado = localStorage.getItem(
+          DJCore.chaveRoteiroGravado(roteiro.id));
+      } catch (e) {}
+      var decisao = DJCore.entrarRoteiroGravado(roteiro,
+        agora.diaSemana, agora.minutos, dataHoje,
+        DJCore.marcadoRoteiroGravadoHoje(guardado, dataHoje));
+      if (decisao.marcar) {
+        try {
+          localStorage.setItem(decisao.chave, decisao.valor);
+        } catch (e) {}
+      }
+      desenharRoteirosGravados();
+      var caixaEntrada = $("avisoEntradaRoteiroGravado");
+      if (caixaEntrada) caixaEntrada.textContent = decisao.texto;
+    });
+  }
+  desenharRoteirosGravados();
+  setInterval(desenharRoteirosGravados, 20000);
+  document.addEventListener("visibilitychange", function () {
+    if (!document.hidden) desenharRoteirosGravados();
   });
 
   desenharFila();
