@@ -3419,8 +3419,8 @@ DJCore.podeEntrarAutomatico = function (diaSemana, minutos) {
 DJCore.programaLocutorAgora = function (diaSemana, minutos) {
   if (diaSemana === 0) {
     return minutos >= 360 && minutos < 1320
-      ? { nome: "Domingo ao vivo com Tonho da Viola", inicio: "06:00",
-          fim: "22:00", chave: "domingo" }
+      ? { nome: "Domingo ao vivo com Tonho da Viola", de: 360, ate: 1320,
+          inicio: "06:00", fim: "22:00", chave: "domingo" }
       : null;
   }
   var horarios = [
@@ -3445,13 +3445,34 @@ DJCore.programaLocutorAgora = function (diaSemana, minutos) {
    "Boa noite" anunciam o Reta Final da Noite, mas às 18:13 quem
    está no ar é o Zé do Rádio. Fala que anuncia programa do
    Railso só entra no horário daquele programa. */
-DJCore.falaLocutorPermitida = function (texto, minutos) {
+DJCore.falaLocutorPermitida = function (texto, minutos, diaSemana) {
   var t = String(texto == null ? "" : texto);
   if (/Reta Final/i.test(t))
     return minutos >= 1350 && minutos < 1440;
   if (/Bom Dia Viola/i.test(t))
     return minutos >= 330 && minutos < 470;
+  /* Saudação com dia da semana no texto (ex.: "Boa madrugada,
+     segunda-feira!") só entra naquele dia: fora dele é fala
+     errada igual à abertura com horário velho. */
+  if (typeof diaSemana === "number") {
+    var dias = ["domingo", "segunda-feira", "terça-feira",
+      "quarta-feira", "quinta-feira", "sexta-feira", "sábado"];
+    for (var i = 0; i < dias.length; i++) {
+      if (t.toLowerCase().indexOf(dias[i]) >= 0 && i !== diaSemana)
+        return false;
+    }
+  }
   return true;
+};
+/* Abertura só no começo de verdade (19/12/2026, 19:24): o
+   programa das 18:13 voltou depois de fechar/travar e a
+   abertura falou "seis e treze" às 19:24, horário velho.
+   Entrando atrasado ou voltando, pula a abertura e entra
+   direto no programa (fala sem horário, depois música):
+   nunca anuncia horário que não é o de agora. */
+DJCore.etapaEntradaLocutor = function (horario, minutos) {
+  if (!horario || typeof horario.de !== "number") return "programa";
+  return minutos - horario.de <= 2 ? "abertura" : "programa";
 };
 /* Entrada do locutor minimizado: se a entrada falhar, esperar
    60s antes de tentar de novo. Tentar a cada conferência fazia
@@ -3479,7 +3500,7 @@ DJCore.manterLigadoAposFalha = function (ligado, desligadoNaMao) {
    DJ_TELA_VERSAO sobe a cada tela publicada (publicar-tela-dj.sh).
    Correção só de tela entra sem APK; mudança nativa de verdade
    (permissão/serviço do aparelho) ainda pede arquivo novo. */
-var DJ_TELA_VERSAO = 2;
+var DJ_TELA_VERSAO = 3;
 var DJ_TELA_DATA = "19/12/2026";
 DJCore.TELA_VERSAO = DJ_TELA_VERSAO;
 DJCore.TELA_DATA = DJ_TELA_DATA;
@@ -3560,7 +3581,11 @@ DJCore.mesmoEnderecoAudio = function (enderecoAtual, url) {
    alto-falante deste celular). Desligar o som daqui zera SÓ o
    ganho local; o da rádio fica sempre em 1. */
 DJCore.ganhosSomNesteCelular = function (ligado) {
-  return { local: ligado ? 1 : 0, radio: 1 };
+  /* Desligado cala TUDO neste celular: programa/música/fala
+     (local), prévia de ouvir abraço (previa) e voz de leitura
+     de reserva (leitura). A rádio (radio) fica sempre em 1. */
+  return { local: ligado ? 1 : 0, previa: ligado ? 1 : 0,
+    leitura: ligado ? 1 : 0, radio: 1 };
 };
 /* Reserva da transmissão (correção 19/12/2026, minimizado
    picotando): o transmissor segura 2,5 segundos de som de
@@ -4768,10 +4793,27 @@ if (typeof document !== "undefined" && document.getElementById) {
     somNesteCelularLigado =
       localStorage.getItem("dj-radio-rs-som-neste-celular") !== "0";
   } catch (e) {}
-  function aplicarSomNesteCelular() {
+  function reforcarGanhoLocal() {
     var ganhos = DJCore.ganhosSomNesteCelular(somNesteCelularLigado);
     if (saidaLocal) saidaLocal.gain.value = ganhos.local;
     if (mestre) mestre.gain.value = ganhos.radio;
+  }
+  function aplicarSomNesteCelular() {
+    var ganhos = DJCore.ganhosSomNesteCelular(somNesteCelularLigado);
+    reforcarGanhoLocal();
+    /* Prévia de ouvir abraço é elemento separado, fora do
+       grafo: sem isto ela tocava no alto-falante mesmo com o
+       som desligado. Desligado pausa e cala a prévia também. */
+    var previa = $("audioPrevia");
+    if (previa) {
+      previa.muted = !somNesteCelularLigado;
+      previa.volume = ganhos.previa;
+      if (!somNesteCelularLigado && !previa.paused) previa.pause();
+    }
+    /* Voz de leitura de reserva (speechSynthesis) também fala
+       direto no alto-falante, fora do grafo: desligado cala. */
+    if (!somNesteCelularLigado && window.speechSynthesis)
+      window.speechSynthesis.cancel();
     var botao = $("btnSomNesteCelular");
     if (botao) {
       botao.textContent = somNesteCelularLigado
@@ -4784,7 +4826,8 @@ if (typeof document !== "undefined" && document.getElementById) {
     var aviso = $("estadoSomNesteCelular");
     if (aviso) aviso.textContent = somNesteCelularLigado
       ? "Você ouve aqui no celular o que está tocando no DJ."
-      : "Aqui no celular fica calado. Na rádio continua tocando "
+      : "Aqui no celular fica calado de verdade: programa, "
+        + "música, fala e prévia. Na rádio continua tocando "
         + "normal para o povo.";
   }
   var fonteMic = null, ganhoMic = null;
@@ -4887,6 +4930,9 @@ if (typeof document !== "undefined" && document.getElementById) {
         .catch(function () { capturadorAtivo = "script"; });
     }
     if (contextoAudio.state === "suspended") contextoAudio.resume();
+    /* Grafo recém-criado já nasce com o ganho certo, mesmo se
+       o botão foi desligado há muito tempo. */
+    reforcarGanhoLocal();
     return contextoAudio;
   }
 
@@ -4986,6 +5032,11 @@ if (typeof document !== "undefined" && document.getElementById) {
     falaPorCimaUrl = item.url;
     falaPorCimaNome = item.nome;
     audioFala.src = item.url;
+    /* Sem grafo (aparelho recusou), elemento tocaria direto:
+       desligado zera o volume dele também. Com grafo, quem
+       manda é o ganho local e o volume fica em 1. */
+    audioFala.volume = (fonteFala || somNesteCelularLigado) ? 1 : 0;
+    reforcarGanhoLocal();
     aplicarVolume(0.35); /* música abaixa sozinha */
     desenharFila();
     audioFala.play().catch(function () {
@@ -5144,6 +5195,8 @@ if (typeof document !== "undefined" && document.getElementById) {
     audioRecado.src = url;
     comecarLeituraRecado();
     avisarRecado("🔊 Testando a voz de ler... a música abaixou sozinha.");
+    audioRecado.volume = (fonteRecado || somNesteCelularLigado) ? 1 : 0;
+    reforcarGanhoLocal();
     audioRecado.play().catch(function () {
       terminarLeituraRecado("Não consegui testar a voz. Tente de novo.");
     });
@@ -5204,6 +5257,8 @@ if (typeof document !== "undefined" && document.getElementById) {
     garantirCaminhoRecado();
     audioRecado.src = url;
     comecarLeituraRecado();
+    audioRecado.volume = (fonteRecado || somNesteCelularLigado) ? 1 : 0;
+    reforcarGanhoLocal();
     audioRecado.play().catch(function () {
       terminarLeituraRecado("Não consegui ler o recado. Tente de novo.");
     });
@@ -5233,6 +5288,14 @@ if (typeof document !== "undefined" && document.getElementById) {
     /* Fora do aplicativo (prova no navegador): voz em português
        de homem quando tiver, tom bem grave; só mulher, avisa
        e usa o tom mais grave possível. Só neste celular. */
+    if (!somNesteCelularLigado) {
+      /* Voz de reserva fala só neste celular e fora do grafo:
+         com o som desligado ela cala de verdade. */
+      avisarRecado("Som neste celular desligado: a leitura de "
+        + "reserva fica calada aqui. Liga o som neste celular "
+        + "para ouvir a leitura.");
+      return;
+    }
     if (window.speechSynthesis) {
       var escolhaVoz = DJCore.escolherVozLeitura(
         window.speechSynthesis.getVoices(), modoVozLeitura);
@@ -5748,7 +5811,7 @@ if (typeof document !== "undefined" && document.getElementById) {
         ganhoMusica.gain.setValueAtTime(ganhoMusica.gain.value, agora);
       }
       ganhoMusica.gain.linearRampToValueAtTime(alvo, agora + duracao);
-    } else audio.volume = alvo;
+    } else audio.volume = somNesteCelularLigado ? alvo : 0;
   }
   function carregarAtual(tocar) {
     var atual = DJCore.atual(estado);
@@ -5760,6 +5823,7 @@ if (typeof document !== "undefined" && document.getElementById) {
     desenharFila();
     if (!tocar) return Promise.resolve(true);
     garantirContextoAudio();
+    reforcarGanhoLocal();
     aplicarVolume();
     return audio.play().then(function () {
       estado.tocando = true; desenharFila(); return true;
@@ -7609,6 +7673,8 @@ if (typeof document !== "undefined" && document.getElementById) {
   /* Minimizar/trocar de aplicativo não pode parar a música nem
      a transmissão: se o Android suspender o áudio, retomamos. */
   function retomarAudioSePrecisar() {
+    garantirContextoAudio();
+    reforcarGanhoLocal();
     var locutorAtivo = typeof progLocutor !== "undefined"
       && progLocutor && progLocutor.ativo;
     if (contextoAudio && contextoAudio.state === "suspended"
@@ -8052,6 +8118,18 @@ if (typeof document !== "undefined" && document.getElementById) {
     var item = acharAudioPovo(id);
     var previa = $("audioPrevia");
     if (!item || item.barrado || !previa) return;
+    if (!somNesteCelularLigado) {
+      /* Prévia é só para ele ouvir aqui: com o som desligado
+         não toca e não marca como ouvido. */
+      var avisoPrevia = $("estadoPedidos");
+      if (avisoPrevia) avisoPrevia.textContent =
+        "🔇 Som neste celular desligado: a prévia fica calada. "
+        + "Liga o som neste celular, no cartão do locutor, "
+        + "para ouvir o abraço antes.";
+      return;
+    }
+    previa.muted = false;
+    previa.volume = 1;
     if (previaTocandoId === id) {
       previa.pause(); previaTocandoId = null; desenharAudiosPovo(); return;
     }
@@ -8299,7 +8377,8 @@ if (typeof document !== "undefined" && document.getElementById) {
     }
   }
   function falasLocutor() {
-    var hora = DJCore.agoraBrasilia().minutos;
+    var agoraFalas = DJCore.agoraBrasilia();
+    var hora = agoraFalas.minutos;
     var saudacao = hora < 360 ? "🌌 Boa madrugada"
       : hora < 720 ? "☀️ Bom dia"
       : hora < 1080 ? "🌤️ Boa tarde" : "🌙 Boa noite";
@@ -8309,7 +8388,8 @@ if (typeof document !== "undefined" && document.getElementById) {
     var lista = [];
     (DJCore.MENSAGENS_PRONTAS || []).forEach(function (m) {
       if (tipos.indexOf(m.tipo) >= 0 && m.url
-          && DJCore.falaLocutorPermitida(m.texto || m.nome, hora))
+          && DJCore.falaLocutorPermitida(m.texto || m.nome, hora,
+            agoraFalas.diaSemana))
         lista.push(m);
     });
     /* Um assunto de cada vez: o locutor fala mais entre as
@@ -8398,6 +8478,7 @@ if (typeof document !== "undefined" && document.getElementById) {
      locutor está mesmo andando. Pausado pela ligação ou parado
      sem andar: retoma uma vez; continuando parado, pula. */
   function vigiaLocutor() {
+    reforcarGanhoLocal();
     detalheProgramaLocutor();
     if (!progLocutor.ativo || !enviandoAoVivo || !progLocutor.itemUrl)
       return;
@@ -8634,7 +8715,9 @@ if (typeof document !== "undefined" && document.getElementById) {
       progLocutor.ativo = true;
       progLocutor.nome = horario.nome;
       progLocutor.chave = horario.chave || "tarde";
-      progLocutor.etapa = "abertura";
+      /* Atrasado/voltando: sem abertura de horário velho. */
+      progLocutor.etapa = DJCore.etapaEntradaLocutor(
+        horario, agora.minutos);
       progLocutor.itensDesdeAbracos = 0;
       progLocutor.fechando = false;
       progLocutor.vezFala = false;
