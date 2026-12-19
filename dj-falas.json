@@ -1,562 +1,622 @@
 [
-  {
-    "nome": "⏸️ Intervalo do Bom Dia Viola",
-    "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/203-intervalo-bom-dia-viola.mp3",
-    "programa": "manha"
-  },
-  {
-    "nome": "⏸️ Intervalo do Bom Dia Viola: café e água",
-    "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/204-intervalo-bom-dia-viola-cafe.mp3",
-    "programa": "manha"
-  },
-  {
-    "nome": "▶️ Volta do intervalo do Bom Dia Viola",
-    "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/205-volta-intervalo-bom-dia-viola.mp3",
-    "programa": "manha"
-  },
-  {
-    "nome": "▶️ Volta do intervalo do Bom Dia Viola: com o povo",
-    "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/206-volta-intervalo-bom-dia-viola-povo.mp3",
-    "programa": "manha"
-  },
-  {
-    "nome": "⏸️ Intervalo: pequeno intervalo, já voltamos",
-    "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/207-intervalo-pequeno.mp3",
-    "programa": "manha"
-  },
-  {
-    "nome": "⏸️ Intervalo: pequeno intervalo, já voltamos",
-    "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/207-intervalo-pequeno.mp3",
-    "programa": "noite"
-  },
-  {
-    "nome": "⏸️ Intervalo rapidinho, voltamos já já",
-    "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/208-intervalo-rapidinho.mp3",
-    "programa": "manha"
-  },
-  {
-    "nome": "⏸️ Intervalo rapidinho, voltamos já já",
-    "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/208-intervalo-rapidinho.mp3",
-    "programa": "noite"
-  },
-  {
-    "nome": "⏸️ Intervalo para água e café",
-    "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/209-intervalo-agua-cafe.mp3",
-    "programa": "manha"
-  },
-  {
-    "nome": "⏸️ Intervalo para água e café",
-    "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/209-intervalo-agua-cafe.mp3",
-    "programa": "noite"
-  },
-  {
-    "nome": "⏸️ Intervalo: já voltamos com mais música",
-    "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/210-intervalo-ja-voltamos-musica.mp3",
-    "programa": "manha"
-  },
-  {
-    "nome": "⏸️ Intervalo: já voltamos com mais música",
-    "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/210-intervalo-ja-voltamos-musica.mp3",
-    "programa": "noite"
-  },
-  {
-    "nome": "▶️ Volta do intervalo: obrigado pela companhia",
-    "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/211-volta-intervalo-obrigado.mp3",
-    "programa": "manha"
-  },
-  {
-    "nome": "▶️ Volta do intervalo: obrigado pela companhia",
-    "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/211-volta-intervalo-obrigado.mp3",
-    "programa": "noite"
-  },
-  {
-    "nome": "▶️ Volta do intervalo: continua com a gente",
-    "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/212-volta-intervalo-continua.mp3",
-    "programa": "manha"
-  },
-  {
-    "nome": "▶️ Volta do intervalo: continua com a gente",
-    "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/212-volta-intervalo-continua.mp3",
-    "programa": "noite"
-  },
-  {
-    "nome": "⏸️ Intervalo do Reta Final da Noite",
-    "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/213-intervalo-reta-final-da-noite.mp3",
-    "programa": "noite"
-  },
-  {
-    "nome": "▶️ Volta do intervalo do Reta Final da Noite",
-    "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/214-volta-intervalo-reta-final-da-noite.mp3",
-    "programa": "noite"
-  },
-  {
-    "nome": "❓ Verdade ou mentira 01",
-    "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/215-verdade-ou-mentira-01.mp3",
-    "programa": "manha"
-  },
-  {
-    "nome": "❓ Verdade ou mentira 01",
-    "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/215-verdade-ou-mentira-01.mp3",
-    "programa": "noite"
-  },
-  {
-    "nome": "❓ Verdade ou mentira 02",
-    "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/216-verdade-ou-mentira-02.mp3",
-    "programa": "manha"
-  },
-  {
-    "nome": "❓ Verdade ou mentira 02",
-    "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/216-verdade-ou-mentira-02.mp3",
-    "programa": "noite"
-  },
-  {
-    "nome": "❓ Verdade ou mentira 03",
-    "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/217-verdade-ou-mentira-03.mp3",
-    "programa": "manha"
-  },
-  {
-    "nome": "❓ Verdade ou mentira 03",
-    "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/217-verdade-ou-mentira-03.mp3",
-    "programa": "noite"
-  },
-  {
-    "nome": "❓ Verdade ou mentira 04",
-    "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/218-verdade-ou-mentira-04.mp3",
-    "programa": "manha"
-  },
-  {
-    "nome": "❓ Verdade ou mentira 04",
-    "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/218-verdade-ou-mentira-04.mp3",
-    "programa": "noite"
-  },
-  {
-    "nome": "❓ Verdade ou mentira 05",
-    "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/219-verdade-ou-mentira-05.mp3",
-    "programa": "manha"
-  },
-  {
-    "nome": "❓ Verdade ou mentira 05",
-    "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/219-verdade-ou-mentira-05.mp3",
-    "programa": "noite"
-  },
-  {
-    "nome": "❓ Verdade ou mentira 06",
-    "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/220-verdade-ou-mentira-06.mp3",
-    "programa": "manha"
-  },
-  {
-    "nome": "❓ Verdade ou mentira 06",
-    "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/220-verdade-ou-mentira-06.mp3",
-    "programa": "noite"
-  },
-  {
-    "nome": "❓ Verdade ou mentira 07",
-    "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/221-verdade-ou-mentira-07.mp3",
-    "programa": "manha"
-  },
-  {
-    "nome": "❓ Verdade ou mentira 07",
-    "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/221-verdade-ou-mentira-07.mp3",
-    "programa": "noite"
-  },
-  {
-    "nome": "❓ Verdade ou mentira 08",
-    "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/222-verdade-ou-mentira-08.mp3",
-    "programa": "manha"
-  },
-  {
-    "nome": "❓ Verdade ou mentira 08",
-    "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/222-verdade-ou-mentira-08.mp3",
-    "programa": "noite"
-  },
-  {
-    "nome": "❓ Verdade ou mentira 09",
-    "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/223-verdade-ou-mentira-09.mp3",
-    "programa": "manha"
-  },
-  {
-    "nome": "❓ Verdade ou mentira 09",
-    "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/223-verdade-ou-mentira-09.mp3",
-    "programa": "noite"
-  },
-  {
-    "nome": "❓ Verdade ou mentira 10",
-    "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/224-verdade-ou-mentira-10.mp3",
-    "programa": "manha"
-  },
-  {
-    "nome": "❓ Verdade ou mentira 10",
-    "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/224-verdade-ou-mentira-10.mp3",
-    "programa": "noite"
-  },
-  {
-    "nome": "❓ Verdade ou mentira 11",
-    "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/225-verdade-ou-mentira-11.mp3",
-    "programa": "manha"
-  },
-  {
-    "nome": "❓ Verdade ou mentira 11",
-    "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/225-verdade-ou-mentira-11.mp3",
-    "programa": "noite"
-  },
-  {
-    "nome": "❓ Verdade ou mentira 12",
-    "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/226-verdade-ou-mentira-12.mp3",
-    "programa": "manha"
-  },
-  {
-    "nome": "❓ Verdade ou mentira 12",
-    "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/226-verdade-ou-mentira-12.mp3",
-    "programa": "noite"
-  },
-  {
-    "nome": "❓ Verdade ou mentira 13",
-    "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/227-verdade-ou-mentira-13.mp3",
-    "programa": "manha"
-  },
-  {
-    "nome": "❓ Verdade ou mentira 13",
-    "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/227-verdade-ou-mentira-13.mp3",
-    "programa": "noite"
-  },
-  {
-    "nome": "❓ Verdade ou mentira 14",
-    "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/228-verdade-ou-mentira-14.mp3",
-    "programa": "manha"
-  },
-  {
-    "nome": "❓ Verdade ou mentira 14",
-    "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/228-verdade-ou-mentira-14.mp3",
-    "programa": "noite"
-  },
-  {
-    "nome": "❓ Verdade ou mentira 15",
-    "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/229-verdade-ou-mentira-15.mp3",
-    "programa": "manha"
-  },
-  {
-    "nome": "❓ Verdade ou mentira 15",
-    "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/229-verdade-ou-mentira-15.mp3",
-    "programa": "noite"
-  },
-  {
-    "nome": "❓ Verdade ou mentira 16",
-    "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/230-verdade-ou-mentira-16.mp3",
-    "programa": "manha"
-  },
-  {
-    "nome": "❓ Verdade ou mentira 16",
-    "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/230-verdade-ou-mentira-16.mp3",
-    "programa": "noite"
-  },
-  {
-    "nome": "❓ Verdade ou mentira 17",
-    "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/231-verdade-ou-mentira-17.mp3",
-    "programa": "manha"
-  },
-  {
-    "nome": "❓ Verdade ou mentira 17",
-    "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/231-verdade-ou-mentira-17.mp3",
-    "programa": "noite"
-  },
-  {
-    "nome": "❓ Verdade ou mentira 18",
-    "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/232-verdade-ou-mentira-18.mp3",
-    "programa": "manha"
-  },
-  {
-    "nome": "❓ Verdade ou mentira 18",
-    "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/232-verdade-ou-mentira-18.mp3",
-    "programa": "noite"
-  },
-  {
-    "nome": "❓ Verdade ou mentira 19",
-    "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/233-verdade-ou-mentira-19.mp3",
-    "programa": "manha"
-  },
-  {
-    "nome": "❓ Verdade ou mentira 19",
-    "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/233-verdade-ou-mentira-19.mp3",
-    "programa": "noite"
-  },
-  {
-    "nome": "❓ Verdade ou mentira 20",
-    "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/234-verdade-ou-mentira-20.mp3",
-    "programa": "manha"
-  },
-  {
-    "nome": "❓ Verdade ou mentira 20",
-    "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/234-verdade-ou-mentira-20.mp3",
-    "programa": "noite"
-  },
-  {
-    "nome": "❓ Verdade ou mentira 21",
-    "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/235-verdade-ou-mentira-21.mp3",
-    "programa": "manha"
-  },
-  {
-    "nome": "❓ Verdade ou mentira 21",
-    "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/235-verdade-ou-mentira-21.mp3",
-    "programa": "noite"
-  },
-  {
-    "nome": "❓ Verdade ou mentira 22",
-    "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/236-verdade-ou-mentira-22.mp3",
-    "programa": "manha"
-  },
-  {
-    "nome": "❓ Verdade ou mentira 22",
-    "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/236-verdade-ou-mentira-22.mp3",
-    "programa": "noite"
-  },
-  {
-    "nome": "❓ Verdade ou mentira 23",
-    "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/237-verdade-ou-mentira-23.mp3",
-    "programa": "manha"
-  },
-  {
-    "nome": "❓ Verdade ou mentira 23",
-    "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/237-verdade-ou-mentira-23.mp3",
-    "programa": "noite"
-  },
-  {
-    "nome": "❓ Verdade ou mentira 24",
-    "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/238-verdade-ou-mentira-24.mp3",
-    "programa": "manha"
-  },
-  {
-    "nome": "❓ Verdade ou mentira 24",
-    "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/238-verdade-ou-mentira-24.mp3",
-    "programa": "noite"
-  },
-  {
-    "nome": "❓ Verdade ou mentira 25",
-    "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/239-verdade-ou-mentira-25.mp3",
-    "programa": "manha"
-  },
-  {
-    "nome": "❓ Verdade ou mentira 25",
-    "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/239-verdade-ou-mentira-25.mp3",
-    "programa": "noite"
-  },
-  {
-    "nome": "❓ Verdade ou mentira 26",
-    "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/240-verdade-ou-mentira-26.mp3",
-    "programa": "manha"
-  },
-  {
-    "nome": "❓ Verdade ou mentira 26",
-    "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/240-verdade-ou-mentira-26.mp3",
-    "programa": "noite"
-  },
-  {
-    "nome": "❓ Verdade ou mentira 27",
-    "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/241-verdade-ou-mentira-27.mp3",
-    "programa": "manha"
-  },
-  {
-    "nome": "❓ Verdade ou mentira 27",
-    "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/241-verdade-ou-mentira-27.mp3",
-    "programa": "noite"
-  },
-  {
-    "nome": "❓ Verdade ou mentira 28",
-    "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/242-verdade-ou-mentira-28.mp3",
-    "programa": "manha"
-  },
-  {
-    "nome": "❓ Verdade ou mentira 28",
-    "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/242-verdade-ou-mentira-28.mp3",
-    "programa": "noite"
-  },
-  {
-    "nome": "❓ Verdade ou mentira 29",
-    "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/243-verdade-ou-mentira-29.mp3",
-    "programa": "manha"
-  },
-  {
-    "nome": "❓ Verdade ou mentira 29",
-    "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/243-verdade-ou-mentira-29.mp3",
-    "programa": "noite"
-  },
-  {
-    "nome": "❓ Verdade ou mentira 30",
-    "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/244-verdade-ou-mentira-30.mp3",
-    "programa": "manha"
-  },
-  {
-    "nome": "❓ Verdade ou mentira 30",
-    "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/244-verdade-ou-mentira-30.mp3",
-    "programa": "noite"
-  },
-  {
-    "nome": "🎄 Campanha Natal Solidário (curta)",
-    "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/261-campanha-natal-solidario-curta.mp3",
-    "programa": "manha"
-  },
-  {
-    "nome": "🎄 Campanha Natal Solidário (curta)",
-    "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/261-campanha-natal-solidario-curta.mp3",
-    "programa": "noite"
-  },
-  {
-    "nome": "🎵 Pedido: chegou pedido aqui",
-    "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/263-pedido-chegou.mp3",
-    "programa": "manha"
-  },
-  {
-    "nome": "🎵 Pedido: chegou pedido aqui",
-    "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/263-pedido-chegou.mp3",
-    "programa": "noite"
-  },
-  {
-    "nome": "🎵 Pedido: agora vou tocar o pedido",
-    "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/264-pedido-vou-tocar.mp3",
-    "programa": "manha"
-  },
-  {
-    "nome": "🎵 Pedido: agora vou tocar o pedido",
-    "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/264-pedido-vou-tocar.mp3",
-    "programa": "noite"
-  },
-  {
-    "nome": "🎵 Pedido: segura que a música pedida vai tocar",
-    "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/265-pedido-musica-pedida.mp3",
-    "programa": "manha"
-  },
-  {
-    "nome": "🎵 Pedido: segura que a música pedida vai tocar",
-    "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/265-pedido-musica-pedida.mp3",
-    "programa": "noite"
-  },
-  {
-    "nome": "🎵 Pedido: chegou abraço, manda o seu",
-    "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/266-pedido-abraco.mp3",
-    "programa": "manha"
-  },
-  {
-    "nome": "🎵 Pedido: chegou abraço, manda o seu",
-    "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/266-pedido-abraco.mp3",
-    "programa": "noite"
-  },
-  {
-    "nome": "🎵 Pedido: pedido atendido",
-    "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/267-pedido-atendido.mp3",
-    "programa": "manha"
-  },
-  {
-    "nome": "🎵 Pedido: pedido atendido",
-    "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/267-pedido-atendido.mp3",
-    "programa": "noite"
-  },
-  {
-    "nome": "🎵 Pedido: esse é pedido do povo",
-    "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/268-pedido-do-povo.mp3",
-    "programa": "manha"
-  },
-  {
-    "nome": "🎵 Pedido: esse é pedido do povo",
-    "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/268-pedido-do-povo.mp3",
-    "programa": "noite"
-  },
-  {
-    "nome": "🎵 Pedido: manda recado e peça sua música",
-    "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/269-pedido-manda-recado.mp3",
-    "programa": "manha"
-  },
-  {
-    "nome": "🎵 Pedido: manda recado e peça sua música",
-    "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/269-pedido-manda-recado.mp3",
-    "programa": "noite"
-  },
-  {
-    "nome": "🎵 Pedido: prepara o coração, o pedido vai tocar",
-    "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/270-pedido-prepara.mp3",
-    "programa": "manha"
-  },
-  {
-    "nome": "🎵 Pedido: prepara o coração, o pedido vai tocar",
-    "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/270-pedido-prepara.mp3",
-    "programa": "noite"
-  },
-  {
-    "nome": "🎵 Pedido: no Bom Dia Viola, pedido tem vez",
-    "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/271-pedido-bom-dia-viola.mp3",
-    "programa": "manha"
-  },
-  {
-    "nome": "🎵 Pedido: bom dia, chegou pedido",
-    "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/272-pedido-manha-cafe.mp3",
-    "programa": "manha"
-  },
-  {
-    "nome": "🎵 Pedido: no Reta Final, chegou pedido",
-    "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/273-pedido-reta-final.mp3",
-    "programa": "noite"
-  },
-  {
-    "nome": "🎵 Pedido: boa noite, chegou abraço e pedido",
-    "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/274-pedido-noite-abraco.mp3",
-    "programa": "noite"
-  },
-  {
-    "nome": "🎵 Pedido: seu pedido foi aceito, já vai tocar",
-    "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/275-pedido-aceito-vai-tocar.mp3",
-    "programa": "manha"
-  },
-  {
-    "nome": "🎵 Pedido: seu pedido foi aceito, já vai tocar",
-    "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/275-pedido-aceito-vai-tocar.mp3",
-    "programa": "noite"
-  },
-  {
-    "nome": "🎵 Pedido: pedido aceito, sua música já vai tocar",
-    "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/276-pedido-aceito-segura.mp3",
-    "programa": "manha"
-  },
-  {
-    "nome": "🎵 Pedido: pedido aceito, sua música já vai tocar",
-    "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/276-pedido-aceito-segura.mp3",
-    "programa": "noite"
-  },
-  {
-    "nome": "🎵 Pedido: pode deixar, seu pedido vai tocar",
-    "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/277-pedido-pode-deixar.mp3",
-    "programa": "manha"
-  },
-  {
-    "nome": "🎵 Pedido: pode deixar, seu pedido vai tocar",
-    "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/277-pedido-pode-deixar.mp3",
-    "programa": "noite"
-  },
-  {
-    "nome": "🏆 Ganhador Geraldo Piu",
-    "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/278-ganhador-geraldo-piu.mp3",
-    "programa": "manha"
-  },
-  {
-    "nome": "🏆 Ganhador Geraldo Piu",
-    "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/278-ganhador-geraldo-piu.mp3",
-    "programa": "noite"
-  },
-  {
-    "nome": "🏆 Ganhador Geraldo Piu",
-    "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/278-ganhador-geraldo-piu.mp3",
-    "programa": "ganhadores"
-  },
-  {
-    "nome": "▶️ Volta do intervalo: Reta Final da Noite voltou",
-    "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/279-volta-intervalo-reta-final-maior.mp3",
-    "programa": "noite"
-  },
-  {
-    "nome": "🤗 Abraços de hoje: Paixão, Genilda, Geraldo Piu e Ronaldo Maia",
-    "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/280-abracos-de-hoje.mp3",
-    "programa": "manha"
-  },
-  {
-    "nome": "🤗 Abraços de hoje: Paixão, Genilda, Geraldo Piu e Ronaldo Maia",
-    "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/280-abracos-de-hoje.mp3",
-    "programa": "noite"
-  }
+ {
+  "nome": "⏸️ Intervalo do Bom Dia Viola",
+  "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/203-intervalo-bom-dia-viola.mp3",
+  "programa": "manha"
+ },
+ {
+  "nome": "⏸️ Intervalo do Bom Dia Viola: café e água",
+  "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/204-intervalo-bom-dia-viola-cafe.mp3",
+  "programa": "manha"
+ },
+ {
+  "nome": "▶️ Volta do intervalo do Bom Dia Viola",
+  "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/205-volta-intervalo-bom-dia-viola.mp3",
+  "programa": "manha"
+ },
+ {
+  "nome": "▶️ Volta do intervalo do Bom Dia Viola: com o povo",
+  "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/206-volta-intervalo-bom-dia-viola-povo.mp3",
+  "programa": "manha"
+ },
+ {
+  "nome": "⏸️ Intervalo: pequeno intervalo, já voltamos",
+  "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/207-intervalo-pequeno.mp3",
+  "programa": "manha"
+ },
+ {
+  "nome": "⏸️ Intervalo: pequeno intervalo, já voltamos",
+  "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/207-intervalo-pequeno.mp3",
+  "programa": "noite"
+ },
+ {
+  "nome": "⏸️ Intervalo rapidinho, voltamos já já",
+  "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/208-intervalo-rapidinho.mp3",
+  "programa": "manha"
+ },
+ {
+  "nome": "⏸️ Intervalo rapidinho, voltamos já já",
+  "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/208-intervalo-rapidinho.mp3",
+  "programa": "noite"
+ },
+ {
+  "nome": "⏸️ Intervalo para água e café",
+  "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/209-intervalo-agua-cafe.mp3",
+  "programa": "manha"
+ },
+ {
+  "nome": "⏸️ Intervalo para água e café",
+  "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/209-intervalo-agua-cafe.mp3",
+  "programa": "noite"
+ },
+ {
+  "nome": "⏸️ Intervalo: já voltamos com mais música",
+  "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/210-intervalo-ja-voltamos-musica.mp3",
+  "programa": "manha"
+ },
+ {
+  "nome": "⏸️ Intervalo: já voltamos com mais música",
+  "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/210-intervalo-ja-voltamos-musica.mp3",
+  "programa": "noite"
+ },
+ {
+  "nome": "▶️ Volta do intervalo: obrigado pela companhia",
+  "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/211-volta-intervalo-obrigado.mp3",
+  "programa": "manha"
+ },
+ {
+  "nome": "▶️ Volta do intervalo: obrigado pela companhia",
+  "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/211-volta-intervalo-obrigado.mp3",
+  "programa": "noite"
+ },
+ {
+  "nome": "▶️ Volta do intervalo: continua com a gente",
+  "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/212-volta-intervalo-continua.mp3",
+  "programa": "manha"
+ },
+ {
+  "nome": "▶️ Volta do intervalo: continua com a gente",
+  "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/212-volta-intervalo-continua.mp3",
+  "programa": "noite"
+ },
+ {
+  "nome": "⏸️ Intervalo do Reta Final da Noite",
+  "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/213-intervalo-reta-final-da-noite.mp3",
+  "programa": "noite"
+ },
+ {
+  "nome": "▶️ Volta do intervalo do Reta Final da Noite",
+  "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/214-volta-intervalo-reta-final-da-noite.mp3",
+  "programa": "noite"
+ },
+ {
+  "nome": "❓ Verdade ou mentira 01",
+  "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/215-verdade-ou-mentira-01.mp3",
+  "programa": "manha"
+ },
+ {
+  "nome": "❓ Verdade ou mentira 01",
+  "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/215-verdade-ou-mentira-01.mp3",
+  "programa": "noite"
+ },
+ {
+  "nome": "❓ Verdade ou mentira 02",
+  "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/216-verdade-ou-mentira-02.mp3",
+  "programa": "manha"
+ },
+ {
+  "nome": "❓ Verdade ou mentira 02",
+  "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/216-verdade-ou-mentira-02.mp3",
+  "programa": "noite"
+ },
+ {
+  "nome": "❓ Verdade ou mentira 03",
+  "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/217-verdade-ou-mentira-03.mp3",
+  "programa": "manha"
+ },
+ {
+  "nome": "❓ Verdade ou mentira 03",
+  "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/217-verdade-ou-mentira-03.mp3",
+  "programa": "noite"
+ },
+ {
+  "nome": "❓ Verdade ou mentira 04",
+  "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/218-verdade-ou-mentira-04.mp3",
+  "programa": "manha"
+ },
+ {
+  "nome": "❓ Verdade ou mentira 04",
+  "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/218-verdade-ou-mentira-04.mp3",
+  "programa": "noite"
+ },
+ {
+  "nome": "❓ Verdade ou mentira 05",
+  "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/219-verdade-ou-mentira-05.mp3",
+  "programa": "manha"
+ },
+ {
+  "nome": "❓ Verdade ou mentira 05",
+  "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/219-verdade-ou-mentira-05.mp3",
+  "programa": "noite"
+ },
+ {
+  "nome": "❓ Verdade ou mentira 06",
+  "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/220-verdade-ou-mentira-06.mp3",
+  "programa": "manha"
+ },
+ {
+  "nome": "❓ Verdade ou mentira 06",
+  "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/220-verdade-ou-mentira-06.mp3",
+  "programa": "noite"
+ },
+ {
+  "nome": "❓ Verdade ou mentira 07",
+  "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/221-verdade-ou-mentira-07.mp3",
+  "programa": "manha"
+ },
+ {
+  "nome": "❓ Verdade ou mentira 07",
+  "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/221-verdade-ou-mentira-07.mp3",
+  "programa": "noite"
+ },
+ {
+  "nome": "❓ Verdade ou mentira 08",
+  "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/222-verdade-ou-mentira-08.mp3",
+  "programa": "manha"
+ },
+ {
+  "nome": "❓ Verdade ou mentira 08",
+  "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/222-verdade-ou-mentira-08.mp3",
+  "programa": "noite"
+ },
+ {
+  "nome": "❓ Verdade ou mentira 09",
+  "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/223-verdade-ou-mentira-09.mp3",
+  "programa": "manha"
+ },
+ {
+  "nome": "❓ Verdade ou mentira 09",
+  "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/223-verdade-ou-mentira-09.mp3",
+  "programa": "noite"
+ },
+ {
+  "nome": "❓ Verdade ou mentira 10",
+  "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/224-verdade-ou-mentira-10.mp3",
+  "programa": "manha"
+ },
+ {
+  "nome": "❓ Verdade ou mentira 10",
+  "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/224-verdade-ou-mentira-10.mp3",
+  "programa": "noite"
+ },
+ {
+  "nome": "❓ Verdade ou mentira 11",
+  "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/225-verdade-ou-mentira-11.mp3",
+  "programa": "manha"
+ },
+ {
+  "nome": "❓ Verdade ou mentira 11",
+  "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/225-verdade-ou-mentira-11.mp3",
+  "programa": "noite"
+ },
+ {
+  "nome": "❓ Verdade ou mentira 12",
+  "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/226-verdade-ou-mentira-12.mp3",
+  "programa": "manha"
+ },
+ {
+  "nome": "❓ Verdade ou mentira 12",
+  "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/226-verdade-ou-mentira-12.mp3",
+  "programa": "noite"
+ },
+ {
+  "nome": "❓ Verdade ou mentira 13",
+  "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/227-verdade-ou-mentira-13.mp3",
+  "programa": "manha"
+ },
+ {
+  "nome": "❓ Verdade ou mentira 13",
+  "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/227-verdade-ou-mentira-13.mp3",
+  "programa": "noite"
+ },
+ {
+  "nome": "❓ Verdade ou mentira 14",
+  "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/228-verdade-ou-mentira-14.mp3",
+  "programa": "manha"
+ },
+ {
+  "nome": "❓ Verdade ou mentira 14",
+  "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/228-verdade-ou-mentira-14.mp3",
+  "programa": "noite"
+ },
+ {
+  "nome": "❓ Verdade ou mentira 15",
+  "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/229-verdade-ou-mentira-15.mp3",
+  "programa": "manha"
+ },
+ {
+  "nome": "❓ Verdade ou mentira 15",
+  "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/229-verdade-ou-mentira-15.mp3",
+  "programa": "noite"
+ },
+ {
+  "nome": "❓ Verdade ou mentira 16",
+  "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/230-verdade-ou-mentira-16.mp3",
+  "programa": "manha"
+ },
+ {
+  "nome": "❓ Verdade ou mentira 16",
+  "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/230-verdade-ou-mentira-16.mp3",
+  "programa": "noite"
+ },
+ {
+  "nome": "❓ Verdade ou mentira 17",
+  "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/231-verdade-ou-mentira-17.mp3",
+  "programa": "manha"
+ },
+ {
+  "nome": "❓ Verdade ou mentira 17",
+  "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/231-verdade-ou-mentira-17.mp3",
+  "programa": "noite"
+ },
+ {
+  "nome": "❓ Verdade ou mentira 18",
+  "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/232-verdade-ou-mentira-18.mp3",
+  "programa": "manha"
+ },
+ {
+  "nome": "❓ Verdade ou mentira 18",
+  "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/232-verdade-ou-mentira-18.mp3",
+  "programa": "noite"
+ },
+ {
+  "nome": "❓ Verdade ou mentira 19",
+  "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/233-verdade-ou-mentira-19.mp3",
+  "programa": "manha"
+ },
+ {
+  "nome": "❓ Verdade ou mentira 19",
+  "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/233-verdade-ou-mentira-19.mp3",
+  "programa": "noite"
+ },
+ {
+  "nome": "❓ Verdade ou mentira 20",
+  "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/234-verdade-ou-mentira-20.mp3",
+  "programa": "manha"
+ },
+ {
+  "nome": "❓ Verdade ou mentira 20",
+  "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/234-verdade-ou-mentira-20.mp3",
+  "programa": "noite"
+ },
+ {
+  "nome": "❓ Verdade ou mentira 21",
+  "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/235-verdade-ou-mentira-21.mp3",
+  "programa": "manha"
+ },
+ {
+  "nome": "❓ Verdade ou mentira 21",
+  "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/235-verdade-ou-mentira-21.mp3",
+  "programa": "noite"
+ },
+ {
+  "nome": "❓ Verdade ou mentira 22",
+  "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/236-verdade-ou-mentira-22.mp3",
+  "programa": "manha"
+ },
+ {
+  "nome": "❓ Verdade ou mentira 22",
+  "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/236-verdade-ou-mentira-22.mp3",
+  "programa": "noite"
+ },
+ {
+  "nome": "❓ Verdade ou mentira 23",
+  "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/237-verdade-ou-mentira-23.mp3",
+  "programa": "manha"
+ },
+ {
+  "nome": "❓ Verdade ou mentira 23",
+  "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/237-verdade-ou-mentira-23.mp3",
+  "programa": "noite"
+ },
+ {
+  "nome": "❓ Verdade ou mentira 24",
+  "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/238-verdade-ou-mentira-24.mp3",
+  "programa": "manha"
+ },
+ {
+  "nome": "❓ Verdade ou mentira 24",
+  "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/238-verdade-ou-mentira-24.mp3",
+  "programa": "noite"
+ },
+ {
+  "nome": "❓ Verdade ou mentira 25",
+  "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/239-verdade-ou-mentira-25.mp3",
+  "programa": "manha"
+ },
+ {
+  "nome": "❓ Verdade ou mentira 25",
+  "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/239-verdade-ou-mentira-25.mp3",
+  "programa": "noite"
+ },
+ {
+  "nome": "❓ Verdade ou mentira 26",
+  "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/240-verdade-ou-mentira-26.mp3",
+  "programa": "manha"
+ },
+ {
+  "nome": "❓ Verdade ou mentira 26",
+  "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/240-verdade-ou-mentira-26.mp3",
+  "programa": "noite"
+ },
+ {
+  "nome": "❓ Verdade ou mentira 27",
+  "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/241-verdade-ou-mentira-27.mp3",
+  "programa": "manha"
+ },
+ {
+  "nome": "❓ Verdade ou mentira 27",
+  "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/241-verdade-ou-mentira-27.mp3",
+  "programa": "noite"
+ },
+ {
+  "nome": "❓ Verdade ou mentira 28",
+  "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/242-verdade-ou-mentira-28.mp3",
+  "programa": "manha"
+ },
+ {
+  "nome": "❓ Verdade ou mentira 28",
+  "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/242-verdade-ou-mentira-28.mp3",
+  "programa": "noite"
+ },
+ {
+  "nome": "❓ Verdade ou mentira 29",
+  "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/243-verdade-ou-mentira-29.mp3",
+  "programa": "manha"
+ },
+ {
+  "nome": "❓ Verdade ou mentira 29",
+  "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/243-verdade-ou-mentira-29.mp3",
+  "programa": "noite"
+ },
+ {
+  "nome": "❓ Verdade ou mentira 30",
+  "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/244-verdade-ou-mentira-30.mp3",
+  "programa": "manha"
+ },
+ {
+  "nome": "❓ Verdade ou mentira 30",
+  "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/244-verdade-ou-mentira-30.mp3",
+  "programa": "noite"
+ },
+ {
+  "nome": "🎄 Campanha Natal Solidário (curta)",
+  "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/261-campanha-natal-solidario-curta.mp3",
+  "programa": "manha"
+ },
+ {
+  "nome": "🎄 Campanha Natal Solidário (curta)",
+  "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/261-campanha-natal-solidario-curta.mp3",
+  "programa": "noite"
+ },
+ {
+  "nome": "🎵 Pedido: chegou pedido aqui",
+  "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/263-pedido-chegou.mp3",
+  "programa": "manha"
+ },
+ {
+  "nome": "🎵 Pedido: chegou pedido aqui",
+  "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/263-pedido-chegou.mp3",
+  "programa": "noite"
+ },
+ {
+  "nome": "🎵 Pedido: agora vou tocar o pedido",
+  "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/264-pedido-vou-tocar.mp3",
+  "programa": "manha"
+ },
+ {
+  "nome": "🎵 Pedido: agora vou tocar o pedido",
+  "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/264-pedido-vou-tocar.mp3",
+  "programa": "noite"
+ },
+ {
+  "nome": "🎵 Pedido: segura que a música pedida vai tocar",
+  "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/265-pedido-musica-pedida.mp3",
+  "programa": "manha"
+ },
+ {
+  "nome": "🎵 Pedido: segura que a música pedida vai tocar",
+  "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/265-pedido-musica-pedida.mp3",
+  "programa": "noite"
+ },
+ {
+  "nome": "🎵 Pedido: chegou abraço, manda o seu",
+  "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/266-pedido-abraco.mp3",
+  "programa": "manha"
+ },
+ {
+  "nome": "🎵 Pedido: chegou abraço, manda o seu",
+  "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/266-pedido-abraco.mp3",
+  "programa": "noite"
+ },
+ {
+  "nome": "🎵 Pedido: pedido atendido",
+  "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/267-pedido-atendido.mp3",
+  "programa": "manha"
+ },
+ {
+  "nome": "🎵 Pedido: pedido atendido",
+  "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/267-pedido-atendido.mp3",
+  "programa": "noite"
+ },
+ {
+  "nome": "🎵 Pedido: esse é pedido do povo",
+  "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/268-pedido-do-povo.mp3",
+  "programa": "manha"
+ },
+ {
+  "nome": "🎵 Pedido: esse é pedido do povo",
+  "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/268-pedido-do-povo.mp3",
+  "programa": "noite"
+ },
+ {
+  "nome": "🎵 Pedido: manda recado e peça sua música",
+  "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/269-pedido-manda-recado.mp3",
+  "programa": "manha"
+ },
+ {
+  "nome": "🎵 Pedido: manda recado e peça sua música",
+  "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/269-pedido-manda-recado.mp3",
+  "programa": "noite"
+ },
+ {
+  "nome": "🎵 Pedido: prepara o coração, o pedido vai tocar",
+  "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/270-pedido-prepara.mp3",
+  "programa": "manha"
+ },
+ {
+  "nome": "🎵 Pedido: prepara o coração, o pedido vai tocar",
+  "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/270-pedido-prepara.mp3",
+  "programa": "noite"
+ },
+ {
+  "nome": "🎵 Pedido: no Bom Dia Viola, pedido tem vez",
+  "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/271-pedido-bom-dia-viola.mp3",
+  "programa": "manha"
+ },
+ {
+  "nome": "🎵 Pedido: bom dia, chegou pedido",
+  "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/272-pedido-manha-cafe.mp3",
+  "programa": "manha"
+ },
+ {
+  "nome": "🎵 Pedido: no Reta Final, chegou pedido",
+  "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/273-pedido-reta-final.mp3",
+  "programa": "noite"
+ },
+ {
+  "nome": "🎵 Pedido: boa noite, chegou abraço e pedido",
+  "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/274-pedido-noite-abraco.mp3",
+  "programa": "noite"
+ },
+ {
+  "nome": "🎵 Pedido: seu pedido foi aceito, já vai tocar",
+  "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/275-pedido-aceito-vai-tocar.mp3",
+  "programa": "manha"
+ },
+ {
+  "nome": "🎵 Pedido: seu pedido foi aceito, já vai tocar",
+  "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/275-pedido-aceito-vai-tocar.mp3",
+  "programa": "noite"
+ },
+ {
+  "nome": "🎵 Pedido: pedido aceito, sua música já vai tocar",
+  "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/276-pedido-aceito-segura.mp3",
+  "programa": "manha"
+ },
+ {
+  "nome": "🎵 Pedido: pedido aceito, sua música já vai tocar",
+  "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/276-pedido-aceito-segura.mp3",
+  "programa": "noite"
+ },
+ {
+  "nome": "🎵 Pedido: pode deixar, seu pedido vai tocar",
+  "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/277-pedido-pode-deixar.mp3",
+  "programa": "manha"
+ },
+ {
+  "nome": "🎵 Pedido: pode deixar, seu pedido vai tocar",
+  "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/277-pedido-pode-deixar.mp3",
+  "programa": "noite"
+ },
+ {
+  "nome": "🏆 Ganhador Geraldo Piu",
+  "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/278-ganhador-geraldo-piu.mp3",
+  "programa": "manha"
+ },
+ {
+  "nome": "🏆 Ganhador Geraldo Piu",
+  "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/278-ganhador-geraldo-piu.mp3",
+  "programa": "noite"
+ },
+ {
+  "nome": "🏆 Ganhador Geraldo Piu",
+  "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/278-ganhador-geraldo-piu.mp3",
+  "programa": "ganhadores"
+ },
+ {
+  "nome": "▶️ Volta do intervalo: Reta Final da Noite voltou",
+  "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/279-volta-intervalo-reta-final-maior.mp3",
+  "programa": "noite"
+ },
+ {
+  "nome": "🤗 Abraços de hoje: Paixão, Genilda, Geraldo Piu e Ronaldo Maia",
+  "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/280-abracos-de-hoje.mp3",
+  "programa": "manha"
+ },
+ {
+  "nome": "🤗 Abraços de hoje: Paixão, Genilda, Geraldo Piu e Ronaldo Maia",
+  "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/280-abracos-de-hoje.mp3",
+  "programa": "noite"
+ },
+ {
+  "nome": "🤗 Abraço para Genilda: obrigado pela companhia",
+  "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/281-abraco-genilda.mp3",
+  "programa": "manha"
+ },
+ {
+  "nome": "🤗 Abraço para Genilda: obrigado pela companhia",
+  "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/281-abraco-genilda.mp3",
+  "programa": "noite"
+ },
+ {
+  "nome": "🤗 Abraço para Geraldo Piu: obrigado pela companhia",
+  "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/282-abraco-geraldo-piu.mp3",
+  "programa": "manha"
+ },
+ {
+  "nome": "🤗 Abraço para Geraldo Piu: obrigado pela companhia",
+  "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/282-abraco-geraldo-piu.mp3",
+  "programa": "noite"
+ },
+ {
+  "nome": "🤗 Abraço para Paixão do Recanto da Lagoa: obrigado pela companhia",
+  "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/283-abraco-paixao-recanto-da-lagoa.mp3",
+  "programa": "manha"
+ },
+ {
+  "nome": "🤗 Abraço para Paixão do Recanto da Lagoa: obrigado pela companhia",
+  "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/283-abraco-paixao-recanto-da-lagoa.mp3",
+  "programa": "noite"
+ },
+ {
+  "nome": "🤗 Abraço para Ronaldo Maia: obrigado pela companhia",
+  "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/284-abraco-ronaldo-maia.mp3",
+  "programa": "manha"
+ },
+ {
+  "nome": "🤗 Abraço para Ronaldo Maia: obrigado pela companhia",
+  "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/284-abraco-ronaldo-maia.mp3",
+  "programa": "noite"
+ },
+ {
+  "nome": "🤗 Abraço para Ricardo Rocha: obrigado pela companhia",
+  "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/285-abraco-ricardo-rocha.mp3",
+  "programa": "manha"
+ },
+ {
+  "nome": "🤗 Abraço para Ricardo Rocha: obrigado pela companhia",
+  "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/285-abraco-ricardo-rocha.mp3",
+  "programa": "noite"
+ },
+ {
+  "nome": "🤗 Abraço para os enrolados do posto Ipiranga: obrigado pela companhia",
+  "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/286-abraco-enrolados-posto-ipiranga.mp3",
+  "programa": "manha"
+ },
+ {
+  "nome": "🤗 Abraço para os enrolados do posto Ipiranga: obrigado pela companhia",
+  "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/286-abraco-enrolados-posto-ipiranga.mp3",
+  "programa": "noite"
+ }
 ]
