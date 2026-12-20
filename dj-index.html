@@ -984,10 +984,10 @@
     <p class="aviso-entrada-roteiro" id="avisoEntradaRoteiroGravado" role="status"></p>
 
     <article class="cartao-roteiro-gravado" data-roteiro-gravado="madrugada">
-      <h3>1. Madrugada com Zé da Madrugada</h3>
+      <h3>1. Histórias</h3>
       <div class="horario-roteiro">🕐 02:01 às 02:59 • segunda a sábado • gravado pelo servidor</div>
       <ol class="partes-roteiro-gravado">
-        <li class="parte-roteiro parte-fixa" data-hora-parte="02:01"><span class="hora-parte">02:01</span> Abertura com Zé da Madrugada <span class="selo-fixado">🔒 fixado, não muda</span><span class="estado-parte"></span></li>
+        <li class="parte-roteiro parte-fixa" data-hora-parte="02:01"><span class="hora-parte">02:01</span> Abertura das Histórias <span class="selo-fixado">🔒 fixado, não muda</span><span class="estado-parte"></span></li>
         <li class="parte-roteiro parte-preenchida" data-hora-parte="02:05"><span class="hora-parte">02:05</span> Músicas sertanejas, com fala entre as músicas<span class="estado-parte"></span></li>
         <li class="parte-roteiro parte-livre" data-hora-parte="02:30"><span class="hora-parte">02:30</span> Abraços e pedidos maiores, para quem trabalha na madrugada<span class="estado-parte"></span>
         <button type="button" class="btn-colocar-pedido-roteiro" data-abrir-pedidos-roteiro="madrugada">🤗 Colocar pedido de abraços e pedidos</button></li>
@@ -1462,7 +1462,7 @@
   <section class="cartao pedidos" aria-label="Programa ao vivo com locutor">
     <h2>🎙️ Programa ao vivo com locutor</h2>
     <p>Nos horários de música solta, o locutor fica ao vivo de
-    verdade: <b>02:01 às 03:59</b> no lugar da História,
+    verdade: <b>02:01 às 02:59</b> nas Histórias,
     <b>09:28 às 10:20</b>, <b>16:31 às 17:59</b> e
     <b>18:07 às 20:00</b>, de segunda a sábado, e <b>domingo das
     06:00 às 22:00</b>. Ele toca música, fala entre as músicas e
@@ -3082,7 +3082,7 @@ var DJCore = {
         "Mastigar devagar, sem pressa", "Jantar mais cedo quando der"
       ],
       palavras: /saúde|água|remédio|diminuir o sal|caminhar|doença|doar sangue|dengue|escorpião/ },
-    "historia": { nome: "📖 História do programa", icone: "📖",
+    "historia": { nome: "📖 Histórias do programa", icone: "📖",
       assuntos: [
         "Antiga rodoviária da Praça Torquato de Almeida (1969–2007)", "Câmara Municipal no andar de cima da antiga rodoviária",
         "Novo terminal na Avenida Ovídio de Abreu (2007)", "38 anos de chegadas e partidas na praça",
@@ -3697,7 +3697,7 @@ DJCore.OUTROS_ROTEIROS = [
       ["01:29", "❤️ Dica completa 1: cuidar dos olhos"],
       ["01:39", "❤️ Dica completa 2: cuidar da postura ao carregar peso"],
       ["01:49", "🎙️ Encerramento — Dicas de Saúde", "encerramento"]] },
-  { id: "historia", nome: "História", icone: "📖", inicio: "02:01",
+  { id: "historia", nome: "Histórias", icone: "📖", inicio: "02:01",
     fim: "02:59", falasPrograma: "noite", intervalos: ["02:30"],
     conteudos: [["02:03", "📖 História do dia"],
       ["02:40", "📖 Continuação da história"],
@@ -4309,9 +4309,9 @@ DJCore.TEMA_ANUNCIO_PROGRAMA = {
   "dicas-saude": { tema: "saúde",
     combinam: ["inovacao", "supermercado"],
     falta: "farmácia ou clínica de saúde confirmada" },
-  "historia": { tema: "história de Pará de Minas",
+  "historia": { tema: "histórias",
     combinam: ["supermercado"],
-    falta: "anúncio combinando com história de Pará de Minas confirmado" },
+    falta: "anúncio combinando com histórias confirmado" },
   "dicas-dia": { tema: "dica do dia",
     combinam: ["arnaldo", "vagas", "inovacao", "supermercado"] },
   "dicas-casa": { tema: "casa",
@@ -4395,7 +4395,7 @@ DJCore.PROGRAMAS_ORDEM_DIA = [
   { id: "boa-madrugada", hora: "00:01", nome: "Oração" },
   { id: "receitas", hora: "00:07", nome: "Receitas Simples" },
   { id: "dicas-saude", hora: "01:02", nome: "Dicas de Saúde" },
-  { id: "historia", hora: "02:01", nome: "Zé da Madrugada" },
+  { id: "historia", hora: "02:01", nome: "Histórias" },
   { id: "dicas-dia", hora: "03:00", nome: "Dicas do Dia" },
   { id: "dicas-casa", hora: "04:21", nome: "Dicas para Casa" },
   { id: "manha", hora: "05:00", nome: "Bom Dia Viola", aoVivo: true },
@@ -5004,7 +5004,7 @@ DJCore.programaLocutorAgora = function (diaSemana, minutos) {
       : null;
   }
   var horarios = [
-    { nome: "Madrugada ao vivo com Zé da Madrugada", de: 121, ate: 180,
+    { nome: "Histórias", de: 121, ate: 180,
       inicio: "02:01", fim: "02:59", chave: "madrugada" },
     { nome: "Manhã ao vivo com Tonho da Viola", de: 568, ate: 621,
       inicio: "09:28", fim: "10:20", chave: "manha" },
@@ -5043,13 +5043,13 @@ DJCore.programaLocutorAgora = function (diaSemana, minutos) {
    próximo dia). Parte cujo horário já passou hoje fica
    lilás na tela, mesmo sendo fixada. ===== */
 DJCore.ROTEIROS_GRAVADOS = [
-  { numero: 1, id: "madrugada", nome: "Madrugada com Zé da Madrugada",
-    locutor: "Zé da Madrugada", dias: [1, 2, 3, 4, 5, 6],
+  { numero: 1, id: "madrugada", nome: "Histórias",
+    locutor: "Histórias", dias: [1, 2, 3, 4, 5, 6],
     diasTexto: "segunda a sábado", horarioTexto: "02:01 às 02:59",
     janelas: [{ inicio: "02:01", fim: "02:59" }],
     partes: [
       { hora: "02:01", tipo: "abertura", fixado: true,
-        nome: "Abertura com Zé da Madrugada" },
+        nome: "Abertura das Histórias" },
       { hora: "02:05", tipo: "musica",
         nome: "Músicas sertanejas, com fala entre as músicas" },
       { hora: "02:30", tipo: "abracos-pedidos", tamanho: "maior",
@@ -5389,7 +5389,7 @@ DJCore.manterLigadoAposFalha = function (ligado, desligadoNaMao) {
    DJ_TELA_VERSAO sobe a cada tela publicada (publicar-tela-dj.sh).
    Correção só de tela entra sem APK; mudança nativa de verdade
    (permissão/serviço do aparelho) ainda pede arquivo novo. */
-var DJ_TELA_VERSAO = 20;
+var DJ_TELA_VERSAO = 21;
 var DJ_TELA_DATA = "20/12/2026";
 DJCore.TELA_VERSAO = DJ_TELA_VERSAO;
 DJCore.TELA_DATA = DJ_TELA_DATA;
@@ -6308,7 +6308,7 @@ DJCore.GRADE = [
   { inicio: "00:01", fim: "00:06", nome: "Oração" },
   { inicio: "00:07", fim: "01:00", nome: "Receitas Simples" },
   { inicio: "01:02", fim: "02:00", nome: "Dicas de Saúde" },
-  { inicio: "02:01", fim: "02:59", nome: "Zé da Madrugada" },
+  { inicio: "02:01", fim: "02:59", nome: "Histórias" },
   { inicio: "03:00", fim: "04:20", nome: "Dicas do Dia" },
   { inicio: "04:21", fim: "04:59", nome: "Dicas para Casa" },
   { inicio: "05:00", fim: "07:50", nome: "Bom Dia Viola", aoVivo: true },
