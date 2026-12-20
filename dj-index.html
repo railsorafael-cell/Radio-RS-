@@ -539,6 +539,15 @@
     min-height:56px;padding:12px 10px}
   #listaEscolhaTroca .btn-ver-mais-opcoes{font-size:20px;
     min-height:60px}
+  #listaEscolhaTroca .acoes-troca .acao.ouvir{flex:1 1 100%;
+    background:#ffd60a;color:#141414;font-size:21px;
+    min-height:64px;border:3px solid #141414}
+  #listaEscolhaTroca .acoes-troca .acao.ouvir.parando{
+    background:#b3261e;color:#fff;border-color:#fff}
+  .item-lado-lilas .acao.ouvir{background:#ffd60a;color:#141414;
+    font-size:19px;min-height:58px;border:3px solid #141414}
+  .item-lado-lilas .acao.ouvir.parando{background:#b3261e;
+    color:#fff;border-color:#fff}
   .grupo-escolha-programa>h5{font-size:23px}
   .escolha-meio h4{font-size:26px}
   .item-pastinha.esta-aqui-agora-cartao{border:4px solid #7c2d12;
@@ -4154,6 +4163,21 @@ DJCore.rotuloBuscaOpcoes = function (programa, categoria) {
   return "🔎 Buscar pelo nome";
 };
 
+/* Botão Ouvir da tela simples (pedido do Railso): escutar
+   antes de escolher, só neste celular, sem ir para o ar e
+   sem atrapalhar a rádio dos ouvintes. Item com áudio toca
+   o áudio; assunto ainda sem áudio pronto é lido pelo nome
+   aqui no celular. Apertar de novo para. */
+DJCore.chaveOuvirItem = function (item, indice) {
+  return String(indice) + "|" + String((item && item.url) || "")
+    + "|" + String((item && item.nome) || "");
+};
+DJCore.textoOuvirItem = function (item) {
+  return String((item && item.nome) || "")
+    .replace(/[\u{1F000}-\u{1FAFF}\u2600-\u27BF\uFE0F]/gu, " ")
+    .replace(/\s+/g, " ").trim();
+};
+
 /* Pedidos de música: o aplicativo ouvinte manda nome e música
    para um canal gratuito de avisos (ntfy); aqui a resposta dele
    (uma linha por pedido) vira lista, sem repetido e sem os que
@@ -4568,7 +4592,7 @@ DJCore.manterLigadoAposFalha = function (ligado, desligadoNaMao) {
    DJ_TELA_VERSAO sobe a cada tela publicada (publicar-tela-dj.sh).
    Correção só de tela entra sem APK; mudança nativa de verdade
    (permissão/serviço do aparelho) ainda pede arquivo novo. */
-var DJ_TELA_VERSAO = 8;
+var DJ_TELA_VERSAO = 9;
 var DJ_TELA_DATA = "19/12/2026";
 DJCore.TELA_VERSAO = DJ_TELA_VERSAO;
 DJCore.TELA_DATA = DJ_TELA_DATA;
@@ -7225,6 +7249,7 @@ if (typeof document !== "undefined" && document.getElementById) {
   var buscaEscolhaTroca = "";
   var quantasEscolhaTroca = {};
   var chaveEscolhaTroca = "";
+  var ouvirEscolhaChave = "";
   function blocosAtuais(programa) {
     return DJCore.atualizarCampanhaRoteiro(roteirosEditados[programa]
       || DJCore.roteiroPadrao(programa));
@@ -7297,6 +7322,111 @@ if (typeof document !== "undefined" && document.getElementById) {
         + (quantos === 1 ? " item" : " itens");
     });
   }
+  /* Botão Ouvir da tela simples: prévia só neste celular,
+     pelo elemento separado #audioPrevia, nunca ligado na
+     mistura da transmissão (mestre). Não vai para o ar, não
+     abaixa a música dos ouvintes e não mexe na fila nem no
+     roteiro. Enquanto escuta, só o som local daqui abaixa um
+     pouquinho para ele ouvir a prévia; na rádio continua
+     igual. Apertar de novo para. Assunto ainda sem áudio
+     pronto é lido pelo nome aqui no celular. */
+  function pararOuvirEscolha(avisar) {
+    var previa = $("audioPrevia");
+    if (previa && ouvirEscolhaChave) {
+      try { previa.pause(); } catch (e) {}
+    }
+    if (ouvirEscolhaChave && window.speechSynthesis)
+      window.speechSynthesis.cancel();
+    ouvirEscolhaChave = "";
+    reforcarGanhoLocal();
+    if (avisar) avisoRoteiro("Parou de ouvir aqui no celular. "
+      + "Na rádio continua tocando normal para o povo.");
+  }
+  function alternarOuvirEscolha(item, indice) {
+    if (!item) return;
+    var chave = DJCore.chaveOuvirItem(item, indice);
+    if (ouvirEscolhaChave === chave) {
+      pararOuvirEscolha(true);
+      desenharEscolhaTroca();
+      return;
+    }
+    if (!somNesteCelularLigado) {
+      avisoRoteiro("🔇 Som neste celular desligado: o Ouvir "
+        + "fica calado aqui. Liga o som neste celular para "
+        + "escutar antes de escolher. Na rádio continua "
+        + "tocando normal.");
+      return;
+    }
+    pararOuvirEscolha(false);
+    /* Não atropela a prévia de abraço do povo nem a leitura
+       de recado: para a prévia anterior, sem tocar na rádio. */
+    var previa = $("audioPrevia");
+    if (previa && !previa.paused) previa.pause();
+    if (typeof previaTocandoId !== "undefined"
+        && previaTocandoId) {
+      previaTocandoId = null;
+      if (typeof desenharAudiosPovo === "function")
+        desenharAudiosPovo();
+    }
+    ouvirEscolhaChave = chave;
+    if (saidaLocal) saidaLocal.gain.value = 0.35;
+    function terminouOuvir() {
+      if (ouvirEscolhaChave !== chave) return;
+      ouvirEscolhaChave = "";
+      reforcarGanhoLocal();
+      desenharEscolhaTroca();
+    }
+    if (item.url && !item.semAudio) {
+      if (!previa) { terminouOuvir(); return; }
+      previa.muted = false;
+      previa.volume = 1;
+      previa.src = item.url;
+      previa.onended = terminouOuvir;
+      previa.onerror = function () {
+        terminouOuvir();
+        avisoRoteiro("Não consegui tocar esse áudio aqui no "
+          + "celular. Tenta de novo.");
+      };
+      avisoRoteiro("🎧 Ouvindo só neste celular: " + item.nome
+        + ". Não vai para o ar. Aperta Parar de ouvir para "
+        + "parar.");
+      desenharEscolhaTroca();
+      previa.play().catch(function () {
+        terminouOuvir();
+        avisoRoteiro("Não consegui tocar esse áudio aqui no "
+          + "celular. Tenta de novo.");
+      });
+      return;
+    }
+    /* Assunto ainda sem áudio pronto: lê o nome aqui no
+       celular, só para ele saber o que é antes de escolher. */
+    if (lendoRecado) {
+      terminouOuvir();
+      avisoRoteiro("Espera a leitura do recado terminar para "
+        + "ouvir este item aqui no celular.");
+      return;
+    }
+    if (!window.speechSynthesis) {
+      terminouOuvir();
+      avisoRoteiro("Este item ainda não tem áudio pronto e "
+        + "este celular não tem voz de leitura para ler o nome.");
+      return;
+    }
+    var escolhaVoz = DJCore.escolherVozLeitura(
+      window.speechSynthesis.getVoices(), modoVozLeitura);
+    var fala = new SpeechSynthesisUtterance(
+      DJCore.textoOuvirItem(item));
+    if (escolhaVoz.voz) fala.voice = escolhaVoz.voz;
+    fala.lang = "pt-BR"; fala.pitch = escolhaVoz.tom;
+    fala.rate = 0.95;
+    fala.onend = terminouOuvir;
+    fala.onerror = terminouOuvir;
+    avisoRoteiro("🎧 Ouvindo só neste celular: " + item.nome
+      + ". Ainda sem áudio pronto, estou lendo o nome aqui. "
+      + "Não vai para o ar. Aperta Parar de ouvir para parar.");
+    desenharEscolhaTroca();
+    window.speechSynthesis.speak(fala);
+  }
   function desenharEscolhaTroca() {
     var painel = $("painelTroca");
     if (trocandoIndice < 0 && !categoriaLadoAberta) {
@@ -7354,8 +7484,9 @@ if (typeof document !== "undefined" && document.getElementById) {
         + "marcada ESTÁ AQUI AGORA. Busca pelo nome ou aperta "
         + DJCore.nomeVerMaisOpcoes(roteiroAberto, categoria)
         + ". COLOCAR AQUI entra exatamente na "
-        + (trocandoIndice + 1) + "ª posição. Cada programa só "
-        + "com as frases dele, sem misturar."
+        + (trocandoIndice + 1) + "ª posição. 🎧 Ouvir toca "
+        + "só neste celular, não vai para o ar. Cada programa "
+        + "só com as frases dele, sem misturar."
       : "Só " + nomeCategoria.toLowerCase()
         + ", poucas por vez. Busca pelo nome ou aperta Ver "
         + "mais. Cada programa só com as frases dele, sem "
@@ -7461,7 +7592,8 @@ if (typeof document !== "undefined" && document.getElementById) {
         + (item.semAudio
             ? '<span class="desc-bloco" style="display:block">'
               + "assunto do programa • ainda sem áudio pronto: "
-              + "não toca, é para escolher e marcar</span>" : "")
+              + "aperta Ouvir para escutar o nome aqui no "
+              + "celular</span>" : "")
         + (daDupla
             ? '<span class="desc-bloco" style="display:block">'
               + "liberada — chamada antes e aí a piada</span>" : "")
@@ -7491,9 +7623,13 @@ if (typeof document !== "undefined" && document.getElementById) {
               + 'style="display:block;width:max-content">'
               + "💚 ainda não está no roteiro</span>")
         + '</span><span class="acoes-troca">'
-        + (item.semAudio ? ""
-            : '<button type="button" class="acao" data-tocar-troca="'
-              + i + '">TOCAR</button>')
+        + '<button type="button" class="acao ouvir'
+        + (ouvirEscolhaChave === DJCore.chaveOuvirItem(item, i)
+            ? ' parando' : '')
+        + '" data-ouvir-troca="' + i + '">'
+        + (ouvirEscolhaChave === DJCore.chaveOuvirItem(item, i)
+            ? "⏹️ Parar de ouvir" : "🎧 Ouvir")
+        + '</button>' 
         + (bloco && (programa === roteiroAberto
               || programa === "anuncios")
             ? '<button type="button" class="acao colocar" '
@@ -7573,6 +7709,15 @@ if (typeof document !== "undefined" && document.getElementById) {
                 + '<div class="nome-lado">' + escapar(item.nome)
                 + '</div>'
                 + '<div class="ja-tocou-lado">💜 já tocou hoje mais cedo</div>'
+                + '<button type="button" class="acao ouvir'
+                + (ouvirEscolhaChave
+                    === DJCore.chaveOuvirItem(item, item.indiceEscolha)
+                    ? ' parando' : '')
+                + '" data-ouvir-troca="' + item.indiceEscolha + '">'
+                + (ouvirEscolhaChave
+                    === DJCore.chaveOuvirItem(item, item.indiceEscolha)
+                    ? "⏹️ Parar de ouvir" : "🎧 Ouvir")
+                + '</button>'
                 + '<button type="button" class="acao" '
                 + 'data-marcar-assunto="' + item.indiceEscolha + '">'
                 + '↩️ Desmarcar</button></div>';
@@ -8447,25 +8592,12 @@ if (typeof document !== "undefined" && document.getElementById) {
       desenharRoteiro();
       return;
     }
-    var btnTocar = ev.target.closest("[data-tocar-troca]");
-    if (btnTocar) {
-      var itemTocar = itensTrocaAtual[
-        parseInt(btnTocar.getAttribute("data-tocar-troca"), 10)];
-      if (!itemTocar) return;
-      if (itemTocar.semAudio || !itemTocar.url) {
-        avisoRoteiro("Esse é assunto do programa, ainda sem áudio "
-          + "pronto: não toca. Coloca aqui e marca já tocou hoje "
-          + "ou ainda não foi.");
-        return;
-      }
-      if (itemTocar.url.indexOf("piadas/") === 0)
-        tocarPiadaPastinha(itemTocar);
-      else tocarItemPastinha(itemTocar);
-      avisoRoteiro(enviandoAoVivo
-        ? "🔴 Tocando AO VIVO: " + itemTocar.nome
-        : "Tocando só neste celular: " + itemTocar.nome
-          + ". Aperta o botão pequeno 🔴 ENTRAR AO VIVO aqui no "
-          + "roteiro para o pessoal ouvir.");
+    var btnOuvir = ev.target.closest("[data-ouvir-troca]");
+    if (btnOuvir) {
+      var indiceOuvir = parseInt(
+        btnOuvir.getAttribute("data-ouvir-troca"), 10);
+      alternarOuvirEscolha(itensTrocaAtual[indiceOuvir],
+        indiceOuvir);
       return;
     }
     var botao = ev.target.closest("[data-escolher-troca]");
@@ -8481,6 +8613,7 @@ if (typeof document !== "undefined" && document.getElementById) {
       desenharRoteiro();
       return;
     }
+    pararOuvirEscolha(false);
     roteirosEditados[roteiroAberto] = DJCore.trocarBlocoRoteiro(
       blocosAtuais(roteiroAberto), trocandoIndice, item, roteiroAberto);
     guardarRoteirosEditados();
@@ -8508,6 +8641,7 @@ if (typeof document !== "undefined" && document.getElementById) {
     desenharEscolhaTroca();
   });
   $("btnCancelarTroca").addEventListener("click", function () {
+    pararOuvirEscolha(false);
     trocandoIndice = -1;
     categoriaTroca = null; categoriaLadoAberta = null;
     desenharRoteiro();
