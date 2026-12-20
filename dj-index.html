@@ -515,6 +515,11 @@
   .aviso-ja-no-roteiro{display:inline-block;margin-top:6px;
     background:#075985;color:#fff;padding:5px 10px;
     border-radius:999px;font-size:14px;font-weight:900;line-height:1.25}
+  /* Tela 7: item atual da posição trocada, no topo. */
+  .aviso-esta-aqui-agora{display:inline-block;margin-top:6px;
+    background:#7c2d12;color:#fff;padding:5px 10px;
+    border-radius:999px;font-size:14px;font-weight:900;line-height:1.25;
+    max-width:100%;white-space:normal}
   .item-pastinha.nao-no-roteiro{background:#16c60c;color:#052e16;
     border:3px solid #0b7a06;box-shadow:inset 0 0 0 2px #d9ffd2}
   .item-pastinha.nao-no-roteiro .play{background:#ffffff;color:#0b7a06;
@@ -3942,7 +3947,16 @@ DJCore.separarEscolhaPorPrograma = function (grupos, falados, hoje) {
     (grupo.itens || []).forEach(function (item) {
       var pseudo = { hora: "assunto", nome: item.nome,
         url: item.url || "" };
-      if (mapa[DJCore.chaveBlocoFalado(grupo.id, pseudo)] === dia)
+      var jaTocou = mapa[DJCore.chaveBlocoFalado(
+        grupo.id, pseudo)] === dia;
+      /* Item atual da posição que ele está trocando fica no
+         topo do meio marcado "está aqui agora", mesmo se já
+         tocou hoje: ele precisa ver o que está naquela
+         posição antes de trocar. */
+      if (item.estaAquiAgora) {
+        item.jaTocouHoje = jaTocou;
+        ainda.push(item);
+      } else if (jaTocou)
         ladoLilas.push({ programa: grupo.id,
           nomePrograma: grupo.nome, item: item });
       else ainda.push(item);
@@ -3951,6 +3965,83 @@ DJCore.separarEscolhaPorPrograma = function (grupos, falados, hoje) {
       total: (grupo.itens || []).length });
   });
   return { meio: meio, ladoLilas: ladoLilas };
+};
+/* Tela 7 (correção do Railso em 19/12/2026 21:42): apertar
+   Trocar numa posição numerada abre só as opções DAQUELA
+   posição, do mesmo programa e do mesmo tipo daquela parte.
+   Antes abria sempre o assunto geral com todos os programas
+   juntinhos e caía em item que não estava no roteiro. O item
+   atual daquela posição vem no topo marcado "está aqui
+   agora". Abertura, intervalo/volta e fechamento fixados
+   continuam sem trocar (podeTrocarBlocoRoteiro). */
+DJCore.categoriaDaTroca = function (programa, bloco) {
+  if (!bloco) return "assunto";
+  if (bloco.livrePara === "volta") return "volta";
+  if (bloco.livrePara === "intervalo") return "intervalo";
+  var categoria = DJCore.categoriaDoBloco(bloco);
+  /* Nos outros programas as opções são o assunto daquele
+     programa mesmo (em Receitas, mais receitas): fala solta
+     da manhã/noite não entra lá. */
+  if (programa !== "manha" && programa !== "noite"
+      && programa !== "curta") return "assunto";
+  return categoria;
+};
+DJCore.opcoesTrocaPosicao = function (programa, bloco, falas,
+    musicas, piadas, pedidosItens, mensagens) {
+  var categoria = DJCore.categoriaDaTroca(programa, bloco);
+  var itens;
+  if (categoria === "assunto") {
+    itens = DJCore.opcoesAssuntoPrograma(programa, falas,
+      musicas, piadas);
+  } else if (categoria === "anuncio") {
+    /* Anúncios na mesma lógica: empresas aprovadas primeiro,
+       depois os anúncios com áudio que já existem. */
+    itens = (DJCore.ANUNCIOS_ESCOLHA || []).slice();
+    var vistosAnuncio = {};
+    itens.forEach(function (item) {
+      vistosAnuncio[(item.url || "") + "|" + item.nome] = true; });
+    DJCore.itensDaCategoria("anuncio", programa, falas,
+      musicas, piadas, pedidosItens, mensagens)
+      .forEach(function (item) {
+        var chave = (item.url || "") + "|" + item.nome;
+        if (!vistosAnuncio[chave]) { vistosAnuncio[chave] = true;
+          itens.push(item); }
+      });
+  } else {
+    itens = DJCore.itensDaCategoria(categoria, programa, falas,
+      musicas, piadas, pedidosItens, mensagens);
+    if (!itens.length)
+      itens = DJCore.opcoesAssuntoPrograma(programa, falas,
+        musicas, piadas);
+  }
+  itens = itens.map(function (item) {
+    var copia = {};
+    Object.keys(item).forEach(function (k) { copia[k] = item[k]; });
+    copia.programaOpcao = programa;
+    return copia;
+  });
+  /* Item atual da posição no topo, marcado, sem repetir na
+     lista: ele vê o que está aqui agora antes de trocar. */
+  var atual = null;
+  if (bloco && bloco.tipo !== "livre") {
+    atual = { nome: bloco.nome, url: bloco.url || "",
+      semAudio: bloco.tipo === "assunto" || !bloco.url,
+      assunto: bloco.tipo === "assunto",
+      estaAquiAgora: true, programaOpcao: programa };
+    itens = itens.filter(function (item) {
+      var mesmoAudio = !!(atual.url && item.url
+        && String(item.url) === String(atual.url));
+      var mesmoNome = String(item.nome || "").trim().toLowerCase()
+        === String(atual.nome || "").trim().toLowerCase();
+      return !(mesmoAudio || (atual.semAudio && mesmoNome));
+    });
+    itens.unshift(atual);
+  }
+  var nomeGrupo = categoria === "assunto"
+    ? ((DJCore.ROTEIROS[programa] || {}).nome || programa)
+    : DJCore.nomeCategoriaRoteiro(categoria);
+  return { categoria: categoria, atual: atual,
+    grupos: [{ id: programa, nome: nomeGrupo, itens: itens }] };
 };
 
 /* Pedidos de música: o aplicativo ouvinte manda nome e música
@@ -4367,7 +4458,7 @@ DJCore.manterLigadoAposFalha = function (ligado, desligadoNaMao) {
    DJ_TELA_VERSAO sobe a cada tela publicada (publicar-tela-dj.sh).
    Correção só de tela entra sem APK; mudança nativa de verdade
    (permissão/serviço do aparelho) ainda pede arquivo novo. */
-var DJ_TELA_VERSAO = 6;
+var DJ_TELA_VERSAO = 7;
 var DJ_TELA_DATA = "19/12/2026";
 DJCore.TELA_VERSAO = DJ_TELA_VERSAO;
 DJCore.TELA_DATA = DJ_TELA_DATA;
@@ -7108,8 +7199,10 @@ if (typeof document !== "undefined" && document.getElementById) {
     painel.classList.remove("escondido");
     /* Espaço livre fixo do intervalo/volta: aqui aparece só
        intervalo e volta, sem misturar com outro tipo. */
-    var categoria = bloco && bloco.livrePara === "volta" ? "volta"
-      : bloco && bloco.livrePara === "intervalo" ? "intervalo"
+    /* Tela 7: Trocar numa posição abre só o tipo daquela
+       posição, do mesmo programa, com o atual no topo. */
+    var categoria = bloco
+      ? DJCore.categoriaDaTroca(roteiroAberto, bloco)
       : categoriaTroca || categoriaLadoAberta || "assunto";
     var nomeCategoria = categoria === "assunto"
       ? DJCore.nomeAssuntoPrograma(roteiroAberto)
@@ -7123,12 +7216,12 @@ if (typeof document !== "undefined" && document.getElementById) {
             + bloco.nome + "): só " + nomeCategoria)
       : nomeCategoria + " do lado do roteiro";
     $("descTroca").textContent = categoria === "assunto"
-      ? "Primeiro as opções do assunto deste programa, bastante: "
+      ? "Só as opções do assunto deste programa, bastante: "
         + "em Receitas, mais receitas, e assim vai nos outros "
-        + "programas. Assunto sem áudio pronto não toca: é para "
-        + "escolher, colocar aqui e marcar ✅ já tocou hoje ou "
-        + "⏳ ainda não foi, para não repetir. Fala com áudio "
-        + "tem TOCAR. Depois vêm os tipos gerais."
+        + "programas, sem cair em outro programa. Assunto sem "
+        + "áudio pronto não toca: é para escolher, colocar aqui "
+        + "e marcar ✅ já tocou hoje ou ⏳ ainda não foi, para "
+        + "não repetir. Fala com áudio tem TOCAR."
       : bloco
       ? "Aqui aparece só " + nomeCategoria.toLowerCase()
         + ", sem misturar com outro tipo. Aperta COLOCAR AQUI e "
@@ -7151,7 +7244,8 @@ if (typeof document !== "undefined" && document.getElementById) {
     if (bloco) $("descTroca").textContent += " Você apertou o "
       + "botão da " + (trocandoIndice + 1) + "ª frase: a escolha "
       + "cai exatamente na " + (trocandoIndice + 1) + "ª posição, "
-      + "sem pular nem misturar. ";
+      + "sem pular nem misturar. No topo, marcado 📌 está aqui "
+      + "agora, é o item que está nesta posição hoje. ";
     $("descTroca").textContent += " Dentro de cada programa as "
       + "opções descem em ordem, do começo até o fechamento: "
       + "abertura primeiro, depois as falas do meio, intervalo "
@@ -7168,9 +7262,10 @@ if (typeof document !== "undefined" && document.getElementById) {
       + "roteiro, aparecem os dois avisos juntinhos, sem "
       + "confundir. Os blocos continuam: "
       + "vermelho fixo, amarelo pode trocar e verde livre.";
-    var tiposTroca = bloco && (bloco.livrePara === "intervalo" || bloco.livrePara === "volta")
-      ? DJCore.CATEGORIAS_ROTEIRO.filter(function (c) {
-          return c.id === categoria; })
+    /* Trocando uma posição, só o tipo daquela parte aparece:
+       sem chip de outro tipo para cair em outra coisa. */
+    var tiposTroca = bloco
+      ? [{ id: categoria, nome: nomeCategoria }]
       : [{ id: "assunto",
             nome: DJCore.nomeAssuntoPrograma(roteiroAberto) }]
           .concat(DJCore.CATEGORIAS_ROTEIRO);
@@ -7189,7 +7284,19 @@ if (typeof document !== "undefined" && document.getElementById) {
        do servidor. COLOCAR AQUI so entra item do programa
        aberto, sem misturar frase de outro programa. */
     var gruposEscolha;
-    if (categoria === "assunto") {
+    if (bloco) {
+      /* Só este programa, só o tipo desta posição, atual no
+         topo marcado "está aqui agora". */
+      gruposEscolha = DJCore.opcoesTrocaPosicao(roteiroAberto,
+        bloco, falasTodas(), MUSICAS_PRONTAS, PIADAS,
+        pedidosItensRoteiro(), mensagensTodas()).grupos;
+      gruposEscolha.forEach(function (grupo) {
+        grupo.itens.forEach(function (item) {
+          if (item.estaAquiAgora)
+            item.posicaoAtual = trocandoIndice + 1;
+        });
+      });
+    } else if (categoria === "assunto") {
       gruposEscolha = DJCore.ORDEM_PROGRAMAS_ESCOLHA.map(function (id) {
         return { id: id,
           nome: id === "anuncios" ? "Anúncios"
@@ -7254,9 +7361,19 @@ if (typeof document !== "undefined" && document.getElementById) {
         + (daDupla
             ? '<span class="desc-bloco" style="display:block">'
               + "liberada — chamada antes e aí a piada</span>" : "")
-        + '<span class="estado-falado ainda" '
+        + (item.estaAquiAgora
+            ? '<span class="aviso-esta-aqui-agora" '
+              + 'style="display:block;width:max-content">'
+              + "📌 está aqui agora"
+              + (item.posicaoAtual
+                  ? " • " + item.posicaoAtual + "ª posição" : "")
+              + "</span>" : "")
+        + '<span class="estado-falado '
+        + (item.jaTocouHoje ? "ja" : "ainda") + '" '
         + 'style="display:block;width:max-content">'
-        + "⏳ ainda não foi</span>"
+        + (item.jaTocouHoje
+            ? "💜 já tocou hoje mais cedo" : "⏳ ainda não foi")
+        + "</span>"
         + (jaNoRoteiro
             ? '<span class="aviso-ja-no-roteiro" '
               + 'style="display:block;width:max-content">'
@@ -8111,9 +8228,8 @@ if (typeof document !== "undefined" && document.getElementById) {
       }
       trocandoIndice = indiceTroca;
       categoriaLadoAberta = null;
-      categoriaTroca = blocoTroca.livrePara === "volta" ? "volta"
-        : blocoTroca.livrePara === "intervalo" ? "intervalo"
-        : "assunto";
+      categoriaTroca = DJCore.categoriaDaTroca(
+        roteiroAberto, blocoTroca);
       desenharRoteiro();
       $("painelTroca").scrollIntoView({ behavior: "smooth", block: "start" });
       return;
@@ -8148,8 +8264,8 @@ if (typeof document !== "undefined" && document.getElementById) {
     if (!chip) return;
     var blocoTipo = trocandoIndice >= 0
       ? blocosAtuais(roteiroAberto)[trocandoIndice] : null;
-    categoriaTroca = blocoTipo && blocoTipo.livrePara === "volta" ? "volta"
-      : blocoTipo && blocoTipo.livrePara === "intervalo" ? "intervalo"
+    categoriaTroca = blocoTipo
+      ? DJCore.categoriaDaTroca(roteiroAberto, blocoTipo)
       : chip.getAttribute("data-categoria-troca");
     if (trocandoIndice < 0) categoriaLadoAberta = categoriaTroca;
     desenharRoteiro();
