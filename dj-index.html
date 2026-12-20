@@ -520,6 +520,43 @@
     background:#7c2d12;color:#fff;padding:5px 10px;
     border-radius:999px;font-size:14px;font-weight:900;line-height:1.25;
     max-width:100%;white-space:normal}
+  /* Tela 8 simples: letras grandes, pouca coisa por tela,
+     busca grande no topo e botões cabendo inteiros, sem
+     cortar e sem rolagem para o lado. */
+  #painelTroca h3{font-size:27px}
+  #descTroca{font-size:17px;font-weight:700}
+  .busca-opcoes-rotulo{color:#ffd60a;font-size:20px;
+    font-weight:900;margin:14px 0 6px}
+  .busca-opcoes{width:100%;max-width:100%;min-height:64px;
+    font-size:22px;font-weight:800;padding:14px 16px;
+    border-radius:16px;border:3px solid #ffd60a;
+    background:#fff;color:#141414}
+  .resumo-busca-escolha{color:#ffe98a;font-size:16px;
+    font-weight:900;line-height:1.4;margin:8px 0 0}
+  #listaEscolhaTroca .nome-item{font-size:21px;line-height:1.3}
+  #listaEscolhaTroca .desc-bloco{font-size:15px}
+  #listaEscolhaTroca .acoes-troca .acao{font-size:18px;
+    min-height:56px;padding:12px 10px}
+  #listaEscolhaTroca .btn-ver-mais-opcoes{font-size:20px;
+    min-height:60px}
+  .grupo-escolha-programa>h5{font-size:23px}
+  .escolha-meio h4{font-size:26px}
+  .item-pastinha.esta-aqui-agora-cartao{border:4px solid #7c2d12;
+    box-shadow:0 0 0 3px #ffd60a}
+  .aviso-esta-aqui-agora{text-transform:uppercase;
+    font-size:16px;padding:7px 12px}
+  .roteiro-coluna .bloco-roteiro .nome-bloco{font-size:19px}
+  .roteiro-coluna .bloco-roteiro .num{width:40px;height:40px;
+    font-size:18px}
+  /* No celular, o lado lilás desce para baixo do meio,
+     separado, para os cartões caberem largos e legíveis,
+     sem apertar nem cortar botão nenhum. */
+  @media (max-width:560px){
+    .escolha-dividida{flex-direction:column}
+    .escolha-meio{flex:1 1 auto;width:100%}
+    .escolha-lado-lilas{flex:1 1 auto;width:100%;
+      position:static}
+  }
   .item-pastinha.nao-no-roteiro{background:#16c60c;color:#052e16;
     border:3px solid #0b7a06;box-shadow:inset 0 0 0 2px #d9ffd2}
   .item-pastinha.nao-no-roteiro .play{background:#ffffff;color:#0b7a06;
@@ -1103,6 +1140,13 @@
       <h3 id="tituloTroca"></h3>
       <p id="descTroca" style="color:#c6cffb;line-height:1.5"></p>
       <div class="tipos-troca" id="tiposTroca"></div>
+      <label class="busca-opcoes-rotulo" id="rotuloBuscaEscolha"
+        for="buscaEscolhaTroca">🔎 Buscar pelo nome</label>
+      <input type="search" id="buscaEscolhaTroca"
+        class="busca-opcoes" autocomplete="off"
+        placeholder="Escreve o nome aqui">
+      <p class="resumo-busca-escolha" id="resumoBuscaEscolha"
+        role="status"></p>
       <div id="listaEscolhaTroca"></div>
       <button type="button" id="btnCancelarTroca">Fechar</button>
     </div>
@@ -4044,6 +4088,72 @@ DJCore.opcoesTrocaPosicao = function (programa, bloco, falas,
     grupos: [{ id: programa, nome: nomeGrupo, itens: itens }] };
 };
 
+/* Tela 8, tela simples aprovada pelo Railso em 19/12/2026
+   ("Pode ser desse modelo"): letras grandes, pouca coisa por
+   tela. Na troca aparecem poucas opções por vez, com busca
+   grande pelo nome no topo e botão Ver mais; o item atual
+   fica separado no topo, marcado ESTÁ AQUI AGORA, e a busca
+   filtra só as outras opções, sem esconder a atual. Muitas
+   opções continuam existindo, só aparecem poucas por vez. */
+DJCore.OPCOES_POR_VEZ_SIMPLES = 3;
+DJCore.PASSO_VER_MAIS_SIMPLES = 6;
+DJCore.normalizarBuscaOpcao = function (texto) {
+  return String(texto || "").toLowerCase()
+    .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+    .replace(/\s+/g, " ").trim();
+};
+DJCore.filtrarOpcoesPorNome = function (itens, busca) {
+  var termo = DJCore.normalizarBuscaOpcao(busca);
+  if (!termo) return (itens || []).slice();
+  return (itens || []).filter(function (item) {
+    return DJCore.normalizarBuscaOpcao(item && item.nome)
+      .indexOf(termo) >= 0;
+  });
+};
+DJCore.paginaOpcoesSimples = function (itens, busca, quantas) {
+  var lista = itens || [];
+  var atual = null;
+  var resto = [];
+  lista.forEach(function (item) {
+    if (item && item.estaAquiAgora && !atual) atual = item;
+    else resto.push(item);
+  });
+  var filtradas = DJCore.filtrarOpcoesPorNome(resto, busca);
+  var limite = Math.max(DJCore.OPCOES_POR_VEZ_SIMPLES,
+    parseInt(quantas, 10) || DJCore.OPCOES_POR_VEZ_SIMPLES);
+  var mostrar = filtradas.slice(0, limite);
+  return { atual: atual, mostrar: mostrar,
+    faltam: filtradas.length - mostrar.length,
+    total: resto.length, achadas: filtradas.length };
+};
+DJCore.nomeVerMaisOpcoes = function (programa, categoria) {
+  if (categoria === "anuncio" || programa === "anuncios")
+    return "Ver mais propagandas";
+  if (programa === "receitas") return "Ver mais receitas";
+  if (programa === "piadas" || categoria === "piada")
+    return "Ver mais piadas";
+  if (categoria === "musica") return "Ver mais músicas";
+  if (programa === "dicas-saude") return "Ver mais dicas de saúde";
+  if (programa === "dicas-dia" || programa === "dicas-casa")
+    return "Ver mais dicas";
+  if (programa === "animais") return "Ver mais animais";
+  if (programa === "jogo-perguntas") return "Ver mais perguntas";
+  if (programa === "frase-bonita") return "Ver mais frases";
+  if (programa === "adivinhacao") return "Ver mais adivinhações";
+  return "Ver mais opções";
+};
+DJCore.rotuloBuscaOpcoes = function (programa, categoria) {
+  if (categoria === "anuncio" || programa === "anuncios")
+    return "🔎 Buscar propaganda pelo nome";
+  if (programa === "receitas")
+    return "🔎 Buscar receita pelo nome";
+  if (programa === "piadas" || categoria === "piada")
+    return "🔎 Buscar piada pelo nome";
+  if (categoria === "musica")
+    return "🔎 Buscar música pelo nome";
+  return "🔎 Buscar pelo nome";
+};
+
 /* Pedidos de música: o aplicativo ouvinte manda nome e música
    para um canal gratuito de avisos (ntfy); aqui a resposta dele
    (uma linha por pedido) vira lista, sem repetido e sem os que
@@ -4458,7 +4568,7 @@ DJCore.manterLigadoAposFalha = function (ligado, desligadoNaMao) {
    DJ_TELA_VERSAO sobe a cada tela publicada (publicar-tela-dj.sh).
    Correção só de tela entra sem APK; mudança nativa de verdade
    (permissão/serviço do aparelho) ainda pede arquivo novo. */
-var DJ_TELA_VERSAO = 7;
+var DJ_TELA_VERSAO = 8;
 var DJ_TELA_DATA = "19/12/2026";
 DJCore.TELA_VERSAO = DJ_TELA_VERSAO;
 DJCore.TELA_DATA = DJ_TELA_DATA;
@@ -7110,6 +7220,11 @@ if (typeof document !== "undefined" && document.getElementById) {
   var categoriaTroca = null, categoriaLadoAberta = null;
   var itensTrocaAtual = [];
   var escolhaGruposAbertos = {};
+  /* Tela 8 simples: busca pelo nome e poucas opções por vez
+     em cada grupo; Ver mais mostra mais um tanto. */
+  var buscaEscolhaTroca = "";
+  var quantasEscolhaTroca = {};
+  var chaveEscolhaTroca = "";
   function blocosAtuais(programa) {
     return DJCore.atualizarCampanhaRoteiro(roteirosEditados[programa]
       || DJCore.roteiroPadrao(programa));
@@ -7187,6 +7302,9 @@ if (typeof document !== "undefined" && document.getElementById) {
     if (trocandoIndice < 0 && !categoriaLadoAberta) {
       painel.classList.add("escondido");
       itensTrocaAtual = [];
+      buscaEscolhaTroca = "";
+      quantasEscolhaTroca = {};
+      chaveEscolhaTroca = "";
       return;
     }
     var bloco = trocandoIndice >= 0
@@ -7207,61 +7325,43 @@ if (typeof document !== "undefined" && document.getElementById) {
     var nomeCategoria = categoria === "assunto"
       ? DJCore.nomeAssuntoPrograma(roteiroAberto)
       : DJCore.nomeCategoriaRoteiro(categoria);
+    /* Tela 8 simples: título curto, como no modelo. */
+    var chaveNova = roteiroAberto + "|" + trocandoIndice + "|"
+      + categoria;
+    if (chaveNova !== chaveEscolhaTroca) {
+      chaveEscolhaTroca = chaveNova;
+      buscaEscolhaTroca = "";
+      quantasEscolhaTroca = {};
+      escolhaGruposAbertos = {};
+    }
+    var campoBusca = $("buscaEscolhaTroca");
+    if (campoBusca
+        && document.activeElement !== campoBusca
+        && campoBusca.value !== buscaEscolhaTroca)
+      campoBusca.value = buscaEscolhaTroca;
+    $("rotuloBuscaEscolha").textContent =
+      DJCore.rotuloBuscaOpcoes(roteiroAberto, categoria);
     $("tituloTroca").textContent = bloco
-      ? (bloco.tipo === "livre"
-          ? "Escolher para a " + (trocandoIndice + 1)
-            + "ª posição, espaço livre das " + bloco.hora
-            + ": só " + nomeCategoria
-          : "Trocar a " + (trocandoIndice + 1) + "ª frase ("
-            + bloco.nome + "): só " + nomeCategoria)
+      ? (categoria === "anuncio"
+          ? "Trocar a propaganda"
+          : "Trocar a " + (trocandoIndice + 1) + "ª posição")
       : nomeCategoria + " do lado do roteiro";
-    $("descTroca").textContent = categoria === "assunto"
-      ? "Só as opções do assunto deste programa, bastante: "
-        + "em Receitas, mais receitas, e assim vai nos outros "
-        + "programas, sem cair em outro programa. Assunto sem "
-        + "áudio pronto não toca: é para escolher, colocar aqui "
-        + "e marcar ✅ já tocou hoje ou ⏳ ainda não foi, para "
-        + "não repetir. Fala com áudio tem TOCAR."
-      : bloco
-      ? "Aqui aparece só " + nomeCategoria.toLowerCase()
-        + ", sem misturar com outro tipo. Aperta COLOCAR AQUI e "
-        + "entra exatamente neste lugar da ordem, sem sair desta "
-        + "tela. TOCAR só escuta. Piada do Nilton Pinto e Tom "
-        + "Carvalho está liberada: antes dela toca a chamada que "
-        + "já está aqui e aí entra a piada."
-      : "Aqui aparece só " + nomeCategoria.toLowerCase()
-        + ", sem misturar com outro tipo. Aperta TOCAR para tocar "
-        + "agora, sem sair do roteiro: com música tocando, ela "
-        + "abaixa sozinha enquanto a fala toca e volta ao normal "
-        + "quando terminar. Para trocar um bloco, "
-        + "aperta Arrumar o roteiro e Trocar naquele bloco.";
-    $("descTroca").textContent += " Cada programa só com as "
-      + "frases dele, sem misturar: frase do Bom Dia Viola não "
-      + "aparece no Reta Final da Noite, e o contrário também "
-      + "não. A usada hoje fica lilás; no próximo dia, neste "
-      + "mesmo programa, escolhe as próximas verde vivo, sem "
-      + "repetir.";
-    if (bloco) $("descTroca").textContent += " Você apertou o "
-      + "botão da " + (trocandoIndice + 1) + "ª frase: a escolha "
-      + "cai exatamente na " + (trocandoIndice + 1) + "ª posição, "
-      + "sem pular nem misturar. No topo, marcado 📌 está aqui "
-      + "agora, é o item que está nesta posição hoje. ";
-    $("descTroca").textContent += " Dentro de cada programa as "
-      + "opções descem em ordem, do começo até o fechamento: "
-      + "abertura primeiro, depois as falas do meio, intervalo "
-      + "e volta no lugar deles, fechamento por último. ";
-    $("descTroca").textContent += " No meio ficam as que ainda "
-      + "não passaram, em ordem por programa, Bom Dia Viola "
-      + "primeiro. Do lado, em lilás, as que já foram tocadas "
-      + "hoje mais cedo. ";
-    $("descTroca").textContent += " Azul claro = frase que já "
-      + "está neste roteiro. Verde vivo = frase que ainda não "
-      + "foi selecionada neste roteiro. Lilás = já tocou hoje "
-      + "mais cedo, precisa trocar. Amanhã volta a poder "
-      + "escolher. Se a frase lilás também já estiver no "
-      + "roteiro, aparecem os dois avisos juntinhos, sem "
-      + "confundir. Os blocos continuam: "
-      + "vermelho fixo, amarelo pode trocar e verde livre.";
+    /* Tela 8 simples: explicação curta, pouca coisa por tela.
+       Cada programa só com as frases dele, sem misturar. */
+    $("descTroca").textContent = bloco
+      ? "Só " + nomeCategoria.toLowerCase()
+        + ", poucas por vez. A atual está separada no topo, "
+        + "marcada ESTÁ AQUI AGORA. Busca pelo nome ou aperta "
+        + DJCore.nomeVerMaisOpcoes(roteiroAberto, categoria)
+        + ". COLOCAR AQUI entra exatamente na "
+        + (trocandoIndice + 1) + "ª posição. Cada programa só "
+        + "com as frases dele, sem misturar."
+      : "Só " + nomeCategoria.toLowerCase()
+        + ", poucas por vez. Busca pelo nome ou aperta Ver "
+        + "mais. Cada programa só com as frases dele, sem "
+        + "misturar. TOCAR: abaixa sozinha enquanto a fala toca."
+        + " A usada hoje fica lilás do lado; "
+        + "amanhã volta para o meio.";
     /* Trocando uma posição, só o tipo daquela parte aparece:
        sem chip de outro tipo para cair em outra coisa. */
     var tiposTroca = bloco
@@ -7349,9 +7449,13 @@ if (typeof document !== "undefined" && document.getElementById) {
         : [];
       var jaNoRoteiro = horasJaNoRoteiro.length > 0;
       return '<div class="item-pastinha'
-        + (jaNoRoteiro ? ' ja-no-roteiro' : ' nao-no-roteiro') + '">'
+        + (jaNoRoteiro ? ' ja-no-roteiro' : ' nao-no-roteiro')
+        + (item.estaAquiAgora ? ' esta-aqui-agora-cartao' : '')
+        + '">'
         + '<span class="play" aria-hidden="true">'
-        + (posicao ? posicao + "ª" : item.semAudio ? "📝" : "▶")
+        + (item.estaAquiAgora && item.posicaoAtual
+            ? item.posicaoAtual
+            : item.semAudio ? "•" : "▶")
         + '</span>'
         + '<span class="nome-item">' + escapar(item.nome)
         + (item.semAudio
@@ -7399,42 +7503,63 @@ if (typeof document !== "undefined" && document.getElementById) {
         + i + '">✅ Marcar: já tocou hoje</button>'
         + "</span></div>";
     }
+    /* Tela 8 simples: poucas opções por vez em cada grupo,
+       busca pelo nome filtrando as outras opções e a atual
+       separada no topo. Ver mais mostra mais um tanto, sem
+       despejar a lista inteira de uma vez. */
+    var totalAchadasBusca = 0;
     var meioHtml = '<div class="escolha-meio">'
       + '<h4>Ainda não passaram</h4>'
-      + '<p class="sub-escolha">em ordem, por programa</p>'
+      + '<p class="sub-escolha">poucas por vez, em ordem</p>'
       + legendaCoresEscolha
       + separado.meio.map(function (grupo) {
-          var limite = escolhaGruposAbertos[grupo.id]
-            ? grupo.itens.length
-            : (grupo.id === roteiroAberto ? 12 : 6);
-          var mostrar = grupo.itens.slice(0, limite);
-          var faltam = grupo.itens.length - mostrar.length;
+          var pagina = DJCore.paginaOpcoesSimples(grupo.itens,
+            buscaEscolhaTroca,
+            quantasEscolhaTroca[grupo.id]
+              || DJCore.OPCOES_POR_VEZ_SIMPLES);
+          totalAchadasBusca += pagina.achadas;
+          var nomeVerMais = DJCore.nomeVerMaisOpcoes(
+            grupo.id === "anuncios" ? "anuncios" : roteiroAberto,
+            grupo.id === "anuncios" ? "anuncio" : categoria);
           return '<div class="grupo-escolha-programa">'
             + '<h5>' + escapar(grupo.nome)
-            + ' <span class="quantas-opcoes">• ' + grupo.itens.length
-            + ' opções ainda não passaram, de ' + grupo.total
-            + '</span></h5>'
-            + (mostrar.length
-                ? mostrar.map(function (item, pos) {
-                    return cartaoMeio(item, grupo.id, pos + 1);
+            + ' <span class="quantas-opcoes">• ' + pagina.total
+            + ' opções, poucas por vez</span></h5>'
+            + (pagina.atual
+                ? cartaoMeio(pagina.atual, grupo.id, null) : "")
+            + (pagina.mostrar.length
+                ? pagina.mostrar.map(function (item) {
+                    return cartaoMeio(item, grupo.id, null);
                   }).join("")
-                : '<p class="sub-escolha">Tudo deste programa já '
-                  + 'passou hoje. Está do lado, em lilás.</p>')
-            + (faltam > 0
+                : buscaEscolhaTroca
+                  ? '<p class="sub-escolha">Não achei nada com '
+                    + 'esse nome aqui. Apaga a busca para ver '
+                    + 'tudo de novo.</p>'
+                  : pagina.atual ? ""
+                  : '<p class="sub-escolha">Tudo deste programa já '
+                    + 'passou hoje. Está do lado, em lilás.</p>')
+            + (pagina.faltam > 0
                 ? '<button type="button" class="btn-ver-mais-opcoes" '
                   + 'data-ver-mais-programa="' + grupo.id + '">'
-                  + 'Ver mais ' + faltam + ' opções de '
-                  + escapar(grupo.nome) + '</button>'
-                : escolhaGruposAbertos[grupo.id]
-                  && grupo.itens.length > 6
+                  + escapar(nomeVerMais) + ' (' + pagina.faltam
+                  + ' faltam)</button>'
+                : (quantasEscolhaTroca[grupo.id] || 0)
+                    > DJCore.OPCOES_POR_VEZ_SIMPLES
                   ? '<button type="button" class="btn-ver-mais-opcoes" '
                     + 'data-ver-menos-programa="' + grupo.id + '">'
-                    + 'Mostrar menos opções de '
-                    + escapar(grupo.nome) + '</button>'
+                    + 'Mostrar menos</button>'
                   : "")
             + '</div>';
         }).join("")
       + '</div>';
+    $("resumoBuscaEscolha").textContent = buscaEscolhaTroca
+      ? (totalAchadasBusca
+          ? "Achou " + totalAchadasBusca
+            + (totalAchadasBusca === 1 ? " opção" : " opções")
+            + " com esse nome."
+          : "Não achei nada com esse nome. Apaga a busca para "
+            + "ver tudo de novo.")
+      : "";
     var ladoHtml = '<aside class="escolha-lado-lilas" '
       + 'aria-label="Já foi tocada, já passou hoje mais cedo">'
       + '<h4>Já foi tocada / já passou</h4>'
@@ -7551,10 +7676,13 @@ if (typeof document !== "undefined" && document.getElementById) {
     var avisoVer = $("avisoSomenteVerRoteiro");
     if (avisoVer)
       avisoVer.classList.toggle("escondido", !dados.somenteVer);
-    $("descRoteiro").textContent = blocos.length + " blocos • "
-      + dados.horario + ", na ordem • 🟥 vermelho fixo, não "
-      + "pode mexer • 🟨 amarelo já tem, pode trocar outro • "
-      + "🟩 verde livre para escolher";
+    /* Tela 8 simples: roteiro em ordem, posições numeradas
+       do 1 até o fim, abertura primeiro. */
+    $("descRoteiro").textContent = "Seu roteiro, em ordem: 1 até "
+      + blocos.length + " • " + dados.horario
+      + " • 🟥 vermelho fixo, não pode mexer"
+      + " • 🟨 amarelo já tem, pode trocar outro"
+      + " • 🟩 verde livre para escolher";
     $("descTelaRoteiro").textContent = dados.nome + " • " + dados.horario;
     var contaFalados = DJCore.contarBlocosFalados(
       roteiroAberto, blocos, blocosFalados);
@@ -7585,7 +7713,7 @@ if (typeof document !== "undefined" && document.getElementById) {
           /* Quadrado vermelho: fixo já com a fala certa, ele
              não pode mexer, sem Trocar e sem Remover. */
           acoes = '<span class="acoes-bloco" style="flex-basis:100%">'
-            + '<span class="aviso-fixo">🟥🔒 fixo — '
+            + '<span class="aviso-fixo">🟥🔒 FIXADO, não troca — '
             + escapar(DJCore.nomeBlocoFixo(fixo))
             + " já está fixado, não pode mexer, sem trocar "
             + "nem remover.</span></span>";
@@ -8282,16 +8410,22 @@ if (typeof document !== "undefined" && document.getElementById) {
   $("listaEscolhaTroca").addEventListener("click", function (ev) {
     var btnVerMais = ev.target.closest("[data-ver-mais-programa]");
     if (btnVerMais) {
-      escolhaGruposAbertos[btnVerMais.getAttribute(
-        "data-ver-mais-programa")] = true;
-      desenharRoteiro();
+      /* Tela 8 simples: Ver mais mostra mais um tanto, sem
+         despejar a lista inteira de uma vez. */
+      var grupoVerMais = btnVerMais.getAttribute(
+        "data-ver-mais-programa");
+      quantasEscolhaTroca[grupoVerMais] =
+        (quantasEscolhaTroca[grupoVerMais]
+          || DJCore.OPCOES_POR_VEZ_SIMPLES)
+        + DJCore.PASSO_VER_MAIS_SIMPLES;
+      desenharEscolhaTroca();
       return;
     }
     var btnVerMenos = ev.target.closest("[data-ver-menos-programa]");
     if (btnVerMenos) {
-      delete escolhaGruposAbertos[btnVerMenos.getAttribute(
+      delete quantasEscolhaTroca[btnVerMenos.getAttribute(
         "data-ver-menos-programa")];
-      desenharRoteiro();
+      desenharEscolhaTroca();
       return;
     }
     var btnMarcarAssunto = ev.target.closest("[data-marcar-assunto]");
@@ -8365,6 +8499,13 @@ if (typeof document !== "undefined" && document.getElementById) {
       : "Pronto: entrou automaticamente naquele lugar e a ordem "
         + "continua a mesma. Ficou guardado neste celular.");
     desenharRoteiro();
+  });
+  /* Tela 8 simples: busca grande pelo nome, filtrando na
+     hora sem perder o foco do campo. */
+  $("buscaEscolhaTroca").addEventListener("input", function (ev) {
+    buscaEscolhaTroca = ev.target.value || "";
+    quantasEscolhaTroca = {};
+    desenharEscolhaTroca();
   });
   $("btnCancelarTroca").addEventListener("click", function () {
     trocandoIndice = -1;
