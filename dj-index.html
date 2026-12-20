@@ -3633,21 +3633,25 @@ DJCore.OUTROS_ROTEIROS = [
       ["00:43", "🍲 Receita completa 2: salada de maionese simples"],
       ["00:51", "🍲 Receita completa 3: farofa de Natal barata"],
       ["00:59", "🎙️ Encerramento — Receitas Simples", "encerramento"]] },
+  /* Tela 17: Saude menor, pedido do Railso: abertura
+     falando 4 dicas no total, 2 dicas, abertura do
+     intervalo, 3 anuncios de saude, volta, mais 2 dicas
+     e encerramento (11 quadradinhos). Receitas continua
+     12 como antes. */
   { id: "dicas-saude", nome: "Dicas de Saúde", icone: "❤️",
-    inicio: "01:02", fim: "02:00", falasPrograma: "noite", intervalos: ["01:22"],
+    inicio: "01:02", fim: "02:00", falasPrograma: "noite", intervalos: ["01:20"],
     blocosExatos: [
-      ["01:02", "🎙️ Abertura — Dicas de Saúde", "abertura"],
+      ["01:02", "🎙️ Abertura — Dicas de Saúde (4 dicas)", "abertura"],
       ["01:04", "❤️ Dica completa 1: cuidar bem dos pés"],
-      ["01:10", "❤️ Dica completa 2: tomar o remédio na hora certa"],
-      ["01:16", "❤️ Dica completa 3: lavar bem as mãos"],
-      ["01:22", "⏸️ Abertura do intervalo — Dicas de Saúde", "intervalo"],
-      ["01:23", "📢 Anúncio 1 de saúde: vacina em dia", "anuncio"],
-      ["01:25", "📢 Anúncio 2 de saúde: beber água", "anuncio"],
+      ["01:12", "❤️ Dica completa 2: tomar o remédio na hora certa"],
+      ["01:20", "⏸️ Abertura do intervalo — Dicas de Saúde", "intervalo"],
+      ["01:21", "📢 Anúncio 1 de saúde: vacina em dia", "anuncio"],
+      ["01:23", "📢 Anúncio 2 de saúde: beber água", "anuncio"],
+      ["01:25", "📢 Anúncio 3 de saúde: procurar o posto de saúde", "anuncio"],
       ["01:27", "▶️ Volta do intervalo — Dicas de Saúde", "volta"],
       ["01:29", "❤️ Dica completa 1: cuidar dos olhos"],
-      ["01:37", "❤️ Dica completa 2: cuidar da postura ao carregar peso"],
-      ["01:45", "❤️ Dica completa 3: cuidar da saúde da mente conversando"],
-      ["01:53", "🎙️ Encerramento — Dicas de Saúde", "encerramento"]] },
+      ["01:39", "❤️ Dica completa 2: cuidar da postura ao carregar peso"],
+      ["01:49", "🎙️ Encerramento — Dicas de Saúde", "encerramento"]] },
   { id: "historia", nome: "História", icone: "📖", inicio: "02:01",
     fim: "03:59", falasPrograma: "noite", intervalos: ["02:55"],
     conteudos: [["02:03", "📖 História do dia"],
@@ -5300,7 +5304,7 @@ DJCore.manterLigadoAposFalha = function (ligado, desligadoNaMao) {
    DJ_TELA_VERSAO sobe a cada tela publicada (publicar-tela-dj.sh).
    Correção só de tela entra sem APK; mudança nativa de verdade
    (permissão/serviço do aparelho) ainda pede arquivo novo. */
-var DJ_TELA_VERSAO = 16;
+var DJ_TELA_VERSAO = 17;
 var DJ_TELA_DATA = "20/12/2026";
 DJCore.TELA_VERSAO = DJ_TELA_VERSAO;
 DJCore.TELA_DATA = DJ_TELA_DATA;
