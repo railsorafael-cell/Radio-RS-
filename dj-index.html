@@ -4824,8 +4824,8 @@ DJCore.manterLigadoAposFalha = function (ligado, desligadoNaMao) {
    DJ_TELA_VERSAO sobe a cada tela publicada (publicar-tela-dj.sh).
    Correção só de tela entra sem APK; mudança nativa de verdade
    (permissão/serviço do aparelho) ainda pede arquivo novo. */
-var DJ_TELA_VERSAO = 10;
-var DJ_TELA_DATA = "19/12/2026";
+var DJ_TELA_VERSAO = 11;
+var DJ_TELA_DATA = "20/12/2026";
 DJCore.TELA_VERSAO = DJ_TELA_VERSAO;
 DJCore.TELA_DATA = DJ_TELA_DATA;
 DJCore.TELA_URL = "https://railsorafael-cell.github.io/Radio-RS-/dj-tela.json";
@@ -7599,13 +7599,9 @@ if (typeof document !== "undefined" && document.getElementById) {
       desenharEscolhaTroca();
       return;
     }
-    if (!somNesteCelularLigado) {
-      avisoRoteiro("🔇 Som neste celular desligado: o Ouvir "
-        + "fica calado aqui. Liga o som neste celular para "
-        + "escutar antes de escolher. Na rádio continua "
-        + "tocando normal.");
-      return;
-    }
+    /* Apertou Ouvir de propósito: a prévia toca mesmo com
+       Som neste celular desligado. Só a prévia liga, só aqui;
+       a rádio continua calada neste celular e normal no ar. */
     pararOuvirEscolha(false);
     /* Não atropela a prévia de abraço do povo nem a leitura
        de recado: para a prévia anterior, sem tocar na rádio. */
@@ -7618,7 +7614,7 @@ if (typeof document !== "undefined" && document.getElementById) {
         desenharAudiosPovo();
     }
     ouvirEscolhaChave = chave;
-    if (saidaLocal) saidaLocal.gain.value = 0.35;
+    if (saidaLocal && somNesteCelularLigado) saidaLocal.gain.value = 0.35;
     function terminouOuvir() {
       if (ouvirEscolhaChave !== chave) return;
       ouvirEscolhaChave = "";
