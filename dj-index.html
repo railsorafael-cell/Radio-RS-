@@ -971,11 +971,11 @@
     uma vez. Apertar só marca que entrou: <b>não liga a transmissão
     deste celular e não toca música aqui</b>. Depois pode
     <b>minimizar ou fechar</b> o DJ, porque quem roda é o servidor.
-    Início, intervalos e final são <b>fixados, não mudam</b>.
+    Abertura <b>pode trocar</b> no roteiro. Intervalos e final são <b>fixados, não mudam</b>.
     A única coisa para colocar aqui é <b>pedido de abraços e
     pedidos</b>, no espaço verde de cada roteiro.</p>
     <ul class="legenda-cores-roteiro" aria-label="Legenda de cores dos roteiros">
-      <li><span class="cor cor-vermelho" aria-hidden="true"></span><span><b>Vermelho = fixado, não muda</b> (início, intervalo e final do programa)</span></li>
+      <li><span class="cor cor-vermelho" aria-hidden="true"></span><span><b>Vermelho = fixado, não muda</b> (intervalo e final do programa; abertura pode trocar)</span></li>
       <li><span class="cor cor-amarelo" aria-hidden="true"></span><span><b>Amarelo = já preenchido/trocável onde aplicável</b> (aqui, a única coisa editável é abraços e pedidos)</span></li>
       <li><span class="cor cor-verde" aria-hidden="true"></span><span><b>Verde = espaço livre</b> (para colocar pedido de abraços e pedidos)</span></li>
       <li><span class="cor cor-lilas" aria-hidden="true"></span><span><b>Lilás = já passou hoje, precisa trocar/atualizar</b> (música já passada, notícia já passada, anúncio que já passou hoje e pode passar amanhã ou no próximo dia)</span></li>
@@ -2394,7 +2394,15 @@ var DJCore = {
      Trocar nem Remover. Só os outros blocos ele escolhe. */
   podeTrocarBlocoRoteiro: function (programa, bloco) {
     if (!bloco) return false;
-    return !DJCore.blocoFixoRoteiro(programa, bloco);
+    /* Correcao do Railso (20/12/2026): abertura NAO fica fixa,
+       pode trocar em todos os programas; a oracao do meio do
+       programa Oracao tambem pode trocar, para as oracoes
+       aparecerem para escolher. Intervalo, volta e
+       encerramento continuam fixos. Abertura e oracao nao
+       removem (podeRemoverBlocoRoteiro), so trocam. */
+    var fixo = DJCore.blocoFixoRoteiro(programa, bloco);
+    if (fixo === "abertura" || fixo === "oracao") return true;
+    return !fixo;
   },
   /* Roteiro guardado de antes, com fixo ainda vazio para
      escolher: entra a fala certa do padrão naquele lugar e
@@ -2914,7 +2922,7 @@ var DJCore = {
     var nome = String(item.nome || "").toLowerCase();
     var url = String(item.url || "");
     if (item.categoriaMensagem) return "mensagem";
-    if (/oração|oracao|🙏/.test(nome)) return "oracao";
+    if (/oração|oracao/.test(nome)) return "oracao";
     if (url.indexOf("mensagem-pronta-") >= 0) return "mensagem";
     if (item.categoriaPedido || /^🎵 pedido/.test(nome)
         || /pedir música|qual música você quer|recado e música juntos|nome do cantor|adivinhar a música|completar a música/.test(nome))
@@ -2923,7 +2931,7 @@ var DJCore = {
       return "ganhador";
     if (url.indexOf("musicas/") === 0) return "musica";
     if (url.indexOf("piadas/") === 0) return "piada";
-    if (/oração|oracao|🙏/.test(nome)) return "oracao";
+    if (/oração|oracao/.test(nome)) return "oracao";
     if (/volta do intervalo|volta: continua|continua com a gente/.test(nome))
       return "volta";
     if (/aniversari|feliz anivers|parabéns|🎂/.test(nome))
@@ -2980,13 +2988,18 @@ var DJCore = {
      pedidos do povo continuam como estavam. */
   itensDaCategoria: function (categoria, programa, falas, musicas,
       piadas, pedidosItens, mensagens) {
-    var programaFalas = programa === "curta" ? "noite" : programa;
+    var programaFalas = programa === "curta" ? "noite"
+      : categoria === "oracao"
+        ? ((DJCore.ROTEIROS[programa] || {}).falasPrograma || programa)
+        : programa;
     /* Mensagens prontas gravadas: ele escolhe e coloca no
        roteiro com COLOCAR AQUI, tocando a voz grave de
        locutor da gravação. Mensagem de bom dia só no Bom
        Dia Viola; mensagem de boa noite só no Reta Final. */
     if (categoria === "mensagem")
       return (mensagens || DJCore.MENSAGENS_PRONTAS || []).filter(function (m) {
+        if (programa === "boa-madrugada" || programa === "oracao")
+          return /Oração/.test(m.tipo);
         if (/Oração da manhã/.test(m.tipo))
           return programaFalas === "manha";
         if (/Oração da noite/.test(m.tipo))
@@ -3012,13 +3025,22 @@ var DJCore = {
     });
     pool = pool.concat(musicas || []).concat(piadas || [])
       .concat(pedidosItens || []);
+    if (categoria === "oracao")
+      pool = pool.concat(DJCore.itensDaCategoria("mensagem",
+        programa, falas, musicas, piadas, pedidosItens, mensagens)
+        .filter(function (m) { return /Oração/.test(m.nome); }));
     var vistos = {}, saida = [];
     pool.forEach(function (item) {
       if (!item || !item.url) return;
       if (String(item.url).indexOf("piadas-nossas/") >= 0) return;
       if (programa !== "noite" && programa !== "curta"
           && String(item.url).indexOf("280-abracos-de-hoje") >= 0) return;
-      if (DJCore.categoriaDoItem(item) !== categoria) return;
+      if (categoria === "oracao"
+          && /pedir nome para oração/i.test(String(item.nome || "")))
+        return;
+      if (DJCore.categoriaDoItem(item) !== categoria
+          && !(categoria === "oracao"
+            && /oração/i.test(String(item.nome || "")))) return;
       var chave = item.url + "|" + item.nome;
       if (vistos[chave]) return;
       vistos[chave] = true;
@@ -3345,6 +3367,9 @@ var DJCore = {
     return (dados ? dados.nome : "Programa") + " do programa";
   },
   opcoesAssuntoPrograma: function (programa, falas, musicas, piadas) {
+    if (programa === "boa-madrugada" || programa === "oracao")
+      return DJCore.itensDaCategoria("oracao", programa, falas,
+        musicas, piadas, [], null);
     if (programa === "anuncios")
       return (DJCore.ANUNCIOS_ESCOLHA || []).slice();
     var info = DJCore.ASSUNTOS_PROGRAMA[programa] || {};
@@ -3663,7 +3688,7 @@ DJCore.OUTROS_ROTEIROS = [
      depois dao os seis da abertura. Horarios estendidos
      dentro da faixa de cada um: Receitas 00:08-01:01 e logo
      depois Saude 01:02-02:00, um depois do outro. */
-  { id: "receitas", nome: "Receitas", icone: "🍲",
+  { id: "receitas", nome: "Receitas Simples", icone: "🍲",
     inicio: "00:07", fim: "01:00", falasPrograma: "noite", intervalos: ["00:27"],
     blocosExatos: [
       ["00:07", "🎙️ Abertura — Receitas Simples", "abertura"],
@@ -3719,7 +3744,7 @@ DJCore.OUTROS_ROTEIROS = [
     intervalos: ["04:40"],
     conteudos: [["04:23", "🏠 Dicas para casa do dia"],
       ["04:48", "🏠 Mais dicas para casa"]] },
-  { id: "jornal-manha", nome: "Jornal da manhã", icone: "📰",
+  { id: "jornal-manha", nome: "Jornal da Manhã", icone: "📰",
     inicio: "07:51", fim: "08:40", falasPrograma: "manha",
     intervalos: ["08:15"],
     conteudos: [["07:53", "📰 Destaques do jornal"],
@@ -3749,13 +3774,13 @@ DJCore.OUTROS_ROTEIROS = [
     intervalos: [], anuncioHora: "15:55",
     conteudos: [["15:47", "🌷 Frase bonita do dia"],
       ["15:52", "🎻 Música sertaneja"]] },
-  { id: "jornal-tarde", nome: "Jornal da tarde", icone: "📰",
+  { id: "jornal-tarde", nome: "Jornal da Tarde", icone: "📰",
     inicio: "16:00", fim: "16:30", falasPrograma: "manha",
     intervalos: [], anuncioHora: "16:26",
     conteudos: [["16:02", "📰 Destaques do jornal"],
       ["16:05", "📰 Notícias completas"],
       ["16:22", "⚽ Esportes no final do jornal"]] },
-  { id: "lenda", nome: "Lenda", icone: "🌙", inicio: "20:01",
+  { id: "lenda", nome: "Lenda da Cidade", icone: "🌙", inicio: "20:01",
     fim: "20:59", falasPrograma: "noite", intervalos: ["20:28"],
     conteudos: [["20:03", "🌙 Lenda do dia"],
       ["20:36", "🌙 Continuação da lenda"]] },
@@ -3764,7 +3789,7 @@ DJCore.OUTROS_ROTEIROS = [
     intervalos: ["21:20"],
     conteudos: [["21:02", "🤔 Adivinhações do dia"],
       ["21:28", "🤔 Mais adivinhações"]] },
-  { id: "causo", nome: "Causo", icone: "🌾", inicio: "21:45",
+  { id: "causo", nome: "Causo da Roça", icone: "🌾", inicio: "21:45",
     fim: "22:29", falasPrograma: "noite", intervalos: ["22:05"],
     conteudos: [["21:47", "🌾 Causo do dia"],
       ["22:13", "🌾 Mais causo"]] }
@@ -3839,6 +3864,16 @@ DJCore.FALAS_FIXAS_OUTROS = {
     volta: "falas/211-volta-intervalo-obrigado.mp3",
     encerramento: "falas/18-boa-noite-fechar.mp3" }
 };
+/* Audios EXATOS da programacao (conferencia 20/12/2026):
+   Receitas Simples 12 e Dicas de Saude 11, na ordem dos
+   quadradinhos, publicados junto da tela. A abertura nova
+   da Saude falando so as 4 dicas ainda nao tem audio
+   gravado: fica sem audio falso, marcada para gravar. */
+DJCore.AUDIOS_EXATOS = {
+  "receitas": ["https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/receitas-01-abertura.mp3", "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/receitas-02-receita-completa-1-arroz-de-forno.mp3", "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/receitas-03-receita-completa-2-frango-com-quiabo.mp3", "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/receitas-04-receita-completa-3-tutu-de-feijao.mp3", "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/receitas-05-abertura-intervalo.mp3", "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/receitas-06-anuncio-1-ingrediente-fresco.mp3", "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/receitas-07-anuncio-2-conferir-a-lista.mp3", "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/receitas-08-volta-intervalo.mp3", "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/receitas-09-receita-completa-1-bolo-de-cenoura.mp3", "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/receitas-10-receita-completa-2-salada-de-maionese.mp3", "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/receitas-11-receita-completa-3-farofa-de-natal.mp3", "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/receitas-12-encerramento.mp3"],
+  "dicas-saude": [null, "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/saude-02-dica-completa-1-cuidar-dos-pes.mp3", "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/saude-03-dica-completa-2-remedio-na-hora-certa.mp3", "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/saude-05-abertura-intervalo.mp3", "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/saude-06-anuncio-1-vacina-em-dia.mp3", "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/saude-07-anuncio-2-beber-agua.mp3", "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/saude-anuncio-3-procurar-posto.mp3", "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/saude-08-volta-intervalo.mp3", "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/saude-09-dica-completa-1-cuidar-dos-olhos.mp3", "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/saude-10-dica-completa-2-postura-ao-carregar-peso.mp3", "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/saude-12-encerramento.mp3"]
+};
+DJCore.AUDIOS_EXATOS_DADOS = {};
 DJCore.montarRoteiroOutroPrograma = function (dados) {
   var descVer = "só para ver e escolher depois: não mexe na "
     + "programação da rádio";
@@ -3847,16 +3882,24 @@ DJCore.montarRoteiroOutroPrograma = function (dados) {
     return { nome: dados.nome, icone: dados.icone,
       horario: dados.inicio + " às " + dados.fim,
       falasPrograma: dados.falasPrograma, somenteVer: true,
-      blocos: dados.blocosExatos.map(function (b) {
+      blocos: dados.blocosExatos.map(function (b, indice) {
         var fixo = ["abertura", "intervalo", "volta",
           "encerramento"].indexOf(b[2]) >= 0 ? b[2] : null;
+        var exatos = DJCore.AUDIOS_EXATOS[dados.id];
+        var urlExata = exatos ? exatos[indice] : undefined;
+        var semAudioExato = exatos && !urlExata;
         return { hora: b[0], nome: b[1],
-          tipo: b[2] === "anuncio" ? "livre" : "fala",
+          tipo: semAudioExato ? "assunto"
+            : b[2] === "anuncio" ? "livre" : "fala",
           fixo: fixo, livreAnuncio: b[2] === "anuncio",
           livreAposIntervalo: b[2] === "anuncio" ? dados.intervalos[0] : null,
-          url: fixo ? fixas[fixo] : b[2] === "anuncio" ? null
+          url: exatos ? (urlExata || null)
+            : fixo ? fixas[fixo] : b[2] === "anuncio" ? null
             : "falas/14-continuar-com-a-gente.mp3",
-          desc: (fixo ? "fala já fixada" : b[2] === "anuncio"
+          desc: (semAudioExato
+            ? "abertura falando as 4 dicas: áudio novo ainda falta gravar, sem áudio falso"
+            : exatos ? "áudio exato da programação"
+            : fixo ? "fala já fixada" : b[2] === "anuncio"
             ? "anúncio do tema: aperta Trocar para escolher"
             : "completa, explicando como faz")
             + " • " + descVer };
@@ -4135,6 +4178,10 @@ DJCore.ABERTURAS_PROGRAMA = {
     "Abertura: quem sabe a resposta",
     "Abertura: pergunta boa para pensar",
     "Abertura: chamando o povo para jogar"],
+  "piadas-tarde": ["Abertura: hora de rir de tarde",
+    "Abertura: piada boa para alegrar a tarde",
+    "Abertura: chamando o povo para rir junto",
+    "Abertura: segura essa piada"],
   "frase-bonita": ["Abertura: frase bonita do dia",
     "Abertura: palavra boa para o coração",
     "Abertura: pensamento bonito para a família",
@@ -4403,7 +4450,7 @@ DJCore.PROGRAMAS_ORDEM_DIA = [
   { id: "piadas", hora: "08:41", nome: "Piadas" },
   { id: "chamada-emprego-manha", hora: "09:21",
     nome: "Chamada de Emprego" },
-  { id: "manha-tonho", hora: "09:28", nome: "Manhã com Tonho" },
+  { id: "manha-tonho", hora: "09:28", nome: "Manhã com Tonho da Viola" },
   { id: "animais", hora: "10:21", nome: "Animais" },
   { id: "boa-tarde", hora: "12:00", nome: "Boa Tarde" },
   { id: "jogo-perguntas", hora: "12:08", nome: "Jogo de Perguntas" },
@@ -4429,20 +4476,20 @@ DJCore.ROTEIROS_ORDEM_FALTAVAM = [
   { id: "boa-madrugada", nome: "Oração", icone: "🙏",
     inicio: "00:01", fim: "00:06", falasPrograma: "noite",
     conteudo: "🙏 Oração de início de madrugada",
-    abertura: "falas/61-oracao-familia.mp3",
-    encerramento: "falas/62-oracao-saude.mp3",
+    abertura: "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/oracao-abertura.mp3",
+    encerramento: "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/oracao-encerramento.mp3",
     blocosExatos: [
       { hora: "00:01", nome: "🎙️ Abertura — Oração",
         tipo: "fala", fixo: "abertura",
-        url: "falas/61-oracao-familia.mp3",
+        url: "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/oracao-abertura.mp3",
         desc: "agora é hora da oração, voz de mulher" },
       { hora: "00:03", nome: "🙏 Oração de início de madrugada",
         tipo: "fala", fixo: "oracao",
-        url: "falas/61-oracao-familia.mp3",
+        url: "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/oracao-completa.mp3",
         desc: "oração completa, voz de mulher" },
       { hora: "00:06", nome: "🎙️ Encerramento — Oração",
         tipo: "fala", fixo: "encerramento",
-        url: "falas/62-oracao-saude.mp3",
+        url: "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/oracao-encerramento.mp3",
         desc: "encerramento da oração da madrugada, voz de mulher" }
     ] },
   { id: "chamada-emprego-manha", nome: "Chamada de Emprego",
@@ -4451,7 +4498,7 @@ DJCore.ROTEIROS_ORDEM_FALTAVAM = [
     conteudo: "💼 Vagas de emprego do dia",
     abertura: "falas/97-chamar-grupo-de-vagas.mp3",
     encerramento: "falas/98-empresas-divulgar-vaga.mp3" },
-  { id: "manha-tonho", nome: "Manhã com Tonho", icone: "🎻",
+  { id: "manha-tonho", nome: "Manhã com Tonho da Viola", icone: "🎻",
     inicio: "09:28", fim: "10:20", falasPrograma: "manha",
     intervalo: "09:55",
     conteudo: "🎻 Música sertaneja",
@@ -4471,20 +4518,20 @@ DJCore.ROTEIROS_ORDEM_FALTAVAM = [
   { id: "oracao", nome: "Oração", icone: "🙏",
     inicio: "18:00", fim: "18:06", falasPrograma: "noite",
     conteudo: "🙏 Oração de início de madrugada",
-    abertura: "falas/61-oracao-familia.mp3",
-    encerramento: "falas/62-oracao-saude.mp3",
+    abertura: "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/oracao-abertura.mp3",
+    encerramento: "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/oracao-encerramento.mp3",
     blocosExatos: [
       { hora: "18:00", nome: "🎙️ Abertura — Oração",
         tipo: "fala", fixo: "abertura",
-        url: "falas/61-oracao-familia.mp3",
+        url: "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/oracao-abertura.mp3",
         desc: "agora é hora da oração, voz de mulher" },
       { hora: "18:03", nome: "🙏 Oração de início de madrugada",
         tipo: "fala", fixo: "oracao",
-        url: "falas/61-oracao-familia.mp3",
+        url: "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/oracao-completa.mp3",
         desc: "oração completa, voz de mulher" },
       { hora: "18:06", nome: "🎙️ Encerramento — Oração",
         tipo: "fala", fixo: "encerramento",
-        url: "falas/62-oracao-saude.mp3",
+        url: "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/oracao-encerramento.mp3",
         desc: "encerramento da oração, voz de mulher" }
     ] },
   { id: "noite-ze", nome: "Noite com Zé", icone: "🎻",
@@ -4565,13 +4612,18 @@ DJCore.ROTEIROS_ORDEM_FALTAVAM.forEach(function (dados) {
   DJCore.TEMA_ANUNCIO_PROGRAMA[dados.id] = {
     tema: dados.nome.toLowerCase(),
     combinam: ["supermercado", "inovacao"] };
+  var ehOracao = dados.id === "boa-madrugada" || dados.id === "oracao";
   DJCore.ASSUNTOS_PROGRAMA[dados.id] = {
     nome: dados.icone + " " + dados.nome + " do programa",
     icone: dados.icone,
-    assuntos: [dados.conteudo.replace(/^\S+\s/, ""),
-      "Abraço para quem está ouvindo " + dados.nome,
-      "Recado do ouvinte no " + dados.nome,
-      "Música sertaneja no " + dados.nome] };
+    palavras: ehOracao ? /oração/ : undefined,
+    assuntos: ehOracao
+      ? ["Oração pela família", "Oração pela saúde",
+         "Oração de agradecimento", "Oração para quem está trabalhando"]
+      : [dados.conteudo.replace(/^\S+\s/, ""),
+        "Abraço para quem está ouvindo " + dados.nome,
+        "Recado do ouvinte no " + dados.nome,
+        "Música sertaneja no " + dados.nome] };
   DJCore.ABERTURAS_PROGRAMA[dados.id] = [
     "Abertura: " + dados.nome,
     "Abertura: chamando o povo para o " + dados.nome];
@@ -4702,6 +4754,10 @@ DJCore.categoriaDaTroca = function (programa, bloco) {
     return "anuncio";
   if (bloco.livrePara === "volta") return "volta";
   if (bloco.livrePara === "intervalo") return "intervalo";
+  var fixoTroca = DJCore.blocoFixoRoteiro(programa, bloco);
+  if (fixoTroca === "abertura") return "abertura";
+  if (fixoTroca === "oracao" || programa === "boa-madrugada"
+      || programa === "oracao") return "oracao";
   var categoria = DJCore.categoriaDoBloco(bloco);
   /* Nos outros programas as opções são o assunto daquele
      programa mesmo (em Receitas, mais receitas): fala solta
@@ -4710,11 +4766,46 @@ DJCore.categoriaDaTroca = function (programa, bloco) {
       && programa !== "curta") return "assunto";
   return categoria;
 };
+/* Opcoes da abertura (correcao 20/12/2026): so aberturas
+   daquele programa. No programa Oracao, abertura e oracao:
+   so oracoes. Nos outros, assuntos de abertura do programa
+   e falas de abertura que combinam, sem misturar tudo. */
+DJCore.opcoesAberturaPrograma = function (programa, falas,
+    musicas, piadas, pedidosItens, mensagens) {
+  if (programa === "boa-madrugada" || programa === "oracao")
+    return DJCore.itensDaCategoria("oracao", programa, falas,
+      musicas, piadas, pedidosItens, mensagens);
+  var doAssunto = DJCore.opcoesAssuntoPrograma(programa, falas,
+    musicas, piadas).filter(function (item) {
+      return item.abertura || /abertura|abrir o programa/i
+        .test(String(item.nome || ""));
+    });
+  if (programa === "manha" || programa === "noite"
+      || programa === "curta") {
+    var falasProg = programa === "curta" ? "noite" : programa;
+    var extras = (falas || []).filter(function (f) {
+      return f.programa === falasProg
+        && /abertura|abrir|bom dia|boa noite|começ/i
+          .test(String(f.nome || ""));
+    });
+    var vistos = {};
+    doAssunto.concat(extras).forEach(function (item) {
+      vistos[(item.url || "") + "|" + item.nome] = item; });
+    return Object.keys(vistos).map(function (k) { return vistos[k]; });
+  }
+  return doAssunto;
+};
 DJCore.opcoesTrocaPosicao = function (programa, bloco, falas,
     musicas, piadas, pedidosItens, mensagens) {
   var categoria = DJCore.categoriaDaTroca(programa, bloco);
   var itens;
-  if (categoria === "assunto") {
+  if (categoria === "abertura") {
+    itens = DJCore.opcoesAberturaPrograma(programa, falas,
+      musicas, piadas, pedidosItens, mensagens);
+  } else if (categoria === "oracao") {
+    itens = DJCore.itensDaCategoria("oracao", programa, falas,
+      musicas, piadas, pedidosItens, mensagens);
+  } else if (categoria === "assunto") {
     itens = DJCore.opcoesAssuntoPrograma(programa, falas,
       musicas, piadas);
   } else if (categoria === "anuncio") {
@@ -4767,6 +4858,7 @@ DJCore.opcoesTrocaPosicao = function (programa, bloco, falas,
   }
   var nomeGrupo = categoria === "assunto"
     ? ((DJCore.ROTEIROS[programa] || {}).nome || programa)
+    : categoria === "abertura" ? "🎙️ Abertura do programa"
     : DJCore.nomeCategoriaRoteiro(categoria);
   return { categoria: categoria, atual: atual,
     grupos: [{ id: programa, nome: nomeGrupo, itens: itens }] };
@@ -4912,6 +5004,11 @@ DJCore.PREVIAS_GRAVADAS = {
 DJCore.previaGravadaItem = function (item) {
   if (!item) return "";
   var nome = DJCore.textoOuvirItem(item);
+  var arquivoExato = String(item.url || "").split("/").pop();
+  if (DJCore.AUDIOS_EXATOS_DADOS
+      && DJCore.AUDIOS_EXATOS_DADOS[arquivoExato])
+    return DJCore.AUDIOS_EXATOS_DADOS[arquivoExato];
+  if (/Abertura — Dicas de Saúde/.test(nome)) return "";
   var P = DJCore.PREVIAS_GRAVADAS;
   if (P[nome]) return P[nome];
   /* Tira o começo escrito na tela ("Anúncio de
@@ -5389,7 +5486,7 @@ DJCore.manterLigadoAposFalha = function (ligado, desligadoNaMao) {
    DJ_TELA_VERSAO sobe a cada tela publicada (publicar-tela-dj.sh).
    Correção só de tela entra sem APK; mudança nativa de verdade
    (permissão/serviço do aparelho) ainda pede arquivo novo. */
-var DJ_TELA_VERSAO = 21;
+var DJ_TELA_VERSAO = 22;
 var DJ_TELA_DATA = "20/12/2026";
 DJCore.TELA_VERSAO = DJ_TELA_VERSAO;
 DJCore.TELA_DATA = DJ_TELA_DATA;
@@ -6312,21 +6409,21 @@ DJCore.GRADE = [
   { inicio: "03:00", fim: "04:20", nome: "Dicas do Dia" },
   { inicio: "04:21", fim: "04:59", nome: "Dicas para Casa" },
   { inicio: "05:00", fim: "07:50", nome: "Bom Dia Viola", aoVivo: true },
-  { inicio: "07:51", fim: "08:40", nome: "Jornal da manhã" },
-  { inicio: "08:41", fim: "09:20", nome: "Programa de piadas" },
+  { inicio: "07:51", fim: "08:40", nome: "Jornal da Manhã" },
+  { inicio: "08:41", fim: "09:20", nome: "Piadas" },
   { inicio: "09:21", fim: "09:27", nome: "Chamada de emprego" },
   { inicio: "09:28", fim: "10:20", nome: "Manhã com Tonho da Viola" },
-  { inicio: "10:21", fim: "11:59", nome: "Animais de Estimação" },
-  { inicio: "12:00", fim: "12:07", nome: "Boa tarde + procurando emprego" },
+  { inicio: "10:21", fim: "11:59", nome: "Animais" },
+  { inicio: "12:00", fim: "12:07", nome: "Boa Tarde" },
   { inicio: "12:08", fim: "15:29", nome: "Jogo de Perguntas" },
-  { inicio: "15:30", fim: "15:44", nome: "Programa de piadas" },
+  { inicio: "15:30", fim: "15:44", nome: "Piadas" },
   { inicio: "15:45", fim: "15:59", nome: "Frase Bonita" },
-  { inicio: "16:00", fim: "16:30", nome: "Jornal da tarde" },
-  { inicio: "16:31", fim: "17:59", nome: "Tarde com Chico Sertanejo" },
+  { inicio: "16:00", fim: "16:30", nome: "Jornal da Tarde" },
+  { inicio: "16:31", fim: "17:59", nome: "Tarde com Chico" },
   { inicio: "18:00", fim: "18:06", nome: "Oração" },
-  { inicio: "18:07", fim: "19:29", nome: "Noite com Zé do Rádio" },
+  { inicio: "18:07", fim: "19:29", nome: "Noite com Zé" },
   { inicio: "19:30", fim: "19:36", nome: "Chamada de emprego" },
-  { inicio: "19:37", fim: "20:00", nome: "Noite com Zé do Rádio" },
+  { inicio: "19:37", fim: "20:00", nome: "Noite com Zé" },
   { inicio: "20:01", fim: "20:59", nome: "Lenda da Cidade" },
   { inicio: "21:00", fim: "21:44", nome: "Adivinhação" },
   { inicio: "21:45", fim: "22:29", nome: "Causo da Roça" },
@@ -6342,7 +6439,7 @@ DJCore.gradeAgora = function (diaSemana, minutos) {
   var musica = { nome: "Música automática", inicio: "", fim: "", aoVivo: false };
   if (diaSemana === 0) {
     return { domingo: true,
-      agora: { nome: "Música o dia inteiro", inicio: "00:00", fim: "00:00", aoVivo: false },
+      agora: { nome: "Domingo — música o dia inteiro", inicio: "00:01", fim: "00:00", aoVivo: false },
       aSeguir: { inicio: "00:01", fim: "00:06",
         nome: "Oração", aoVivo: false } };
   }
@@ -6357,7 +6454,7 @@ DJCore.gradeAgora = function (diaSemana, minutos) {
   }
   if (!aSeguir) {
     aSeguir = diaSemana === 6
-      ? { inicio: "00:00", fim: "00:00", nome: "Música o dia inteiro (domingo)", aoVivo: false }
+      ? { inicio: "00:01", fim: "00:00", nome: "Domingo — música o dia inteiro", aoVivo: false }
       : DJCore.GRADE[0];
   }
   return { domingo: false, agora: agora || musica, aSeguir: aSeguir };
@@ -8220,8 +8317,40 @@ if (typeof document !== "undefined" && document.getElementById) {
     if (avisar) avisoRoteiro("Parou de ouvir aqui no celular. "
       + "Na rádio continua tocando normal para o povo.");
   }
+  /* Audios exatos de Oracao, Receitas e Saude ficam em
+     arquivos separados publicados junto da tela, para a
+     tela nao ficar pesada demais para atualizar. Busca uma
+     vez, guarda na memoria e o Ouvir toca o audio exato. */
+  var exatasCarregadas = false, exatasCarregando = null;
+  function garantirAudiosExatos() {
+    if (exatasCarregadas) return Promise.resolve(true);
+    if (exatasCarregando) return exatasCarregando;
+    var base = "https://railsorafael-cell.github.io/Radio-RS-/";
+    exatasCarregando = Promise.all([1, 2, 3, 4].map(function (n) {
+      return fetch(base + "dj-exatas-" + n + ".json")
+        .then(function (r) { return r.ok ? r.json() : {}; })
+        .catch(function () { return {}; });
+    })).then(function (partes) {
+      partes.forEach(function (parte) {
+        Object.keys(parte || {}).forEach(function (k) {
+          DJCore.AUDIOS_EXATOS_DADOS[k] = parte[k]; });
+      });
+      exatasCarregadas = Object.keys(
+        DJCore.AUDIOS_EXATOS_DADOS).length >= 25;
+      exatasCarregando = null;
+      return exatasCarregadas;
+    });
+    return exatasCarregando;
+  }
   function alternarOuvirEscolha(item, indice) {
     if (!item) return;
+    if (String(item.url || "").indexOf("dj-falas/exatas/") >= 0
+        && !DJCore.previaGravadaItem(item)) {
+      avisoRoteiro("Buscando o áudio exato da programação…");
+      garantirAudiosExatos().then(function () {
+        alternarOuvirEscolha(item, indice); });
+      return;
+    }
     var chave = DJCore.chaveOuvirItem(item, indice);
     if (ouvirEscolhaChave === chave) {
       pararOuvirEscolha(true);
@@ -8863,12 +8992,17 @@ if (typeof document !== "undefined" && document.getElementById) {
         .replace(/^[^A-Za-zÀ-ÿ0-9]+/, "").split(" — ")[0];
       if (nomeCurto.length > 42)
         nomeCurto = nomeCurto.slice(0, 42) + "…";
+      var podeTrocar = DJCore.podeTrocarBlocoRoteiro(
+        roteiroAberto, bloco);
       var estado = jaFalado ? "já foi / já passou"
         : travado ? "🔒 aguardando permissão"
-        : fixo ? "Fixa" : bloco.tipo === "livre" ? "Livre"
+        : fixo && !podeTrocar ? "Fixa"
+        : fixo === "abertura" ? "Abertura: pode trocar"
+        : fixo === "oracao" ? "Oração: pode trocar"
+        : bloco.tipo === "livre" ? "Livre"
         : "ainda vai tocar";
       return '<button type="button" class="janelinha-fala'
-        + (fixo ? " fixa" : "") + (bloco.tipo === "livre" ? " livre" : "")
+        + (fixo && !podeTrocar ? " fixa" : "") + (bloco.tipo === "livre" ? " livre" : "")
         + (jaFalado ? " ja-tocou" : "")
         + (i === falaEscolhidaIndice ? " escolhida" : "")
         + (atual ? " atual" : "")
@@ -8898,7 +9032,7 @@ if (typeof document !== "undefined" && document.getElementById) {
     $("listaRoteiro").innerHTML =
       '<h4 class="titulo-falas-grade">Ainda vai tocar</h4>'
       + '<p class="sub-falas-grade">Toque numa fala numerada. '
-      + "Abertura, intervalo e fechamento são fixos.</p>"
+      + "Abertura pode trocar. Intervalo e fechamento são fixos.</p>"
       + (aindaVai.length
           ? '<div class="falas-grade4">'
             + aindaVai.map(janelinhaFala).join("") + "</div>"
@@ -8920,8 +9054,11 @@ if (typeof document !== "undefined" && document.getElementById) {
             + escapar(blocoEscolhido.nome) + "</h4>"
             + "<p>" + escapar(blocoEscolhido.hora) + " • "
             + escapar(blocoEscolhido.desc || "")
-            + (fixoEscolhido
-                ? " • 🟥🔒 fixa, não troca nem remove" : "")
+            + (fixoEscolhido && !DJCore.podeTrocarBlocoRoteiro(
+                  roteiroAberto, blocoEscolhido)
+                ? " • 🟥🔒 fixa, não troca nem remove"
+                : fixoEscolhido
+                  ? " • pode trocar, sem remover" : "")
             + (jaEscolhido ? " • já tocou hoje, em lilás" : "")
             + "</p>"
             + '<div class="botoes-fala-escolhida">'
@@ -8929,7 +9066,8 @@ if (typeof document !== "undefined" && document.getElementById) {
             + 'data-ouvir-fala="' + falaEscolhidaIndice + '">'
             + (ouvindoEscolhido ? "⏹️ Parar" : "▶ Ouvir")
             + "</button>"
-            + (fixoEscolhido
+            + (fixoEscolhido && !DJCore.podeTrocarBlocoRoteiro(
+                  roteiroAberto, blocoEscolhido)
                 ? '<button type="button" class="trocar-fala" '
                   + 'disabled style="opacity:.55">🔒 Fixa</button>'
                 : '<button type="button" class="trocar-fala" '
@@ -8940,7 +9078,8 @@ if (typeof document !== "undefined" && document.getElementById) {
             + (jaEscolhido ? "↩️ Desmarcar: ainda não foi"
                            : "✅ Marcar: já tocou hoje")
             + "</button>"
-            + (modoArrumar && !fixoEscolhido
+            + (modoArrumar && DJCore.podeRemoverBlocoRoteiro(
+                  roteiroAberto, blocoEscolhido)
                 ? '<button type="button" class="remover-fala" '
                   + 'data-remover-bloco="' + falaEscolhidaIndice
                   + '">Remover</button>' : "")
@@ -11999,7 +12138,7 @@ if (typeof document !== "undefined" && document.getElementById) {
     var faixa = grade.agora.inicio
       ? " (" + grade.agora.inicio + "–" + grade.agora.fim + ")" : "";
     caixaAgora.textContent = grade.domingo
-      ? "🎵 Hoje é domingo: música o dia inteiro."
+      ? "🎵 Hoje é domingo: música o dia inteiro, 00:01 às 00:00."
       : (grade.agora.aoVivo ? "🔴 Agora na grade — SEU HORÁRIO AO VIVO: "
           : "📻 Agora na grade: ") + grade.agora.nome + faixa;
     caixaAgora.classList.toggle("ao-vivo-grade", !!grade.agora.aoVivo);
@@ -12014,7 +12153,7 @@ if (typeof document !== "undefined" && document.getElementById) {
       return '<li class="' + classes.join(" ") + '">' + item.inicio + "–"
         + item.fim + " — " + escapar(item.nome)
         + (item.aoVivo ? " 🔴 AO VIVO" : "") + "</li>";
-    }).join("") + '<li>Domingo — música o dia inteiro</li>';
+    }).join("") + '<li>00:01–00:00 — Domingo: música o dia inteiro</li>';
   }
   desenharGrade();
   setInterval(desenharGrade, 30000);
