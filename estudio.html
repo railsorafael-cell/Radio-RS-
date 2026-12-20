@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Estúdio animado da Rádio RS</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:#071633;color:#fff;font-family:Arial,Helvetica,sans-serif;overflow:hidden}
+  #palco{position:relative;width:100vw;height:100dvh;background:linear-gradient(180deg,#12306e 0%,#0d2450 55%,#071633 100%);display:flex;flex-direction:column}
+  .topo{display:flex;align-items:center;gap:12px;padding:14px 16px 6px}
+  .logo{background:#ffd60a;color:#141414;font-weight:900;border-radius:14px;padding:10px 14px;font-size:22px;line-height:1.1;text-align:center}
+  .logo small{display:block;font-size:12px;letter-spacing:2px}
+  #placa{margin-left:auto;font-weight:900;font-size:20px;border-radius:999px;padding:10px 18px;background:#e07b00;color:#fff;text-align:center}
+  #placa.ao-vivo{background:#b00020;animation:piscar 1.2s infinite}
+  @keyframes piscar{50%{opacity:.55}}
+  #relogio{font-size:20px;font-weight:900;color:#ffd60a;text-align:right}
+  #data{font-size:14px;color:#c6cffb;text-align:right}
+  .cena{flex:1;position:relative;display:flex;align-items:flex-end;justify-content:center;gap:4vw;padding:0 4vw}
+  .parede{position:absolute;inset:4% 4% 22% 4%;border:3px solid #27407c;border-radius:24px;background:radial-gradient(circle at 50% 30%,#1c4390,#0d2450 70%)}
+  .letreiro{position:absolute;top:7%;left:50%;transform:translateX(-50%);font-size:clamp(22px,5vw,44px);font-weight:900;color:#ffd60a;white-space:nowrap;text-shadow:0 3px 0 #7a5b00}
+  .luz{position:absolute;top:16%;width:18px;height:18px;border-radius:50%;background:#ffd60a;box-shadow:0 0 24px #ffd60a;animation:piscar 1.6s infinite}
+  .bonequinho{position:relative;z-index:2;text-align:center;animation:balançar 1.6s ease-in-out infinite}
+  @keyframes balançar{50%{transform:translateY(-8px)}}
+  .cabeca{width:clamp(84px,20vw,150px);height:clamp(84px,20vw,150px);border-radius:50%;background:#f2c49b;margin:0 auto;position:relative;border:4px solid #141414}
+  .chapeu{position:absolute;top:-26%;left:50%;transform:translateX(-50%);width:115%;height:38%;background:#8a5a2b;border-radius:50% 50% 12px 12px;border:4px solid #141414}
+  .chapeu:after{content:"";position:absolute;top:-55%;left:22%;width:56%;height:80%;background:#a06a35;border-radius:50% 50% 0 0;border:4px solid #141414;border-bottom:0}
+  .olho{position:absolute;top:42%;width:11%;height:11%;border-radius:50%;background:#141414}
+  .boca{position:absolute;left:50%;bottom:18%;transform:translateX(-50%);width:34%;height:12%;border-radius:50%;background:#7a2d1d;animation:falar .45s ease-in-out infinite}
+  @keyframes falar{50%{height:4%}}
+  .corpo{width:clamp(110px,26vw,190px);height:clamp(90px,20vw,150px);margin:-8px auto 0;border-radius:34px 34px 0 0;border:4px solid #141414}
+  .locutor .corpo{background:#12805c}.ajudante .corpo{background:#27407c}
+  .fone{position:absolute;top:28%;width:16%;height:34%;background:#141414;border-radius:10px}
+  .nome-bonequinho{font-weight:900;font-size:clamp(15px,3.4vw,24px);margin-top:6px;text-shadow:0 2px 4px #000}
+  .mesa{position:relative;z-index:3;margin:0 4vw;background:#141414;border:3px solid #ffd60a;border-radius:20px 20px 0 0;padding:14px 16px;display:flex;align-items:center;gap:16px}
+  .microfone{font-size:clamp(40px,9vw,72px);animation:balançar 1.2s ease-in-out infinite}
+  .barrinhas{display:flex;gap:5px;align-items:flex-end;height:56px;flex:1}
+  .barrinhas i{flex:1;background:#2ee66b;border-radius:4px;animation:barra .7s ease-in-out infinite alternate}
+  @keyframes barra{from{height:18%}to{height:100%}}
+  .faixa{background:#b00020;padding:14px 16px;text-align:center}
+  #programa{font-size:clamp(24px,6vw,44px);font-weight:900;line-height:1.15}
+  #detalhe{font-size:clamp(16px,4vw,24px);color:#ffe9a8;margin-top:4px}
+  #botoes{display:flex;gap:12px;padding:12px 16px;background:#071633}
+  button{flex:1;border:0;border-radius:16px;padding:16px;font-size:20px;font-weight:900;cursor:pointer}
+  #btnOuvir{background:#12805c;color:#fff}
+  #btnVoltar{background:#ffd60a;color:#141414}
+  body.tv .topo{padding:22px 34px 8px}
+  body.tv .logo{font-size:34px}body.tv #placa{font-size:30px}body.tv #relogio{font-size:34px}
+  body.tv .cabeca{width:190px;height:190px}body.tv .corpo{width:240px;height:180px}
+  body.tv #programa{font-size:52px}body.tv #detalhe{font-size:28px}
+  .bancada{display:none}
+  body.jornal .mesa{display:none}
+  body.jornal .bancada{display:block;position:relative;z-index:3;margin:0 4vw;background:#0d2450;border:3px solid #ffd60a;border-radius:20px 20px 0 0;padding:18px;text-align:center;font-size:clamp(24px,6vw,46px);font-weight:900;color:#ffd60a}
+  body.jornal .ajudante{display:none}
+</style>
+</head>
+<body>
+<div id="palco">
+  <div class="topo">
+    <div class="logo">RÁDIO RS<small>PARÁ DE MINAS</small></div>
+    <div><div id="relogio">--:--</div><div id="data"></div></div>
+    <div id="placa">NO AR</div>
+  </div>
+  <div class="cena">
+    <div class="parede"></div>
+    <div class="letreiro" id="letreiro">ESTÚDIO DA RÁDIO RS</div>
+    <div class="luz" style="left:10%"></div><div class="luz" style="right:10%;animation-delay:.8s"></div>
+    <div class="bonequinho locutor">
+      <div class="cabeca"><div class="chapeu"></div><div class="fone" style="left:-7%"></div><div class="fone" style="right:-7%"></div>
+      <div class="olho" style="left:26%"></div><div class="olho" style="right:26%"></div><div class="boca"></div></div>
+      <div class="corpo"></div><div class="nome-bonequinho" id="nomeLocutor">Locutor da Rádio RS</div>
+    </div>
+    <div class="bonequinho ajudante" style="animation-delay:.5s">
+      <div class="cabeca"><div class="fone" style="left:-7%"></div><div class="fone" style="right:-7%"></div>
+      <div class="olho" style="left:26%"></div><div class="olho" style="right:26%"></div><div class="boca" style="animation-delay:.25s"></div></div>
+      <div class="corpo"></div><div class="nome-bonequinho">Soltando a música 🎵</div>
+    </div>
+  </div>
+  <div class="mesa"><div class="microfone">🎙️</div><div class="barrinhas" id="barrinhas"></div><div class="microfone">🎚️</div></div>
+  <div class="bancada">JORNAL DA RÁDIO RS<br><span style="font-size:.55em;color:#fff">Pará de Minas e região</span></div>
+  <div class="faixa"><div id="programa">Rádio RS</div><div id="detalhe">estúdio animado da Rádio RS</div></div>
+  <div id="botoes">
+    <button id="btnOuvir" type="button">▶ Ouvir a Rádio RS</button>
+    <button id="btnVoltar" type="button">‹ Voltar</button>
+  </div>
+</div>
+<audio id="som" preload="none" src="https://eu1.playnhost.com:8443/25657/stream"></audio>
+<script>
+var GRADE=[["00:01","Boa madrugada + procurando emprego","00:07"],["00:08","Receitas Simples","01:01"],["01:02","Dicas de Saúde","02:00"],["02:01","Madrugada com Zé da Madrugada","03:59"],["04:00","Bom dia + procurando emprego","04:08"],["04:09","Dicas do Dia","04:59"],["05:00","Dicas para Casa","05:29"],["05:30","Bom Dia Viola","07:50","ao-vivo"],["07:51","Jornal da manhã","08:51","jornal"],["08:52","Programa de piadas","09:30"],["09:31","Chamada de emprego","09:37"],["09:37","Manhã com Tonho da Viola","10:30"],["10:31","Animais de Estimação","11:59"],["12:00","Boa tarde + procurando emprego","12:07"],["12:08","Jogo de Perguntas","15:29"],["15:30","Propaganda Inovação","15:37"],["15:38","Frase Bonita","15:59"],["16:00","Jornal da tarde","16:20","jornal"],["16:21","Tarde com Chico Sertanejo","17:59"],["18:00","Oração da tarde","18:06"],["18:07","Boa noite + procurando emprego","18:12"],["18:13","Noite com Zé do Rádio","19:29"],["19:30","Chamada de emprego","19:36"],["19:37","Noite com Zé do Rádio","20:00"],["20:01","Lenda da Cidade","20:59"],["21:00","Adivinhação","21:44"],["21:45","Causo da Roça","22:29"],["22:30","Reta Final da Noite","00:00","ao-vivo"]];
+var params=new URLSearchParams(location.search);
+if(params.get("tv")==="1")document.body.classList.add("tv");
+var semSom=params.get("sem-som")==="1";
+if(semSom)document.getElementById("btnOuvir").style.display="none";
+var barras=document.getElementById("barrinhas");
+for(var i=0;i<18;i++){var b=document.createElement("i");b.style.animationDelay=(i*0.07)+"s";b.style.animationDuration=(0.45+(i%5)*0.12)+"s";barras.appendChild(b);}
+function minutos(h){var p=h.split(":");return (+p[0])*60+(+p[1]);}
+function agora(){
+  var sim=params.get("hora");
+  if(sim&&/^\d{2}:\d{2}$/.test(sim))return{minutos:minutos(sim),texto:sim,dia:+(params.get("dia")||1)};
+  var d=new Date();
+  try{
+    var partes=new Intl.DateTimeFormat("en-US",{timeZone:"America/Sao_Paulo",weekday:"short",hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false}).formatToParts(d);
+    var m={};partes.forEach(function(p){m[p.type]=p.value;});
+    var dias={Sun:0,Mon:1,Tue:2,Wed:3,Thu:4,Fri:5,Sat:6};
+    return{minutos:(+m.hour%24)*60+(+m.minute),texto:String(+m.hour%24).padStart(2,"0")+":"+m.minute+":"+m.second,dia:dias[m.weekday]};
+  }catch(e){return{minutos:d.getHours()*60+d.getMinutes(),texto:d.toTimeString().slice(0,8),dia:d.getDay()};}
+}
+function programaDe(min,dia){
+  if(dia===0)return{min>=360&&min<1320?["06:00","Domingo com Tonho da Viola","22:00"]:["00:00","Rádio RS — só música","23:59"]};
+  var atual=GRADE[GRADE.length-1];
+  for(var i=0;i<GRADE.length;i++)if(minutos(GRADE[i][0])<=min)atual=GRADE[i];
+  return atual;
+}
+function desenhar(){
+  var a=agora(),p=programaDe(a.minutos,a.dia);
+  document.getElementById("relogio").textContent=a.texto;
+  document.getElementById("data").textContent=new Date().toLocaleDateString("pt-BR",{timeZone:"America/Sao_Paulo",weekday:"long",day:"2-digit",month:"2-digit",year:"numeric"});
+  var placa=document.getElementById("placa"),prog=document.getElementById("programa"),det=document.getElementById("detalhe");
+  document.body.classList.toggle("jornal",p[3]==="jornal");
+  if(p[3]==="ao-vivo"){
+    placa.textContent="🔴 AO VIVO";placa.classList.add("ao-vivo");
+    prog.textContent=p[1];det.textContent="AO VIVO DE VERDADE • "+p[0]+" às "+p[2];
+    document.getElementById("letreiro").textContent="ESTÚDIO DA RÁDIO RS";
+    document.getElementById("nomeLocutor").textContent="Railso ao vivo";
+  }else if(p[3]==="jornal"){
+    placa.textContent="NO AR";placa.classList.remove("ao-vivo");
+    prog.textContent="Jornal da Rádio RS — "+p[1].replace("Jornal da ","edição da ");
+    det.textContent="Pará de Minas e região • edição das "+p[0]+" • estúdio animado da Rádio RS";
+    document.getElementById("letreiro").textContent="JORNAL DA RÁDIO RS";
+    document.getElementById("nomeLocutor").textContent="Apresentador do jornal";
+  }else{
+    placa.textContent="NO AR";placa.classList.remove("ao-vivo");
+    prog.textContent=p[1];det.textContent="programa gravado • estúdio animado da Rádio RS • "+p[0]+" às "+p[2];
+    document.getElementById("letreiro").textContent="ESTÚDIO DA RÁDIO RS";
+    document.getElementById("nomeLocutor").textContent="Locutor da Rádio RS";
+  }
+}
+desenhar();setInterval(desenhar,1000);
+var som=document.getElementById("som"),btn=document.getElementById("btnOuvir");
+btn.onclick=function(){
+  if(som.paused){som.play();btn.textContent="⏸ Pausar o som";}
+  else{som.pause();btn.textContent="▶ Ouvir a Rádio RS";}
+};
+document.getElementById("btnVoltar").onclick=function(){
+  if(window.parent!==window)window.parent.postMessage("fechar-estudio-radio-rs","*");
+  else history.back();
+};
+</script>
+</body>
+</html>
