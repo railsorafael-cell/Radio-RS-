@@ -50,7 +50,15 @@
   body.tv #programa{font-size:52px}body.tv #detalhe{font-size:28px}
   .bancada{display:none}
   body.jornal .mesa{display:none}
-  body.jornal .bancada{display:block;position:relative;z-index:3;margin:0 4vw;background:#0d2450;border:3px solid #ffd60a;border-radius:20px 20px 0 0;padding:18px;text-align:center;font-size:clamp(24px,6vw,46px);font-weight:900;color:#ffd60a}
+  body.jornal .bancada{display:block;position:relative;z-index:5;margin:-70px 8vw 0;background:linear-gradient(180deg,#27407c,#0d2450);border:4px solid #ffd60a;border-radius:26px 26px 0 0;padding:22px 18px 16px;text-align:center;font-size:clamp(26px,6vw,52px);font-weight:900;color:#ffd60a;box-shadow:0 -10px 30px rgba(0,0,0,.45)}
+  body.jornal .locutor .corpo{visibility:hidden}
+  body.tv.jornal .bancada{margin:-110px 14vw 0;font-size:58px;padding:28px}
+  #previsao{display:none;position:absolute;z-index:4;right:4vw;top:18%;width:min(34vw,430px);background:#eaf4ff;color:#0d2450;border:4px solid #ffd60a;border-radius:22px;padding:16px;text-align:center}
+  body.tv.jornal #previsao{display:block}
+  #previsao h3{font-size:30px;margin-bottom:6px}
+  #previsao .mapa{font-size:64px;line-height:1.1}
+  #previsao .cidade{font-weight:900;font-size:24px}
+  #previsao .tempo{font-size:22px;font-weight:700;margin-top:6px}
   body.jornal .ajudante{display:none}
 </style>
 </head>
@@ -77,7 +85,8 @@
     </div>
   </div>
   <div class="mesa"><div class="microfone">🎙️</div><div class="barrinhas" id="barrinhas"></div><div class="microfone">🎚️</div></div>
-  <div class="bancada">JORNAL DA RÁDIO RS<br><span style="font-size:.55em;color:#fff">Pará de Minas e região</span></div>
+  <div id="previsao"><h3>Previsão do tempo</h3><div class="mapa">🗺️ ☀️🌤️</div><div class="cidade">Pará de Minas e região</div><div class="tempo" id="tempoTexto">previsão do dia</div></div>
+  <div class="bancada"><span id="nomeBancada">JORNAL DA RÁDIO RS</span><br><span style="font-size:.5em;color:#fff">Pará de Minas e região</span></div>
   <div class="faixa"><div id="programa">Rádio RS</div><div id="detalhe">estúdio animado da Rádio RS</div></div>
   <div id="botoes">
     <button id="btnOuvir" type="button">▶ Ouvir a Rádio RS</button>
@@ -106,7 +115,7 @@ function agora(){
   }catch(e){return{minutos:d.getHours()*60+d.getMinutes(),texto:d.toTimeString().slice(0,8),dia:d.getDay()};}
 }
 function programaDe(min,dia){
-  if(dia===0)return{min>=360&&min<1320?["06:00","Domingo com Tonho da Viola","22:00"]:["00:00","Rádio RS — só música","23:59"]};
+  if(dia===0)return (min>=360&&min<1320)?["06:00","Domingo com Tonho da Viola","22:00"]:["00:00","Rádio RS — só música","23:59"];
   var atual=GRADE[GRADE.length-1];
   for(var i=0;i<GRADE.length;i++)if(minutos(GRADE[i][0])<=min)atual=GRADE[i];
   return atual;
@@ -124,9 +133,11 @@ function desenhar(){
     document.getElementById("nomeLocutor").textContent="Railso ao vivo";
   }else if(p[3]==="jornal"){
     placa.textContent="NO AR";placa.classList.remove("ao-vivo");
-    prog.textContent="Jornal da Rádio RS — "+p[1].replace("Jornal da ","edição da ");
-    det.textContent="Pará de Minas e região • edição das "+p[0]+" • estúdio animado da Rádio RS";
-    document.getElementById("letreiro").textContent="JORNAL DA RÁDIO RS";
+    var ehTV=document.body.classList.contains("tv");
+    prog.textContent=(ehTV?"Jornal TV RS":"Jornal da Rádio RS")+" — "+p[1].replace("Jornal da ","edição da ");
+    det.textContent="Pará de Minas e região • edição das "+p[0]+" • previsão do dia • sem AO VIVO, jornal gravado";
+    document.getElementById("letreiro").textContent=ehTV?"JORNAL TV RS":"JORNAL DA RÁDIO RS";
+    document.getElementById("nomeBancada").textContent=ehTV?"JORNAL TV RS":"JORNAL DA RÁDIO RS";
     document.getElementById("nomeLocutor").textContent="Apresentador do jornal";
   }else{
     placa.textContent="NO AR";placa.classList.remove("ao-vivo");
