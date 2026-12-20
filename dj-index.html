@@ -3610,15 +3610,44 @@ var DJCore = {
    aqui (somenteVer): o programa segue tocando no horário
    dele pela programação normal. ===== */
 DJCore.OUTROS_ROTEIROS = [
-  { id: "receitas", nome: "Receitas", icone: "🍲", inicio: "00:08",
-    fim: "01:01", falasPrograma: "noite", intervalos: ["00:33"],
-    conteudos: [["00:10", "🍲 Receitas do dia"],
-      ["00:42", "🍲 Mais receitas e dicas da cozinha"]] },
+  /* Tela 16 (pedido do Railso 20/12/2026): Receitas e
+     Saude com 12 quadradinhos cada, na ordem exata dele:
+     abertura falando os 6 itens, completa 1, 2, 3, abertura
+     do intervalo, anuncio 1, anuncio 2, volta do intervalo,
+     completa 1, 2, 3 e encerramento. Tres antes e tres
+     depois dao os seis da abertura. Horarios estendidos
+     dentro da faixa de cada um: Receitas 00:08-01:01 e logo
+     depois Saude 01:02-02:00, um depois do outro. */
+  { id: "receitas", nome: "Receitas", icone: "🍲",
+    inicio: "00:08", fim: "01:01", falasPrograma: "noite", intervalos: ["00:28"],
+    blocosExatos: [
+      ["00:08", "🎙️ Abertura — Receitas Simples", "abertura"],
+      ["00:10", "🍲 Receita completa 1: arroz de forno com sobras"],
+      ["00:16", "🍲 Receita completa 2: frango ensopado com quiabo"],
+      ["00:22", "🍲 Receita completa 3: tutu de feijão"],
+      ["00:28", "⏸️ Abertura do intervalo — Receitas Simples", "intervalo"],
+      ["00:29", "📢 Anúncio 1 de receita: ingrediente fresco", "anuncio"],
+      ["00:31", "📢 Anúncio 2 de receita: conferir a lista", "anuncio"],
+      ["00:33", "▶️ Volta do intervalo — Receitas Simples", "volta"],
+      ["00:35", "🍲 Receita completa 1: bolo de cenoura simples"],
+      ["00:43", "🍲 Receita completa 2: salada de maionese simples"],
+      ["00:51", "🍲 Receita completa 3: farofa de Natal barata"],
+      ["00:59", "🎙️ Encerramento — Receitas Simples", "encerramento"]] },
   { id: "dicas-saude", nome: "Dicas de Saúde", icone: "❤️",
-    inicio: "01:02", fim: "02:00", falasPrograma: "noite",
-    intervalos: ["01:30"],
-    conteudos: [["01:04", "❤️ Dicas de saúde do dia"],
-      ["01:38", "❤️ Mais dicas de saúde"]] },
+    inicio: "01:02", fim: "02:00", falasPrograma: "noite", intervalos: ["01:22"],
+    blocosExatos: [
+      ["01:02", "🎙️ Abertura — Dicas de Saúde", "abertura"],
+      ["01:04", "❤️ Dica completa 1: cuidar bem dos pés"],
+      ["01:10", "❤️ Dica completa 2: tomar o remédio na hora certa"],
+      ["01:16", "❤️ Dica completa 3: lavar bem as mãos"],
+      ["01:22", "⏸️ Abertura do intervalo — Dicas de Saúde", "intervalo"],
+      ["01:23", "📢 Anúncio 1 de saúde: vacina em dia", "anuncio"],
+      ["01:25", "📢 Anúncio 2 de saúde: beber água", "anuncio"],
+      ["01:27", "▶️ Volta do intervalo — Dicas de Saúde", "volta"],
+      ["01:29", "❤️ Dica completa 1: cuidar dos olhos"],
+      ["01:37", "❤️ Dica completa 2: cuidar da postura ao carregar peso"],
+      ["01:45", "❤️ Dica completa 3: cuidar da saúde da mente conversando"],
+      ["01:53", "🎙️ Encerramento — Dicas de Saúde", "encerramento"]] },
   { id: "historia", nome: "História", icone: "📖", inicio: "02:01",
     fim: "03:59", falasPrograma: "noite", intervalos: ["02:55"],
     conteudos: [["02:03", "📖 História do dia"],
@@ -3751,6 +3780,25 @@ DJCore.montarRoteiroOutroPrograma = function (dados) {
   var descVer = "só para ver e escolher depois: não mexe na "
     + "programação da rádio";
   var fixas = DJCore.FALAS_FIXAS_OUTROS[dados.id] || {};
+  if (dados.blocosExatos) {
+    return { nome: dados.nome, icone: dados.icone,
+      horario: dados.inicio + " às " + dados.fim,
+      falasPrograma: dados.falasPrograma, somenteVer: true,
+      blocos: dados.blocosExatos.map(function (b) {
+        var fixo = ["abertura", "intervalo", "volta",
+          "encerramento"].indexOf(b[2]) >= 0 ? b[2] : null;
+        return { hora: b[0], nome: b[1],
+          tipo: b[2] === "anuncio" ? "livre" : "fala",
+          fixo: fixo, livreAnuncio: b[2] === "anuncio",
+          livreAposIntervalo: b[2] === "anuncio" ? dados.intervalos[0] : null,
+          url: fixo ? fixas[fixo] : b[2] === "anuncio" ? null
+            : "falas/14-continuar-com-a-gente.mp3",
+          desc: (fixo ? "fala já fixada" : b[2] === "anuncio"
+            ? "anúncio do tema: aperta Trocar para escolher"
+            : "completa, explicando como faz")
+            + " • " + descVer };
+      }) };
+  }
   var blocos = [{ hora: dados.inicio,
     nome: "🎙️ Abertura — " + dados.nome, tipo: "fala",
     fixo: "abertura", url: fixas.abertura,
@@ -5252,7 +5300,7 @@ DJCore.manterLigadoAposFalha = function (ligado, desligadoNaMao) {
    DJ_TELA_VERSAO sobe a cada tela publicada (publicar-tela-dj.sh).
    Correção só de tela entra sem APK; mudança nativa de verdade
    (permissão/serviço do aparelho) ainda pede arquivo novo. */
-var DJ_TELA_VERSAO = 15;
+var DJ_TELA_VERSAO = 16;
 var DJ_TELA_DATA = "20/12/2026";
 DJCore.TELA_VERSAO = DJ_TELA_VERSAO;
 DJCore.TELA_DATA = DJ_TELA_DATA;
