@@ -444,6 +444,47 @@
   .legenda-escolha-troca .cor-azul-claro{background:#c7eef2}
   .legenda-escolha-troca .cor-verde-vivo{background:#16c60c}
   .legenda-escolha-troca .cor-lilas{background:#a47dab}
+  /* Tela 6 (modelo aprovado pelo Railso): no meio, menor, as
+     que ainda nao passaram, em ordem por programa; do lado,
+     separadas e lilas, as que ja foram tocadas hoje mais cedo. */
+  .escolha-dividida{display:flex;gap:10px;align-items:flex-start;
+    max-width:100%}
+  .escolha-meio{flex:1 1 62%;min-width:0}
+  .escolha-lado-lilas{flex:0 1 36%;min-width:0;position:sticky;top:8px;
+    background:#2a1233;border:3px solid #a47dab;border-radius:18px;
+    padding:12px;color:#fff}
+  .escolha-meio h4{color:#ffd60a;font-size:24px;margin:4px 0 2px;
+    line-height:1.2}
+  .escolha-meio .sub-escolha{color:#c6cffb;font-size:15px;
+    font-weight:800;margin:0 0 8px;line-height:1.35}
+  .escolha-lado-lilas h4{color:#fff;font-size:20px;margin:2px 0 4px;
+    line-height:1.25}
+  .escolha-lado-lilas .sub-lado{color:#e9d5ff;font-size:14px;
+    font-weight:800;line-height:1.35;margin:0 0 10px}
+  .grupo-escolha-programa{margin-top:16px}
+  .grupo-escolha-programa>h5{color:#ffd60a;font-size:21px;
+    margin:0 0 8px;line-height:1.25;overflow-wrap:anywhere}
+  .grupo-escolha-programa .quantas-opcoes{color:#c6cffb;
+    font-size:14px;font-weight:900}
+  .btn-ver-mais-opcoes{width:100%;margin-top:10px;background:#1565c0;
+    color:#fff;border:0;border-radius:14px;font-size:17px;
+    font-weight:900;padding:14px 10px;cursor:pointer;
+    white-space:normal;line-height:1.3}
+  .item-lado-lilas{background:#a47dab;color:#2a1233;
+    border:3px solid #7c4d8f;border-radius:14px;padding:10px;
+    margin-top:10px;max-width:100%}
+  .item-lado-lilas .programa-lado{font-size:13px;font-weight:900;
+    color:#4a2456;line-height:1.3;overflow-wrap:anywhere}
+  .item-lado-lilas .nome-lado{font-size:16px;font-weight:900;
+    line-height:1.3;overflow-wrap:anywhere;margin-top:2px}
+  .item-lado-lilas .ja-tocou-lado{font-size:13px;font-weight:900;
+    color:#4a2456;margin-top:4px}
+  .item-lado-lilas .acao{width:100%;margin-top:8px;white-space:normal;
+    line-height:1.25;overflow-wrap:anywhere}
+  .escolha-lado-lilas .amanha-volta{color:#fff;font-size:15px;
+    font-weight:900;line-height:1.4;margin-top:12px}
+  .quem-marca-escolha{color:#ffe98a;font-size:15px;font-weight:800;
+    line-height:1.45;margin:10px 0 0}
   /* Tela 5: botões COLOCAR AQUI / Marcar cabem inteiros na
      largura do celular, sem cortar e sem rolagem para o lado.
      Os botões descem para baixo do texto e quebram em linhas. */
@@ -3089,12 +3130,31 @@ var DJCore = {
     return (dados ? dados.nome : "Programa") + " do programa";
   },
   opcoesAssuntoPrograma: function (programa, falas, musicas, piadas) {
+    if (programa === "anuncios")
+      return (DJCore.ANUNCIOS_ESCOLHA || []).slice();
     var info = DJCore.ASSUNTOS_PROGRAMA[programa] || {};
-    var saida = (info.assuntos || []).map(function (assunto) {
+    /* Abertura primeiro, logo no inicio da parte do programa:
+       assuntos de abertura e fala de abertura com audio vem
+       antes de todas as outras opcoes daquele programa. */
+    var aberturas = ((DJCore.ABERTURAS_PROGRAMA || {})[programa]
+      || []).map(function (assunto) {
+        return { nome: (info.icone || "🎙️") + " " + assunto,
+          assunto: true, semAudio: true, abertura: true,
+          programa: programa };
+      });
+    var assuntos = (info.assuntos || []).concat(
+      (DJCore.ASSUNTOS_EXTRAS_TELA6 || {})[programa] || []
+    ).map(function (assunto) {
       return { nome: (info.icone || "🎙️") + " " + assunto,
         assunto: true, semAudio: true, programa: programa };
     });
-    var vistos = {};
+    var audioAbertura = [], audioResto = [], vistos = {};
+    var roteiro = DJCore.ROTEIROS[programa] || {};
+    var urlAberturaFixa = "";
+    (roteiro.blocos || []).forEach(function (bloco) {
+      if (bloco.fixo === "abertura" && bloco.url)
+        urlAberturaFixa = bloco.url;
+    });
     function juntar(item) {
       if (!item || !item.url) return;
       if (String(item.url).indexOf("piadas-nossas/") >= 0) return;
@@ -3103,7 +3163,10 @@ var DJCore = {
       var chave = item.url + "|" + item.nome;
       if (vistos[chave]) return;
       vistos[chave] = true;
-      saida.push(item);
+      if (item.url === urlAberturaFixa
+          || /abertura/i.test(String(item.nome || "")))
+        audioAbertura.push(item);
+      else audioResto.push(item);
     }
     (falas || []).forEach(function (f) {
       if (f.programa !== "manha" && f.programa !== "noite"
@@ -3113,6 +3176,7 @@ var DJCore = {
       if (programa === "manha" && f.programa === "noite") return;
       if ((programa === "noite" || programa === "curta")
           && f.programa === "manha") return;
+      if (f.url === urlAberturaFixa) { juntar(f); return; }
       if (info.palavras) {
         if (info.palavras.test(String(f.nome || "").toLowerCase()))
           juntar(f);
@@ -3122,7 +3186,15 @@ var DJCore = {
     });
     if (programa === "piadas") (piadas || []).forEach(juntar);
     if (!info.palavras) (musicas || []).forEach(juntar);
-    return saida;
+    var todas = aberturas.concat(audioAbertura).concat(assuntos)
+      .concat(DJCore.opcoesFasesPrograma(programa))
+      .concat(audioResto);
+    return todas.map(function (item, ordem) {
+      return { item: item, ordem: ordem,
+        fase: DJCore.faseOpcaoPrograma(item) };
+    }).sort(function (a, b) {
+      return a.fase - b.fase || a.ordem - b.ordem;
+    }).map(function (linha) { return linha.item; });
   },
   blocoEditadoValido: function (bloco) {
     if (!bloco || typeof bloco.nome !== "string" || !bloco.nome.trim()
@@ -3646,6 +3718,241 @@ DJCore.juntarAindaNaoFalados = function (programas, falados, hoje) {
     totalJaForam: totalJaForam };
 };
 
+/* Tela 6 (Railso aprovou o modelo e pediu MAIS OPCOES em
+   cada programa): assuntos novos originais somados aos que
+   ja existiam, para ficar facil saber qual e qual. */
+DJCore.ASSUNTOS_EXTRAS_TELA6 = {
+  "manha": ["Abraço para quem está tirando leite cedo",
+    "Abraço para o pessoal da feira", "Abraço para quem abre a loja cedo",
+    "Abraço para os motoristas de ônibus", "Abraço para quem cuida da casa",
+    "Abraço para os estudantes", "Música de viola para acordar animado",
+    "Recado de aniversário da manhã", "Chamar para mandar pedido de música",
+    "Agradecer quem ajuda a rádio", "Dica de cuidado no caminho do trabalho",
+    "Falar do tempo antes de sair de casa", "Abraço para o pessoal da roça",
+    "Encerrar chamando para o jornal da manhã"],
+  "receitas": ["Receita: arroz com frango desfiado",
+    "Receita: feijão preto com linguiça", "Receita: bolo de cenoura simples",
+    "Receita: angu com frango", "Receita: salada de tomate com cebola",
+    "Receita: farofa crocante de alho", "Receita: doce de abóbora com coco",
+    "Receita: sopa de mandioca com carne", "Receita: omelete de queijo",
+    "Receita: suco de maracujá gelado"],
+  "dicas-saude": ["Beber água ao acordar", "Andar um pouco depois do almoço",
+    "Comer devagar e mastigar bem", "Dormir e acordar no mesmo horário",
+    "Usar chapéu trabalhando no sol", "Lavar fruta antes de comer",
+    "Não fumar perto de criança", "Cuidar dos pés de quem tem diabetes",
+    "Alongar pescoço e ombros no trabalho", "Procurar o posto se a febre não baixar"],
+  "historia": ["Como era a feira de antigamente",
+    "O rádio de pilha na casa da roça", "A primeira televisão da rua",
+    "Estrada de terra em tempo de chuva", "O armazém de secos e molhados",
+    "Festa da padroeira antigamente"],
+  "dicas-dia": ["Conferir a bolsa antes de sair",
+    "Guardar a chave sempre no mesmo bolso", "Anotar recado no papel",
+    "Cumprimentar quem atende na loja", "Esperar a vez com paciência",
+    "Cuidar do celular para não cair"],
+  "dicas-casa": ["Limpar a pia depois da louça",
+    "Guardar panela seca no armário", "Varrer embaixo da cama",
+    "Trocar a água da plantinha", "Fechar bem o pote de açúcar",
+    "Deixar a vassoura atrás da porta"],
+  "jornal-manha": ["Tempo e temperatura da manhã",
+    "Vagas de emprego de hoje", "Aviso da prefeitura para o povo",
+    "Notícia boa da cidade", "Esporte: jogo de hoje",
+    "Recado do posto de saúde", "Feira livre: dia e lugar",
+    "Resumo para quem acordou agora"],
+  "jornal-tarde": ["Tempo da noite e de amanhã",
+    "Vagas de emprego da tarde", "Aviso importante para os bairros",
+    "Notícia boa da tarde", "Esporte: resultado de hoje",
+    "Recado do posto de saúde", "Chamada para a programação da noite",
+    "Resumo do que aconteceu hoje"],
+  "piadas": ["Tema de piada: o caipira e o computador",
+    "Tema de piada: a galinha no mercado", "Tema de piada: o cachorro e o carteiro",
+    "Tema de piada: o pescador e a minhoca", "Tema de piada: o menino e a lição de casa",
+    "Tema de piada: o papagaio da vizinha"],
+  "animais": ["Água limpa para o cachorro todo dia",
+    "Não deixar gato sair para a rua", "Cuidar do filhote com paciência",
+    "Levar o animal ao veterinário quando adoecer",
+    "Cama seca para o animal dormir", "Brinquedo seguro para o cachorro"],
+  "jogo-perguntas": ["Pergunta: capital do Espírito Santo",
+    "Pergunta: 15 + 15", "Pergunta: quantos dias tem a semana",
+    "Pergunta: animal maior da roça", "Pergunta: cor do céu em dia de sol",
+    "Pergunta: metade de 100"],
+  "frase-bonita": ["Frase: quem cuida da família cuida do futuro",
+    "Frase: o abraço sincero vale ouro", "Frase: a calma também é força",
+    "Frase: o bem que a gente faz volta", "Frase: a viola conta a história do povo",
+    "Frase: agradecer abre caminho"],
+  "lenda": ["Lenda da luz na porteira", "Lenda do sino da capela antiga",
+    "Lenda do rio em noite de lua cheia", "Lenda da sombra no caminho da roça",
+    "Lenda do cavalo que some na madrugada", "Lenda da casa velha da esquina"],
+  "adivinhacao": ["Adivinhação: a panela de pressão",
+    "Adivinhação: o guarda-sol", "Adivinhação: a escova de dentes",
+    "Adivinhação: o travesseiro", "Adivinhação: a sanfona",
+    "Adivinhação: o balde"],
+  "causo": ["Causo do compadre e o radinho novo",
+    "Causo da vaca que entrou na horta", "Causo do menino e a bicicleta emprestada",
+    "Causo da galinha que fugiu da panela", "Causo do cachorro que dormia na igreja",
+    "Causo da feira e o saco de milho"],
+  "noite": ["Abraço para quem está chegando em casa",
+    "Abraço para quem trabalha de madrugada", "Abraço para os casais ouvindo juntos",
+    "Pedido de música para relaxar", "Recado de boa noite do ouvinte",
+    "Aniversariante da noite", "Piada leve para fechar o dia",
+    "Oração agradecendo o dia", "Chamar para as promoções de amanhã",
+    "Ganhador: conferir o nome com calma", "Dica para dormir tranquilo",
+    "Frase bonita da noite", "Abraço para quem está sozinho em casa",
+    "Encerrar chamando para o Bom Dia Viola"]
+};
+/* Abertura primeiro (detalhe do Railso 19/12/2026): dentro
+   de cada programa, as opcoes de ABERTURA vem em primeiro
+   lugar, logo no inicio da parte daquele programa. Depois
+   vem as outras opcoes daquele programa. */
+DJCore.ABERTURAS_PROGRAMA = {
+  "manha": ["Abertura: bom dia, Pará de Minas",
+    "Abertura: café passado e viola", "Abertura: abraço para quem acordou cedo",
+    "Abertura: chamando o povo para o Bom Dia Viola"],
+  "receitas": ["Abertura: receitas da madrugada",
+    "Abertura: panela no fogo e receita boa",
+    "Abertura: chamando quem gosta de cozinhar",
+    "Abertura: receita simples para a família"],
+  "dicas-saude": ["Abertura: cuidando da saúde",
+    "Abertura: dica boa para viver bem",
+    "Abertura: saúde da família em primeiro lugar",
+    "Abertura: começando o dia se cuidando"],
+  "historia": ["Abertura: história da nossa cidade",
+    "Abertura: lembrança boa de antigamente",
+    "Abertura: como era Pará de Minas",
+    "Abertura: contando história para o povo"],
+  "dicas-dia": ["Abertura: dica boa para o dia",
+    "Abertura: começando o dia do jeito certo",
+    "Abertura: cuidado e atenção no caminho",
+    "Abertura: dica simples que ajuda muito"],
+  "dicas-casa": ["Abertura: cuidando da casa",
+    "Abertura: casa arrumada, família tranquila",
+    "Abertura: dica boa para o lar",
+    "Abertura: começando a manhã em casa"],
+  "jornal-manha": ["Abertura: jornal da manhã",
+    "Abertura: notícias para começar o dia",
+    "Abertura: destaques de Pará de Minas e região",
+    "Abertura: informação para a família"],
+  "piadas": ["Abertura: hora de rir",
+    "Abertura: piada boa para alegrar o dia",
+    "Abertura: chamando o povo para rir junto",
+    "Abertura: segura essa piada"],
+  "animais": ["Abertura: cuidando dos animais",
+    "Abertura: amor pelo bichinho de estimação",
+    "Abertura: dica boa para cachorro e gato",
+    "Abertura: animais da casa e da roça"],
+  "jogo-perguntas": ["Abertura: jogo de perguntas",
+    "Abertura: quem sabe a resposta",
+    "Abertura: pergunta boa para pensar",
+    "Abertura: chamando o povo para jogar"],
+  "frase-bonita": ["Abertura: frase bonita do dia",
+    "Abertura: palavra boa para o coração",
+    "Abertura: pensamento bonito para a família",
+    "Abertura: frase para guardar no coração"],
+  "jornal-tarde": ["Abertura: jornal da tarde",
+    "Abertura: notícias do dia até agora",
+    "Abertura: destaques da tarde",
+    "Abertura: informação para a volta para casa"],
+  "lenda": ["Abertura: lenda da noite",
+    "Abertura: história de arrepiar",
+    "Abertura: lenda contada na roça",
+    "Abertura: chamando quem gosta de lenda"],
+  "adivinhacao": ["Abertura: adivinhação da noite",
+    "Abertura: quem adivinha primeiro",
+    "Abertura: charada boa para pensar",
+    "Abertura: chamando o povo para adivinhar"],
+  "causo": ["Abertura: causo da roça",
+    "Abertura: causo bom para rir",
+    "Abertura: história do compadre",
+    "Abertura: chamando quem gosta de causo"],
+  "noite": ["Abertura: boa noite, Pará de Minas",
+    "Abertura: reta final com música boa",
+    "Abertura: abraço para quem chegou em casa",
+    "Abertura: chamando o povo para o Reta Final"]
+};
+/* Ordem dentro de cada programa (detalhe do Railso): as
+   opcoes descem do comeco ate o fechamento — abertura
+   primeiro, depois as falas do meio na ordem, intervalo e
+   volta no lugar deles, fechamento por ultimo. */
+DJCore.faseOpcaoPrograma = function (item) {
+  var nome = String((item && item.nome) || "").toLowerCase();
+  if (/abertura/.test(nome)) return 0;
+  if (/volta do intervalo|voltamos|volta:/.test(nome)) return 3;
+  if (/intervalo/.test(nome)) return 2;
+  if (/fechamento|encerramento|encerrar|fechar o dia|fechar o programa/.test(nome))
+    return 4;
+  return 1;
+};
+DJCore.opcoesFasesPrograma = function (programa) {
+  var info = DJCore.ASSUNTOS_PROGRAMA[programa] || {};
+  var nomeProg = (DJCore.ROTEIROS[programa] || {}).nome || "programa";
+  return [
+    "Intervalo: já voltamos com " + nomeProg,
+    "Intervalo: pausa rapidinha, já voltamos",
+    "Volta do intervalo: voltamos com " + nomeProg,
+    "Volta do intervalo: obrigado por esperar",
+    "Fechamento: agradecer quem ouviu " + nomeProg,
+    "Fechamento: até o próximo programa"
+  ].map(function (assunto) {
+    return { nome: (info.icone || "🎙️") + " " + assunto,
+      assunto: true, semAudio: true, programa: programa };
+  });
+};
+/* Anuncios na mesma logica (Railso confirmou): anuncio que
+   ja tocou hoje mais cedo vai para o lado lilas separado;
+   os que ainda nao passaram ficam no meio em ordem, e o
+   botaozinho cai na posicao certa para escolher/trocar.
+   Sem inventar anuncio novo: empresas aprovadas, propaganda
+   de supermercado do dia (preco conferido no dia), Natal
+   Solidario curta e Inovacao que ja existem. */
+DJCore.ANUNCIOS_ESCOLHA = [
+  { nome: "📢 Anúncio: NutriMais Rações — 101, Recanto, tel. 37 99916-6661",
+    assunto: true, semAudio: true, programa: "anuncios" },
+  { nome: "📢 Anúncio: Regina Bar do Peixe — 219, Recanto da Lagoa, tel. 37 3236-4061",
+    assunto: true, semAudio: true, programa: "anuncios" },
+  { nome: "📢 Anúncio: Bull House — 242, Recanto, WhatsApp 37 99977-1515",
+    assunto: true, semAudio: true, programa: "anuncios" },
+  { nome: "📢 Anúncio: Arnaldo Meias — Rua Benedito Valadares, 43, Centro, tel. 37 3231-5215",
+    assunto: true, semAudio: true, programa: "anuncios" },
+  { nome: "📢 Propaganda de supermercado do dia — preço conferido no dia",
+    assunto: true, semAudio: true, programa: "anuncios" },
+  { nome: "🎄 Campanha Natal Solidário (curta)",
+    url: "falas/261-campanha-natal-solidario-curta.mp3",
+    programa: "anuncios" },
+  { nome: "📣 Propaganda da Inovação",
+    url: "falas/281-propaganda-inovacao.mp3",
+    programa: "anuncios" }
+];
+/* Ordem dos programas na tela dividida: Bom Dia Viola
+   primeiro, depois os outros da grade, ate o Reta Final. */
+DJCore.ORDEM_PROGRAMAS_ESCOLHA = ["manha", "receitas",
+  "dicas-saude", "historia", "dicas-dia", "dicas-casa",
+  "jornal-manha", "piadas", "animais", "jogo-perguntas",
+  "frase-bonita", "jornal-tarde", "anuncios", "lenda", "adivinhacao",
+  "causo", "noite"];
+/* Separa a lista de escolha: no meio ficam as que ainda nao
+   passaram, agrupadas por programa na ordem recebida; do
+   lado lilas vao as marcadas como ja tocou hoje. Desmarcar
+   volta para o meio; marca de ontem nao separa (amanha
+   volta sozinho). */
+DJCore.separarEscolhaPorPrograma = function (grupos, falados, hoje) {
+  var dia = hoje || DJCore.diaDeHojeFalado();
+  var mapa = DJCore.interpretarBlocosFalados(falados, dia);
+  var meio = [], ladoLilas = [];
+  (grupos || []).forEach(function (grupo) {
+    var ainda = [];
+    (grupo.itens || []).forEach(function (item) {
+      var pseudo = { hora: "assunto", nome: item.nome,
+        url: item.url || "" };
+      if (mapa[DJCore.chaveBlocoFalado(grupo.id, pseudo)] === dia)
+        ladoLilas.push({ programa: grupo.id,
+          nomePrograma: grupo.nome, item: item });
+      else ainda.push(item);
+    });
+    meio.push({ id: grupo.id, nome: grupo.nome, itens: ainda,
+      total: (grupo.itens || []).length });
+  });
+  return { meio: meio, ladoLilas: ladoLilas };
+};
+
 /* Pedidos de música: o aplicativo ouvinte manda nome e música
    para um canal gratuito de avisos (ntfy); aqui a resposta dele
    (uma linha por pedido) vira lista, sem repetido e sem os que
@@ -4060,7 +4367,7 @@ DJCore.manterLigadoAposFalha = function (ligado, desligadoNaMao) {
    DJ_TELA_VERSAO sobe a cada tela publicada (publicar-tela-dj.sh).
    Correção só de tela entra sem APK; mudança nativa de verdade
    (permissão/serviço do aparelho) ainda pede arquivo novo. */
-var DJ_TELA_VERSAO = 5;
+var DJ_TELA_VERSAO = 6;
 var DJ_TELA_DATA = "19/12/2026";
 DJCore.TELA_VERSAO = DJ_TELA_VERSAO;
 DJCore.TELA_DATA = DJ_TELA_DATA;
@@ -6711,6 +7018,7 @@ if (typeof document !== "undefined" && document.getElementById) {
   }
   var categoriaTroca = null, categoriaLadoAberta = null;
   var itensTrocaAtual = [];
+  var escolhaGruposAbertos = {};
   function blocosAtuais(programa) {
     return DJCore.atualizarCampanhaRoteiro(roteirosEditados[programa]
       || DJCore.roteiroPadrao(programa));
@@ -6808,9 +7116,11 @@ if (typeof document !== "undefined" && document.getElementById) {
       : DJCore.nomeCategoriaRoteiro(categoria);
     $("tituloTroca").textContent = bloco
       ? (bloco.tipo === "livre"
-          ? "Espaço livre das " + bloco.hora + ": só " + nomeCategoria
-          : "Trocar o bloco " + (trocandoIndice + 1)
-            + " (" + bloco.nome + "): só " + nomeCategoria)
+          ? "Escolher para a " + (trocandoIndice + 1)
+            + "ª posição, espaço livre das " + bloco.hora
+            + ": só " + nomeCategoria
+          : "Trocar a " + (trocandoIndice + 1) + "ª frase ("
+            + bloco.nome + "): só " + nomeCategoria)
       : nomeCategoria + " do lado do roteiro";
     $("descTroca").textContent = categoria === "assunto"
       ? "Primeiro as opções do assunto deste programa, bastante: "
@@ -6838,6 +7148,18 @@ if (typeof document !== "undefined" && document.getElementById) {
       + "não. A usada hoje fica lilás; no próximo dia, neste "
       + "mesmo programa, escolhe as próximas verde vivo, sem "
       + "repetir.";
+    if (bloco) $("descTroca").textContent += " Você apertou o "
+      + "botão da " + (trocandoIndice + 1) + "ª frase: a escolha "
+      + "cai exatamente na " + (trocandoIndice + 1) + "ª posição, "
+      + "sem pular nem misturar. ";
+    $("descTroca").textContent += " Dentro de cada programa as "
+      + "opções descem em ordem, do começo até o fechamento: "
+      + "abertura primeiro, depois as falas do meio, intervalo "
+      + "e volta no lugar deles, fechamento por último. ";
+    $("descTroca").textContent += " No meio ficam as que ainda "
+      + "não passaram, em ordem por programa, Bom Dia Viola "
+      + "primeiro. Do lado, em lilás, as que já foram tocadas "
+      + "hoje mais cedo. ";
     $("descTroca").textContent += " Azul claro = frase que já "
       + "está neste roteiro. Verde vivo = frase que ainda não "
       + "foi selecionada neste roteiro. Lilás = já tocou hoje "
@@ -6857,10 +7179,48 @@ if (typeof document !== "undefined" && document.getElementById) {
         + (c.id === categoria ? ' class="escolhido"' : "") + ">"
         + escapar(c.nome) + "</button>";
     }).join("");
-    itensTrocaAtual = categoria === "assunto"
-      ? DJCore.opcoesAssuntoPrograma(roteiroAberto, falasTodas(),
-          MUSICAS_PRONTAS, PIADAS)
-      : itensDaCategoriaAtual(categoria);
+    /* Tela 6, desenho aprovado pelo Railso: no meio, menor,
+       as que ainda nao passaram, em ordem por programa (Bom
+       Dia Viola primeiro, depois os outros da grade ate o
+       Reta Final da Noite), cada item na parte do programa
+       dele mesmo. Do lado, separadas e lilas, as que ja
+       foram tocadas / ja passaram hoje mais cedo. Quem marca
+       e o Railso no botao, porque o D J nao sabe o historico
+       do servidor. COLOCAR AQUI so entra item do programa
+       aberto, sem misturar frase de outro programa. */
+    var gruposEscolha;
+    if (categoria === "assunto") {
+      gruposEscolha = DJCore.ORDEM_PROGRAMAS_ESCOLHA.map(function (id) {
+        return { id: id,
+          nome: id === "anuncios" ? "Anúncios"
+            : (DJCore.ROTEIROS[id] || {}).nome || id,
+          itens: DJCore.opcoesAssuntoPrograma(id, falasTodas(),
+            MUSICAS_PRONTAS, PIADAS).map(function (item) {
+              var copia = {};
+              Object.keys(item).forEach(function (k) {
+                copia[k] = item[k]; });
+              copia.programaOpcao = id;
+              return copia;
+            }) };
+      });
+    } else {
+      gruposEscolha = [{ id: roteiroAberto, nome: nomeCategoria,
+        itens: itensDaCategoriaAtual(categoria).map(function (item) {
+          var copia = {};
+          Object.keys(item).forEach(function (k) { copia[k] = item[k]; });
+          copia.programaOpcao = roteiroAberto;
+          return copia;
+        }) }];
+    }
+    itensTrocaAtual = [];
+    gruposEscolha.forEach(function (grupo) {
+      grupo.itens.forEach(function (item) {
+        item.indiceEscolha = itensTrocaAtual.length;
+        itensTrocaAtual.push(item);
+      });
+    });
+    var separado = DJCore.separarEscolhaPorPrograma(
+      gruposEscolha, blocosFalados);
     var legendaCoresEscolha = '<ul class="legenda-escolha-troca" '
       + 'aria-label="Legenda de cores da lista">'
       + '<li><span class="cor cor-azul-claro" aria-hidden="true">'
@@ -6870,67 +7230,118 @@ if (typeof document !== "undefined" && document.getElementById) {
       + '</span></li>'
       + '<li><span class="cor cor-lilas" aria-hidden="true"></span>'
       + '<span><b>Lilás = já tocou hoje mais cedo, precisa trocar</b>'
-      + '</span></li></ul>';
-    $("listaEscolhaTroca").innerHTML = legendaCoresEscolha
-      + (itensTrocaAtual.length
-      ? itensTrocaAtual.map(function (item, i) {
-          var daDupla = item.url && item.url.indexOf("piadas/") === 0;
-          var jaFaladoItem = DJCore.blocoJaFalado(roteiroAberto,
-            { hora: "assunto", nome: item.nome, url: item.url || "" },
-            blocosFalados);
-          var horasJaNoRoteiro = DJCore.opcaoJaNoRoteiro(item,
-            blocosAtuais(roteiroAberto));
-          var jaNoRoteiro = horasJaNoRoteiro.length > 0;
-          return '<div class="item-pastinha'
-            + (jaNoRoteiro ? ' ja-no-roteiro' : ' nao-no-roteiro')
-            + (jaFaladoItem ? ' ja-falado-opcao' : '') + '">'
-            + '<span class="play" aria-hidden="true">'
-            + (item.semAudio ? "📝" : "▶") + '</span>'
-            + '<span class="nome-item">' + escapar(item.nome)
-            + (item.semAudio
-                ? '<span class="desc-bloco" style="display:block">'
-                  + "assunto do programa • ainda sem áudio pronto: "
-                  + "não toca, é para escolher e marcar</span>" : "")
-            + (daDupla
-                ? '<span class="desc-bloco" style="display:block">'
-                  + "liberada — chamada antes e aí a piada</span>" : "")
-            + (jaFaladoItem
-                ? '<span class="aviso-ja-falado" '
-                  + 'style="display:block;width:max-content">'
-                  + "💜 já tocou hoje mais cedo</span>"
-                : '<span class="estado-falado ainda" '
-                  + 'style="display:block;width:max-content">'
-                  + "⏳ ainda não foi</span>")
-            + (jaNoRoteiro
-                ? '<span class="aviso-ja-no-roteiro" '
-                  + 'style="display:block;width:max-content">'
-                  + "🩵 já está no roteiro"
-                  + (horasJaNoRoteiro.filter(Boolean).length
-                      ? " • " + escapar(
-                          horasJaNoRoteiro.filter(Boolean).join(", "))
-                      : "")
-                  + "</span>"
-                : '<span class="aviso-nao-no-roteiro" '
-                  + 'style="display:block;width:max-content">'
-                  + "💚 ainda não está no roteiro</span>")
-            + '</span><span class="acoes-troca">'
-            + (item.semAudio ? ""
-                : '<button type="button" class="acao" data-tocar-troca="'
-                  + i + '">TOCAR</button>')
-            + (bloco
-                ? '<button type="button" class="acao colocar" '
-                  + 'data-escolher-troca="' + i + '">COLOCAR AQUI</button>'
-                : "")
-            + '<button type="button" class="acao" data-marcar-assunto="'
-            + i + '">' + (jaFaladoItem ? "↩️ Desmarcar"
-                                       : "✅ Marcar: já tocou hoje")
-            + "</button>"
-            + "</span></div>";
+      + '</span></li></ul>'
+      + '<p class="quem-marca-escolha">Quem marca é você, no botão '
+      + '<b>Marcar: já tocou hoje</b>. O D J não sabe sozinho o que '
+      + 'o servidor tocou mais cedo.</p>';
+    function cartaoMeio(item, programa, posicao) {
+      var i = item.indiceEscolha;
+      var daDupla = item.url && item.url.indexOf("piadas/") === 0;
+      var horasJaNoRoteiro = programa === roteiroAberto
+        ? DJCore.opcaoJaNoRoteiro(item, blocosAtuais(roteiroAberto))
+        : [];
+      var jaNoRoteiro = horasJaNoRoteiro.length > 0;
+      return '<div class="item-pastinha'
+        + (jaNoRoteiro ? ' ja-no-roteiro' : ' nao-no-roteiro') + '">'
+        + '<span class="play" aria-hidden="true">'
+        + (posicao ? posicao + "ª" : item.semAudio ? "📝" : "▶")
+        + '</span>'
+        + '<span class="nome-item">' + escapar(item.nome)
+        + (item.semAudio
+            ? '<span class="desc-bloco" style="display:block">'
+              + "assunto do programa • ainda sem áudio pronto: "
+              + "não toca, é para escolher e marcar</span>" : "")
+        + (daDupla
+            ? '<span class="desc-bloco" style="display:block">'
+              + "liberada — chamada antes e aí a piada</span>" : "")
+        + '<span class="estado-falado ainda" '
+        + 'style="display:block;width:max-content">'
+        + "⏳ ainda não foi</span>"
+        + (jaNoRoteiro
+            ? '<span class="aviso-ja-no-roteiro" '
+              + 'style="display:block;width:max-content">'
+              + "🩵 já está no roteiro"
+              + (horasJaNoRoteiro.filter(Boolean).length
+                  ? " • " + escapar(
+                      horasJaNoRoteiro.filter(Boolean).join(", "))
+                  : "")
+              + "</span>"
+            : '<span class="aviso-nao-no-roteiro" '
+              + 'style="display:block;width:max-content">'
+              + "💚 ainda não está no roteiro</span>")
+        + '</span><span class="acoes-troca">'
+        + (item.semAudio ? ""
+            : '<button type="button" class="acao" data-tocar-troca="'
+              + i + '">TOCAR</button>')
+        + (bloco && (programa === roteiroAberto
+              || programa === "anuncios")
+            ? '<button type="button" class="acao colocar" '
+              + 'data-escolher-troca="' + i + '">COLOCAR AQUI</button>'
+            : "")
+        + '<button type="button" class="acao" data-marcar-assunto="'
+        + i + '">✅ Marcar: já tocou hoje</button>'
+        + "</span></div>";
+    }
+    var meioHtml = '<div class="escolha-meio">'
+      + '<h4>Ainda não passaram</h4>'
+      + '<p class="sub-escolha">em ordem, por programa</p>'
+      + legendaCoresEscolha
+      + separado.meio.map(function (grupo) {
+          var limite = escolhaGruposAbertos[grupo.id]
+            ? grupo.itens.length
+            : (grupo.id === roteiroAberto ? 12 : 6);
+          var mostrar = grupo.itens.slice(0, limite);
+          var faltam = grupo.itens.length - mostrar.length;
+          return '<div class="grupo-escolha-programa">'
+            + '<h5>' + escapar(grupo.nome)
+            + ' <span class="quantas-opcoes">• ' + grupo.itens.length
+            + ' opções ainda não passaram, de ' + grupo.total
+            + '</span></h5>'
+            + (mostrar.length
+                ? mostrar.map(function (item, pos) {
+                    return cartaoMeio(item, grupo.id, pos + 1);
+                  }).join("")
+                : '<p class="sub-escolha">Tudo deste programa já '
+                  + 'passou hoje. Está do lado, em lilás.</p>')
+            + (faltam > 0
+                ? '<button type="button" class="btn-ver-mais-opcoes" '
+                  + 'data-ver-mais-programa="' + grupo.id + '">'
+                  + 'Ver mais ' + faltam + ' opções de '
+                  + escapar(grupo.nome) + '</button>'
+                : escolhaGruposAbertos[grupo.id]
+                  && grupo.itens.length > 6
+                  ? '<button type="button" class="btn-ver-mais-opcoes" '
+                    + 'data-ver-menos-programa="' + grupo.id + '">'
+                    + 'Mostrar menos opções de '
+                    + escapar(grupo.nome) + '</button>'
+                  : "")
+            + '</div>';
         }).join("")
-      : '<p style="color:#ffe98a;line-height:1.5">Nenhum item de '
-        + escapar(nomeCategoria.toLowerCase()) + " ainda neste "
-        + "programa. Quando chegar um novo, ele aparece aqui "
-        + "separadinho.</p>");
+      + '</div>';
+    var ladoHtml = '<aside class="escolha-lado-lilas" '
+      + 'aria-label="Já foi tocada, já passou hoje mais cedo">'
+      + '<h4>Já foi tocada / já passou</h4>'
+      + '<p class="sub-lado">hoje mais cedo, separadas aqui do lado</p>'
+      + (separado.ladoLilas.length
+          ? separado.ladoLilas.map(function (linha) {
+              var item = linha.item;
+              return '<div class="item-lado-lilas">'
+                + '<div class="programa-lado">'
+                + escapar(linha.nomePrograma) + '</div>'
+                + '<div class="nome-lado">' + escapar(item.nome)
+                + '</div>'
+                + '<div class="ja-tocou-lado">💜 já tocou hoje mais cedo</div>'
+                + '<button type="button" class="acao" '
+                + 'data-marcar-assunto="' + item.indiceEscolha + '">'
+                + '↩️ Desmarcar</button></div>';
+            }).join("")
+          : '<p class="sub-lado">Nada marcado ainda hoje. '
+            + 'Aperta Marcar: já tocou hoje e o item vem para cá.</p>')
+      + '<p class="amanha-volta">Amanhã elas voltam para o meio, '
+      + 'para escolher de novo.</p></aside>';
+    $("listaEscolhaTroca").innerHTML =
+      '<div class="escolha-dividida">' + meioHtml + ladoHtml
+      + '</div>';
     $("btnCancelarTroca").textContent = bloco
       ? "Cancelar a troca" : "Fechar";
   }
@@ -7065,9 +7476,10 @@ if (typeof document !== "undefined" && document.getElementById) {
           acoes = '<span class="acoes-bloco" style="flex-basis:100%">'
             + (bloco.tipo === "livre"
                 ? '<button type="button" class="escolher-livre" data-trocar-bloco="'
-                  + i + '">Escolher fala, música ou piada</button>'
+                  + i + '">Escolher fala, música ou piada para a ' + (i + 1)
+                  + 'ª posição</button>'
                 : '<button type="button" class="trocar" data-trocar-bloco="'
-                  + i + '">Trocar</button>')
+                  + i + '">Trocar a ' + (i + 1) + 'ª frase</button>')
             + '<button type="button" class="remover" data-remover-bloco="'
             + i + '">Remover</button></span>';
         }
@@ -7752,6 +8164,20 @@ if (typeof document !== "undefined" && document.getElementById) {
     });
   });
   $("listaEscolhaTroca").addEventListener("click", function (ev) {
+    var btnVerMais = ev.target.closest("[data-ver-mais-programa]");
+    if (btnVerMais) {
+      escolhaGruposAbertos[btnVerMais.getAttribute(
+        "data-ver-mais-programa")] = true;
+      desenharRoteiro();
+      return;
+    }
+    var btnVerMenos = ev.target.closest("[data-ver-menos-programa]");
+    if (btnVerMenos) {
+      delete escolhaGruposAbertos[btnVerMenos.getAttribute(
+        "data-ver-menos-programa")];
+      desenharRoteiro();
+      return;
+    }
     var btnMarcarAssunto = ev.target.closest("[data-marcar-assunto]");
     if (btnMarcarAssunto) {
       var itemMarcar = itensTrocaAtual[
@@ -7759,13 +8185,15 @@ if (typeof document !== "undefined" && document.getElementById) {
       if (!itemMarcar) return;
       var pseudo = { hora: "assunto", nome: itemMarcar.nome,
         url: itemMarcar.url || "" };
+      var programaMarcar = itemMarcar.programaOpcao || roteiroAberto;
       blocosFalados = DJCore.alternarBlocoFalado(
-        roteiroAberto, pseudo, blocosFalados);
+        programaMarcar, pseudo, blocosFalados);
       guardarBlocosFalados();
-      avisoRoteiro(DJCore.blocoJaFalado(roteiroAberto, pseudo, blocosFalados)
+      avisoRoteiro(DJCore.blocoJaFalado(programaMarcar, pseudo, blocosFalados)
         ? "✅ Marcado: já tocou hoje mais cedo — " + itemMarcar.nome
-          + ". Fica lilás hoje; amanhã volta a poder escolher."
-        : "⏳ Desmarcado: ainda não foi — " + itemMarcar.nome + ".");
+          + ". Foi para o lado lilás; amanhã volta para o meio."
+        : "⏳ Desmarcado: ainda não foi — " + itemMarcar.nome
+          + ". Voltou para o meio.");
       desenharRoteiro();
       return;
     }
