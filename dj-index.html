@@ -429,6 +429,36 @@
   .acoes-troca{display:flex;flex-direction:column;gap:8px;flex:none}
   .acoes-troca .acao{width:100%}
   .acoes-troca .colocar{background:#1565c0}
+  /* Tela 5 (foto do Railso 19/12 21:17): legenda de cores no
+     topo da lista de escolha, com o lilás aparecendo mesmo
+     quando nenhum item está lilás ainda. Lilás = já tocou
+     hoje mais cedo, precisa trocar. */
+  .legenda-escolha-troca{list-style:none;margin:12px 0 0;padding:12px;
+    background:#05081a;border:2px solid #ffd60a;border-radius:16px;
+    color:#fff;line-height:1.45;font-size:16px}
+  .legenda-escolha-troca li{display:flex;gap:10px;align-items:flex-start;
+    margin-top:8px}
+  .legenda-escolha-troca li:first-child{margin-top:0}
+  .legenda-escolha-troca .cor{flex:none;width:26px;height:26px;
+    border-radius:7px;border:2px solid #fff;margin-top:1px}
+  .legenda-escolha-troca .cor-azul-claro{background:#c7eef2}
+  .legenda-escolha-troca .cor-verde-vivo{background:#16c60c}
+  .legenda-escolha-troca .cor-lilas{background:#a47dab}
+  /* Tela 5: botões COLOCAR AQUI / Marcar cabem inteiros na
+     largura do celular, sem cortar e sem rolagem para o lado.
+     Os botões descem para baixo do texto e quebram em linhas. */
+  #listaEscolhaTroca .item-pastinha{flex-wrap:wrap;max-width:100%}
+  #listaEscolhaTroca .nome-item{flex:1 1 150px;min-width:0;
+    overflow-wrap:anywhere}
+  #listaEscolhaTroca .acoes-troca{flex:1 1 100%;flex-direction:row;
+    flex-wrap:wrap}
+  #listaEscolhaTroca .acoes-troca .acao{flex:1 1 140px;width:auto;
+    min-width:0;white-space:normal;line-height:1.25;
+    overflow-wrap:anywhere}
+  #listaEscolhaTroca .aviso-ja-falado,
+  #listaEscolhaTroca .aviso-ja-no-roteiro,
+  #listaEscolhaTroca .aviso-nao-no-roteiro,
+  #listaEscolhaTroca .estado-falado{max-width:100%;white-space:normal}
   /* Cores das opções na hora de adicionar/trocar (fotos que
      o Railso mandou): AZUL CLARO = frase que já foi
      selecionada e já está neste roteiro; VERDE VIVO = frase
@@ -458,7 +488,8 @@
      do verde vivo no fundo do cartão, mas os avisos
      continuam aparecendo juntinhos, sem confundir:
      azul claro = já está no roteiro, verde vivo = ainda
-     não foi selecionada, lilás = já foi falado. */
+     não foi selecionada, lilás = já tocou hoje mais cedo,
+     precisa trocar. Amanhã volta a poder escolher. */
   .item-pastinha.ja-falado-opcao{background:#a47dab;color:#2a1233;
     border:3px solid #7c4d8f;box-shadow:inset 0 0 0 2px #ffffff}
   .item-pastinha.ja-falado-opcao.ja-no-roteiro{
@@ -3525,59 +3556,83 @@ DJCore.OUTROS_ROTEIROS.forEach(function (dados) {
    Receitas — para saber qual já passou. Marca guardada neste
    celular por programa, horário, nome e áudio: trocou o
    conteúdo, volta a "ainda não foi" até marcar de novo.
-   A marca NÃO apaga na virada do dia nem da semana: o que
-   já foi falado não volta como novo na semana seguinte,
-   para ele escolher sem repetir nos dias e nas semanas. */
+   Lilás é o que já tocou HOJE mais cedo (correção do
+   Railso 19/12/2026): a marca guarda o dia em que foi
+   marcada e só pinta lilás naquele dia. No dia seguinte
+   volta a poder ser escolhido, sem ficar lilás de ontem.
+   Marca antiga sem dia (true) vale como hoje na primeira
+   abertura e é regravada com o dia. */
 DJCore.chaveBlocoFalado = function (programa, bloco) {
   return [programa, bloco && bloco.hora, bloco && bloco.nome,
     bloco && bloco.url].map(function (parte) {
       return String(parte || "").trim(); }).join("|");
 };
-DJCore.interpretarBlocosFalados = function (dados) {
+DJCore.diaDeHojeFalado = function (agora) {
+  var d = agora ? new Date(agora) : new Date();
+  function dois(n) { return (n < 10 ? "0" : "") + n; }
+  return d.getFullYear() + "-" + dois(d.getMonth() + 1)
+    + "-" + dois(d.getDate());
+};
+DJCore.interpretarBlocosFalados = function (dados, hoje) {
+  var dia = hoje || DJCore.diaDeHojeFalado();
   var saida = {};
+  function guardar(chave, valor) {
+    if (typeof chave !== "string" || !chave || !valor) return;
+    saida[chave] = typeof valor === "string" ? valor : dia;
+  }
   if (Array.isArray(dados)) dados.forEach(function (chave) {
-    if (typeof chave === "string" && chave) saida[chave] = true;
+    guardar(chave, true);
   }); else if (dados && typeof dados === "object")
     Object.keys(dados).forEach(function (chave) {
-      if (dados[chave]) saida[chave] = true; });
+      guardar(chave, dados[chave]); });
   return saida;
 };
-DJCore.blocoJaFalado = function (programa, bloco, falados) {
-  return !!DJCore.interpretarBlocosFalados(falados)
-    [DJCore.chaveBlocoFalado(programa, bloco)];
+DJCore.blocoJaFalado = function (programa, bloco, falados, hoje) {
+  var dia = hoje || DJCore.diaDeHojeFalado();
+  return DJCore.interpretarBlocosFalados(falados, dia)
+    [DJCore.chaveBlocoFalado(programa, bloco)] === dia;
 };
-DJCore.alternarBlocoFalado = function (programa, bloco, falados) {
-  var novo = DJCore.interpretarBlocosFalados(falados);
+DJCore.alternarBlocoFalado = function (programa, bloco, falados,
+    hoje) {
+  var dia = hoje || DJCore.diaDeHojeFalado();
+  var novo = DJCore.interpretarBlocosFalados(falados, dia);
   var chave = DJCore.chaveBlocoFalado(programa, bloco);
-  if (novo[chave]) delete novo[chave]; else novo[chave] = true;
+  if (novo[chave] === dia) delete novo[chave];
+  else novo[chave] = dia;
   return novo;
 };
-DJCore.contarBlocosFalados = function (programa, blocos, falados) {
-  var mapa = DJCore.interpretarBlocosFalados(falados), ja = 0;
+DJCore.contarBlocosFalados = function (programa, blocos, falados,
+    hoje) {
+  var dia = hoje || DJCore.diaDeHojeFalado();
+  var mapa = DJCore.interpretarBlocosFalados(falados, dia), ja = 0;
   (blocos || []).forEach(function (bloco) {
-    if (mapa[DJCore.chaveBlocoFalado(programa, bloco)]) ja++; });
+    if (mapa[DJCore.chaveBlocoFalado(programa, bloco)] === dia)
+      ja++; });
   return { jaForam: ja, aindaNao: (blocos || []).length - ja,
     total: (blocos || []).length };
 };
 DJCore.filtrarBlocosFalados = function (programa, blocos, falados,
-    soAindaNao) {
-  var mapa = DJCore.interpretarBlocosFalados(falados);
+    soAindaNao, hoje) {
+  var dia = hoje || DJCore.diaDeHojeFalado();
+  var mapa = DJCore.interpretarBlocosFalados(falados, dia);
   return (blocos || []).map(function (bloco, indice) {
     return { bloco: bloco, indice: indice,
-      jaFalado: !!mapa[DJCore.chaveBlocoFalado(programa, bloco)] };
+      jaFalado: mapa[DJCore.chaveBlocoFalado(programa, bloco)]
+        === dia };
   }).filter(function (item) { return !soAindaNao || !item.jaFalado; });
 };
 /* Todos os programas juntinhos (pedido do Railso): uma lista
    só com o que ⏳ ainda não foi falado em cada programa, para
    ele ver tudo de uma vez e marcar sem repetir. As marcas
    são as mesmas de cada roteiro, guardadas neste celular. */
-DJCore.juntarAindaNaoFalados = function (programas, falados) {
-  var mapa = DJCore.interpretarBlocosFalados(falados);
+DJCore.juntarAindaNaoFalados = function (programas, falados, hoje) {
+  var dia = hoje || DJCore.diaDeHojeFalado();
+  var mapa = DJCore.interpretarBlocosFalados(falados, dia);
   var grupos = [], totalAindaNao = 0, totalJaForam = 0;
   (programas || []).forEach(function (prog) {
     var itens = [];
     (prog.blocos || []).forEach(function (bloco, indice) {
-      if (mapa[DJCore.chaveBlocoFalado(prog.id, bloco)])
+      if (mapa[DJCore.chaveBlocoFalado(prog.id, bloco)] === dia)
         totalJaForam++;
       else {
         totalAindaNao++;
@@ -4005,7 +4060,7 @@ DJCore.manterLigadoAposFalha = function (ligado, desligadoNaMao) {
    DJ_TELA_VERSAO sobe a cada tela publicada (publicar-tela-dj.sh).
    Correção só de tela entra sem APK; mudança nativa de verdade
    (permissão/serviço do aparelho) ainda pede arquivo novo. */
-var DJ_TELA_VERSAO = 4;
+var DJ_TELA_VERSAO = 5;
 var DJ_TELA_DATA = "19/12/2026";
 DJCore.TELA_VERSAO = DJ_TELA_VERSAO;
 DJCore.TELA_DATA = DJ_TELA_DATA;
@@ -6644,6 +6699,10 @@ if (typeof document !== "undefined" && document.getElementById) {
   try { blocosFalados = DJCore.interpretarBlocosFalados(JSON.parse(
     localStorage.getItem("dj-radio-rs-blocos-falados") || "{}"));
   } catch (e) { blocosFalados = {}; }
+  /* Marca antiga sem dia vira marca de hoje e fica regravada
+     com o dia, para amanhã não ficar lilás de ontem. */
+  try { localStorage.setItem("dj-radio-rs-blocos-falados",
+    JSON.stringify(blocosFalados)); } catch (e) {}
   var verSoAindaNaoFalados = false;
   var verTodosAindaNao = false;
   function guardarBlocosFalados() {
@@ -6757,7 +6816,7 @@ if (typeof document !== "undefined" && document.getElementById) {
       ? "Primeiro as opções do assunto deste programa, bastante: "
         + "em Receitas, mais receitas, e assim vai nos outros "
         + "programas. Assunto sem áudio pronto não toca: é para "
-        + "escolher, colocar aqui e marcar ✅ já foi falado ou "
+        + "escolher, colocar aqui e marcar ✅ já tocou hoje ou "
         + "⏳ ainda não foi, para não repetir. Fala com áudio "
         + "tem TOCAR. Depois vêm os tipos gerais."
       : bloco
@@ -6781,8 +6840,9 @@ if (typeof document !== "undefined" && document.getElementById) {
       + "repetir.";
     $("descTroca").textContent += " Azul claro = frase que já "
       + "está neste roteiro. Verde vivo = frase que ainda não "
-      + "foi selecionada neste roteiro. Lilás = frase que já "
-      + "foi falado. Se a frase lilás também já estiver no "
+      + "foi selecionada neste roteiro. Lilás = já tocou hoje "
+      + "mais cedo, precisa trocar. Amanhã volta a poder "
+      + "escolher. Se a frase lilás também já estiver no "
       + "roteiro, aparecem os dois avisos juntinhos, sem "
       + "confundir. Os blocos continuam: "
       + "vermelho fixo, amarelo pode trocar e verde livre.";
@@ -6801,7 +6861,18 @@ if (typeof document !== "undefined" && document.getElementById) {
       ? DJCore.opcoesAssuntoPrograma(roteiroAberto, falasTodas(),
           MUSICAS_PRONTAS, PIADAS)
       : itensDaCategoriaAtual(categoria);
-    $("listaEscolhaTroca").innerHTML = itensTrocaAtual.length
+    var legendaCoresEscolha = '<ul class="legenda-escolha-troca" '
+      + 'aria-label="Legenda de cores da lista">'
+      + '<li><span class="cor cor-azul-claro" aria-hidden="true">'
+      + '</span><span><b>Azul claro = já está no roteiro</b></span></li>'
+      + '<li><span class="cor cor-verde-vivo" aria-hidden="true">'
+      + '</span><span><b>Verde vivo = ainda não está no roteiro</b>'
+      + '</span></li>'
+      + '<li><span class="cor cor-lilas" aria-hidden="true"></span>'
+      + '<span><b>Lilás = já tocou hoje mais cedo, precisa trocar</b>'
+      + '</span></li></ul>';
+    $("listaEscolhaTroca").innerHTML = legendaCoresEscolha
+      + (itensTrocaAtual.length
       ? itensTrocaAtual.map(function (item, i) {
           var daDupla = item.url && item.url.indexOf("piadas/") === 0;
           var jaFaladoItem = DJCore.blocoJaFalado(roteiroAberto,
@@ -6826,7 +6897,7 @@ if (typeof document !== "undefined" && document.getElementById) {
             + (jaFaladoItem
                 ? '<span class="aviso-ja-falado" '
                   + 'style="display:block;width:max-content">'
-                  + "💜 já foi falado</span>"
+                  + "💜 já tocou hoje mais cedo</span>"
                 : '<span class="estado-falado ainda" '
                   + 'style="display:block;width:max-content">'
                   + "⏳ ainda não foi</span>")
@@ -6852,14 +6923,14 @@ if (typeof document !== "undefined" && document.getElementById) {
                 : "")
             + '<button type="button" class="acao" data-marcar-assunto="'
             + i + '">' + (jaFaladoItem ? "↩️ Desmarcar"
-                                       : "✅ Marcar: já foi falado")
+                                       : "✅ Marcar: já tocou hoje")
             + "</button>"
             + "</span></div>";
         }).join("")
       : '<p style="color:#ffe98a;line-height:1.5">Nenhum item de '
         + escapar(nomeCategoria.toLowerCase()) + " ainda neste "
         + "programa. Quando chegar um novo, ele aparece aqui "
-        + "separadinho.</p>";
+        + "separadinho.</p>");
     $("btnCancelarTroca").textContent = bloco
       ? "Cancelar a troca" : "Fechar";
   }
@@ -6883,8 +6954,7 @@ if (typeof document !== "undefined" && document.getElementById) {
     resumo.textContent = "⏳ " + junto.totalAindaNao
       + " ainda não foi • ✅ " + junto.totalJaForam
       + " já foi falado, em todos os programas juntinhos. "
-      + "As marcas ficam guardadas neste celular, sem repetir "
-      + "nos dias nem nas semanas.";
+      + "A marca é de hoje: amanhã volta a poder escolher.";
     botao.textContent = verTodosAindaNao
       ? "Fechar a lista de todos os programas"
       : "⏳ Ver só o que ainda não foi falado em todos os programas";
@@ -7693,8 +7763,8 @@ if (typeof document !== "undefined" && document.getElementById) {
         roteiroAberto, pseudo, blocosFalados);
       guardarBlocosFalados();
       avisoRoteiro(DJCore.blocoJaFalado(roteiroAberto, pseudo, blocosFalados)
-        ? "✅ Marcado: já foi falado — " + itemMarcar.nome
-          + ". Fica guardado neste celular, sem repetir nas semanas."
+        ? "✅ Marcado: já tocou hoje mais cedo — " + itemMarcar.nome
+          + ". Fica lilás hoje; amanhã volta a poder escolher."
         : "⏳ Desmarcado: ainda não foi — " + itemMarcar.nome + ".");
       desenharRoteiro();
       return;
@@ -7706,7 +7776,7 @@ if (typeof document !== "undefined" && document.getElementById) {
       if (!itemTocar) return;
       if (itemTocar.semAudio || !itemTocar.url) {
         avisoRoteiro("Esse é assunto do programa, ainda sem áudio "
-          + "pronto: não toca. Coloca aqui e marca já foi falado "
+          + "pronto: não toca. Coloca aqui e marca já tocou hoje "
           + "ou ainda não foi.");
         return;
       }
