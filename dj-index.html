@@ -778,6 +778,109 @@
     color:#9aa7e8;cursor:default}
   .cartao-roteiro-gravado.rodando .btn-entrar-roteiro-gravado:disabled{
     background:#14532d;color:#fff}
+
+  /* Tela 15 (modelo aprovado pelo Railso em 20/12/2026):
+     roteiro em ordem do dia, 4 janelinhas por fileira,
+     horario bem grande; clicou, abre o roteiro com falas
+     numeradas tambem 4 por fileira, Ouvir e Trocar grandes,
+     ja tocou hoje separado em lilas. */
+  .cabeca-ordem-dia{color:#fff}
+  .cabeca-ordem-dia h3{margin:0;font-size:27px;line-height:1.2}
+  .cabeca-ordem-dia p{color:#c6cffb;line-height:1.45;margin:6px 0 0}
+  .pontos-ordem-dia{display:flex;gap:8px;margin-top:10px}
+  .pontos-ordem-dia span{width:14px;height:14px;border-radius:50%;
+    background:#3a4a7a}
+  .pontos-ordem-dia span.aqui{background:#ffd60a}
+  .grade-ordem-dia{display:grid;grid-template-columns:repeat(4,1fr);
+    gap:8px;margin-top:12px}
+  .janelinha-programa{min-height:158px;border:2px solid #2a3a8f;
+    border-radius:16px;background:#101a4d;color:#fff;padding:8px 5px;
+    display:flex;flex-direction:column;align-items:center;gap:7px;
+    cursor:pointer;text-align:center}
+  .janelinha-programa.ao-vivo{border:3px solid #ffd60a;background:#2a2405}
+  .janelinha-programa .linha-num-hora{display:flex;align-items:center;
+    gap:4px;max-width:100%}
+  .janelinha-programa .num-ordem{flex:none;width:24px;height:24px;
+    border-radius:50%;background:#05081a;color:#ffd60a;font-size:14px;
+    font-weight:900;display:flex;align-items:center;justify-content:center}
+  .janelinha-programa .hora-ordem{flex:none;background:#05081a;color:#fff;
+    border-radius:9px;padding:3px 4px;font-size:15px;font-weight:900}
+  .janelinha-programa.ao-vivo .hora-ordem{background:#12805c}
+  .janelinha-programa .nome-ordem{flex:1;font-size:16px;font-weight:900;
+    line-height:1.25;overflow-wrap:anywhere}
+  .janelinha-programa .tipo-ordem{color:#9fb3e8;font-size:13px;
+    font-weight:900}
+  .janelinha-programa.ao-vivo .tipo-ordem{color:#7dffc4}
+  .btn-ver-proximos{width:100%;min-height:68px;margin-top:12px;border:0;
+    border-radius:16px;background:#ffd60a;color:#141414;font-size:22px;
+    font-weight:900;cursor:pointer}
+  .btn-ver-anteriores{width:100%;min-height:52px;margin-top:8px;
+    border:2px solid #7fb3e8;border-radius:14px;background:#101a4d;
+    color:#fff;font-size:17px;font-weight:900;cursor:pointer}
+  .faixa-ordem-dia{color:#c6cffb;text-align:center;font-weight:800;
+    margin:10px 0 0;line-height:1.4}
+  #conteudoRoteiro{display:flex;flex-direction:column}
+  #conteudoRoteiro .cabeca-pastinha-falas{order:0}
+  #conteudoRoteiro .linha-ao-vivo-roteiro{order:1}
+  #avisoSemAoVivoRoteiro{order:2}
+  #painelRoteiroTocando{order:3}
+  #avisoRoteiro{order:4}
+  #conteudoRoteiro .roteiro-com-lado{order:5;grid-template-columns:1fr}
+  #painelTroca{order:6}
+  #comecarRoteiroArea{order:7}
+  #avisoSomenteVerRoteiro{order:8}
+  #btnArrumarRoteiro{order:9;margin-top:16px}
+  #conteudoRoteiro .colar-recado{order:10}
+  .roteiro-coluna{display:flex;flex-direction:column}
+  #listaRoteiro{order:0}
+  #filtroFalados{order:1;margin-top:16px}
+  #btnPadraoRoteiro{order:2}
+  .lado-roteiro{grid-template-columns:repeat(4,1fr);position:static}
+  .lado-roteiro .lado-nota{grid-column:1/-1}
+  .titulo-falas-grade{color:#ffd60a;font-size:21px;font-weight:900;
+    margin:14px 0 0;line-height:1.3}
+  .titulo-falas-grade.lilas{color:#e9d5ff}
+  .sub-falas-grade{color:#c6cffb;font-size:15px;font-weight:800;
+    margin:4px 0 0;line-height:1.4}
+  .falas-grade4{display:grid;grid-template-columns:repeat(4,1fr);
+    gap:8px;margin-top:10px}
+  .janelinha-fala{min-height:150px;border:2px solid #2a3a8f;
+    border-radius:16px;background:#101a4d;color:#fff;padding:8px 5px;
+    display:flex;flex-direction:column;align-items:center;gap:6px;
+    cursor:pointer;text-align:center}
+  .janelinha-fala .num-fala{flex:none;width:40px;height:40px;
+    border-radius:50%;background:#05081a;color:#ffd60a;font-size:21px;
+    font-weight:900;display:flex;align-items:center;justify-content:center}
+  .janelinha-fala .hora-fala{color:#ffd60a;font-size:14px;font-weight:900}
+  .janelinha-fala .nome-fala{flex:1;font-size:15px;font-weight:900;
+    line-height:1.25;overflow-wrap:anywhere}
+  .janelinha-fala .estado-fala{color:#9fb3e8;font-size:12px;
+    font-weight:900;line-height:1.3}
+  .janelinha-fala.fixa{border-color:#ef4444}
+  .janelinha-fala.fixa .estado-fala{color:#ffb3ab}
+  .janelinha-fala.livre{border-style:dashed;border-color:#22c55e}
+  .janelinha-fala.livre .estado-fala{color:#7dffc4}
+  .janelinha-fala.escolhida{border:4px solid #ffd60a;background:#2a2405}
+  .janelinha-fala.atual{outline:3px solid #22c55e}
+  .janelinha-fala.ja-tocou{background:#a47dab;border-color:#e9d5ff;
+    color:#2a1233}
+  .janelinha-fala.ja-tocou .num-fala{background:#2a1233;color:#fff}
+  .janelinha-fala.ja-tocou .hora-fala{color:#2a1233}
+  .janelinha-fala.ja-tocou .estado-fala{color:#4a145e}
+  .acoes-fala-escolhida{margin-top:16px;background:#05081a;
+    border:2px solid #ffd60a;border-radius:18px;padding:14px}
+  .acoes-fala-escolhida h4{margin:0;color:#fff;font-size:21px;
+    line-height:1.35;overflow-wrap:anywhere}
+  .acoes-fala-escolhida p{color:#c6cffb;line-height:1.45;margin:8px 0 0}
+  .botoes-fala-escolhida{display:grid;grid-template-columns:1fr 1fr;
+    gap:10px;margin-top:12px}
+  .botoes-fala-escolhida button{min-height:68px;border:0;
+    border-radius:16px;color:#fff;font-size:21px;font-weight:900;
+    cursor:pointer;padding:10px}
+  .botoes-fala-escolhida .ouvir-fala{background:#12805c}
+  .botoes-fala-escolhida .trocar-fala{background:#1565c0}
+  .botoes-fala-escolhida .marcar-fala{background:#5e35b1;font-size:17px}
+  .botoes-fala-escolhida .remover-fala{background:#b3261e;font-size:17px}
 </style>
 </head>
 <body>
@@ -981,9 +1084,17 @@
 <section class="tela-dentro escondido" id="telaRoteiro">
   <div class="cabeca-dentro">
     <button type="button" class="btn-voltar" id="btnVoltarRoteiro">‹ Voltar</button>
-    <div><h2>Roteiro do programa</h2><p id="descTelaRoteiro">Escolha o programa ao vivo</p></div>
+    <div><h2>Roteiro do programa</h2><p id="descTelaRoteiro">Programas em ordem do dia</p></div>
   </div>
   <div id="escolhaRoteiro" class="escolha-pastinhas-falas">
+    <div class="cabeca-ordem-dia">
+      <h3>Roteiro em ordem</h3>
+      <p>Programas na ordem do dia, do primeiro ao último.
+      Toque numa janelinha para ver o roteiro daquele programa.
+      Outros programas da grade, só para ver e escolher por
+      enquanto: não mexe na programação da rádio.</p>
+    </div>
+    <div id="listaOutrosRoteiros"></div>
     <section class="filtro-falados" aria-label="O que ainda não foi falado em todos os programas juntinhos">
       <h4>⏳ Ainda não foi falado — todos os programas juntinhos</h4>
       <p id="resumoTodosFalados"></p>
@@ -992,30 +1103,24 @@
       </div>
       <div id="listaTodosAindaNao" class="escondido"></div>
     </section>
-    <button type="button" class="pastinha-programa manha" id="btnRoteiroManha">
+    <button type="button" class="pastinha-programa manha" id="btnRoteiroManha" style="display:none">
       <span class="icone-programa" aria-hidden="true">☀️</span>
       <span><span class="nome-programa">Bom Dia Viola</span>
       <span class="desc-programa">Das 05:30 às 07:50<br><span id="contadorRoteiroManha"></span> na ordem certa</span></span>
       <span class="seta" aria-hidden="true">›</span>
     </button>
-    <button type="button" class="pastinha-programa noite" id="btnRoteiroNoite">
+    <button type="button" class="pastinha-programa noite" id="btnRoteiroNoite" style="display:none">
       <span class="icone-programa" aria-hidden="true">🌙</span>
       <span><span class="nome-programa">Reta Final da Noite</span>
       <span class="desc-programa">Das 22:30 às 00:00<br><span id="contadorRoteiroNoite"></span> na ordem certa</span></span>
       <span class="seta" aria-hidden="true">›</span>
     </button>
-    <button type="button" class="pastinha-programa noite" id="btnRoteiroCurta">
+    <button type="button" class="pastinha-programa noite" id="btnRoteiroCurta" style="display:none">
       <span class="icone-programa" aria-hidden="true">🌙</span>
       <span><span class="nome-programa">Hoje não deu o Reta Final, agora é essa</span>
       <span class="desc-programa">Só hoje, das 23:15 às 00:00<br><span id="contadorRoteiroCurta"></span> na ordem certa</span></span>
       <span class="seta" aria-hidden="true">›</span>
     </button>
-    <h3 class="rotulo-outros-roteiros">Outros programas da grade</h3>
-    <p style="color:#c6cffb;line-height:1.5;margin:0">Roteiros dos outros
-    programas de segunda a sábado, só para você ver e escolher depois.
-    Por enquanto eles não mexem em nada da programação da rádio: os
-    horários, as pastas e os episódios continuam do mesmo jeito.</p>
-    <div id="listaOutrosRoteiros" class="escolha-pastinhas-falas"></div>
     <h3 class="rotulo-outros-roteiros">Grade de programação</h3>
     <p style="color:#c6cffb;line-height:1.5;margin:0">A grade inteira,
     arrumadinha, igual à do aplicativo do ouvinte. Ela atualiza aqui
@@ -4165,6 +4270,179 @@ DJCore.anunciosDoPrograma = function (programa, diaSemana) {
     });
   return saida;
 };
+
+/* Tela 15 (modelo aprovado pelo Railso em 20/12/2026):
+   programas em ordem do dia, do primeiro ao ultimo, 4
+   janelinhas por fileira com o horario bem grande. Clicou
+   numa janelinha, abre o roteiro daquele programa. Os que
+   ainda nao tinham roteiro entram so para ver e escolher,
+   sem mexer na programacao da radio. AO VIVO so nos dele:
+   Bom Dia Viola e Reta Final da Noite. */
+DJCore.PROGRAMAS_ORDEM_DIA = [
+  { id: "boa-madrugada", hora: "00:01", nome: "Boa Madrugada" },
+  { id: "receitas", hora: "00:08", nome: "Receitas Simples" },
+  { id: "dicas-saude", hora: "01:02", nome: "Dicas de Saúde" },
+  { id: "historia", hora: "02:01", nome: "Zé da Madrugada" },
+  { id: "bom-dia", hora: "04:00", nome: "Bom Dia" },
+  { id: "dicas-dia", hora: "04:09", nome: "Dicas do Dia" },
+  { id: "dicas-casa", hora: "05:00", nome: "Dicas para Casa" },
+  { id: "manha", hora: "05:30", nome: "Bom Dia Viola", aoVivo: true },
+  { id: "jornal-manha", hora: "07:51", nome: "Jornal da Manhã" },
+  { id: "piadas", hora: "08:52", nome: "Piadas" },
+  { id: "chamada-emprego-manha", hora: "09:31",
+    nome: "Chamada de Emprego" },
+  { id: "manha-tonho", hora: "09:37", nome: "Manhã com Tonho" },
+  { id: "animais", hora: "10:31", nome: "Animais" },
+  { id: "boa-tarde", hora: "12:00", nome: "Boa Tarde" },
+  { id: "jogo-perguntas", hora: "12:08", nome: "Jogo de Perguntas" },
+  { id: "inovacao", hora: "15:30", nome: "Inovação" },
+  { id: "frase-bonita", hora: "15:38", nome: "Frase Bonita" },
+  { id: "jornal-tarde", hora: "16:00", nome: "Jornal da Tarde" },
+  { id: "tarde-chico", hora: "16:21", nome: "Tarde com Chico" },
+  { id: "oracao", hora: "18:00", nome: "Oração" },
+  { id: "boa-noite", hora: "18:07", nome: "Boa Noite" },
+  { id: "noite-ze", hora: "18:13", nome: "Noite com Zé" },
+  { id: "chamada-emprego-noite", hora: "19:30",
+    nome: "Chamada de Emprego" },
+  { id: "lenda", hora: "20:01", nome: "Lenda da Cidade" },
+  { id: "adivinhacao", hora: "21:00", nome: "Adivinhação" },
+  { id: "causo", hora: "21:45", nome: "Causo da Roça" },
+  { id: "noite", hora: "22:30", nome: "Reta Final da Noite",
+    aoVivo: true }
+];
+DJCore.ROTEIROS_ORDEM_FALTAVAM = [
+  { id: "boa-madrugada", nome: "Boa Madrugada", icone: "🌙",
+    inicio: "00:01", fim: "00:07", falasPrograma: "noite",
+    conteudo: "🌙 Boa madrugada e procurando emprego",
+    abertura: "falas/04-boa-madrugada-familia.mp3",
+    encerramento: "falas/47-despedida-programacao-segue.mp3" },
+  { id: "bom-dia", nome: "Bom Dia", icone: "☀️",
+    inicio: "04:00", fim: "04:08", falasPrograma: "manha",
+    conteudo: "☀️ Bom dia e procurando emprego",
+    abertura: "falas/05-bom-dia-familia.mp3",
+    encerramento: "falas/48-ate-proximo-encontro.mp3" },
+  { id: "chamada-emprego-manha", nome: "Chamada de Emprego",
+    icone: "💼", inicio: "09:31", fim: "09:37",
+    falasPrograma: "manha",
+    conteudo: "💼 Vagas de emprego do dia",
+    abertura: "falas/97-chamar-grupo-de-vagas.mp3",
+    encerramento: "falas/98-empresas-divulgar-vaga.mp3" },
+  { id: "manha-tonho", nome: "Manhã com Tonho", icone: "🎻",
+    inicio: "09:37", fim: "10:30", falasPrograma: "manha",
+    intervalo: "10:00",
+    conteudo: "🎻 Música sertaneja",
+    abertura: "falas/30-abrir-programa-no-ar.mp3",
+    encerramento: "falas/47-despedida-programacao-segue.mp3" },
+  { id: "boa-tarde", nome: "Boa Tarde", icone: "☀️",
+    inicio: "12:00", fim: "12:07", falasPrograma: "manha",
+    conteudo: "☀️ Boa tarde e procurando emprego",
+    abertura: "falas/30-abrir-programa-no-ar.mp3",
+    encerramento: "falas/48-ate-proximo-encontro.mp3" },
+  { id: "inovacao", nome: "Inovação", icone: "📣",
+    inicio: "15:30", fim: "15:37", falasPrograma: "manha",
+    conteudo: "📣 Propaganda da Inovação",
+    abertura: "falas/281-propaganda-inovacao.mp3",
+    encerramento: "falas/47-despedida-programacao-segue.mp3" },
+  { id: "tarde-chico", nome: "Tarde com Chico", icone: "🎻",
+    inicio: "16:21", fim: "17:59", falasPrograma: "manha",
+    intervalo: "17:05",
+    conteudo: "🎻 Música sertaneja",
+    abertura: "falas/30-abrir-programa-no-ar.mp3",
+    encerramento: "falas/47-despedida-programacao-segue.mp3" },
+  { id: "oracao", nome: "Oração", icone: "🙏",
+    inicio: "18:00", fim: "18:06", falasPrograma: "noite",
+    conteudo: "🙏 Oração pela família",
+    abertura: "falas/61-oracao-familia.mp3",
+    encerramento: "falas/62-oracao-saude.mp3" },
+  { id: "boa-noite", nome: "Boa Noite", icone: "🌙",
+    inicio: "18:07", fim: "18:12", falasPrograma: "noite",
+    conteudo: "🌙 Boa noite e procurando emprego",
+    abertura: "falas/03-boa-noite-familia.mp3",
+    encerramento: "falas/18-boa-noite-fechar.mp3" },
+  { id: "noite-ze", nome: "Noite com Zé", icone: "🎻",
+    inicio: "18:13", fim: "19:29", falasPrograma: "noite",
+    intervalo: "18:45",
+    conteudo: "🎻 Música sertaneja",
+    abertura: "falas/30-abrir-programa-no-ar.mp3",
+    encerramento: "falas/47-despedida-programacao-segue.mp3" },
+  { id: "chamada-emprego-noite", nome: "Chamada de Emprego",
+    icone: "💼", inicio: "19:30", fim: "19:36",
+    falasPrograma: "noite",
+    conteudo: "💼 Vagas de emprego do dia",
+    abertura: "falas/97-chamar-grupo-de-vagas.mp3",
+    encerramento: "falas/98-empresas-divulgar-vaga.mp3" }
+];
+DJCore.ROTEIROS_ORDEM_FALTAVAM.forEach(function (dados) {
+  var descVer = "só para ver e escolher depois: não mexe na "
+    + "programação da rádio";
+  var blocos = [
+    { hora: dados.inicio,
+      nome: "🎙️ Abertura — " + dados.nome, tipo: "fala",
+      fixo: "abertura", url: dados.abertura,
+      desc: "fala de abertura já fixada • " + descVer },
+    { hora: DJCore.horaDeMinutosRoteiro(
+        DJCore.minutosBlocoRoteiro(dados.inicio) + 2),
+      nome: dados.conteudo,
+      tipo: /Música sertaneja/.test(dados.conteudo)
+        ? "musica" : "fala",
+      url: /Música sertaneja/.test(dados.conteudo)
+        ? "musicas/cidade-grande.m4a" : dados.abertura,
+      desc: "já preenchido: pode trocar outro se quiser • "
+        + descVer },
+    { hora: DJCore.horaDeMinutosRoteiro(
+        DJCore.minutosBlocoRoteiro(dados.fim) - 3),
+      nome: "📢 Anúncio do programa — " + dados.nome,
+      tipo: "livre", livreAnuncio: true,
+      desc: "parte do anúncio deste programa: aperta Trocar "
+        + "para ver, ouvir e escolher o anúncio" },
+    { hora: DJCore.horaDeMinutosRoteiro(
+        DJCore.minutosBlocoRoteiro(dados.fim) - 1),
+      nome: "🎙️ Encerramento — " + dados.nome, tipo: "fala",
+      fixo: "encerramento", url: dados.encerramento,
+      desc: "fala de encerramento já fixada • " + descVer }
+  ];
+  if (dados.intervalo) {
+    var minutos = DJCore.minutosBlocoRoteiro(dados.intervalo);
+    blocos.push({ hora: dados.intervalo,
+      nome: "⏸️ Intervalo — " + dados.nome, tipo: "fala",
+      fixo: "intervalo",
+      url: "falas/207-intervalo-pequeno.mp3",
+      desc: "fala de intervalo já fixada" });
+    blocos.push.apply(blocos,
+      DJCore.espacosLivresAposIntervalo(dados.intervalo));
+    blocos.push({ hora: DJCore.horaDeMinutosRoteiro(minutos + 5),
+      nome: "▶️ Volta do intervalo — " + dados.nome,
+      tipo: "fala", fixo: "volta",
+      url: "falas/212-volta-intervalo-continua.mp3",
+      desc: "fala de volta do intervalo já fixada" });
+  }
+  blocos.sort(function (a, b) {
+    return DJCore.minutosBlocoRoteiro(a.hora)
+      - DJCore.minutosBlocoRoteiro(b.hora);
+  });
+  DJCore.ROTEIROS[dados.id] = { nome: dados.nome,
+    icone: dados.icone,
+    horario: dados.inicio + " às " + dados.fim,
+    falasPrograma: dados.falasPrograma, somenteVer: true,
+    blocos: blocos };
+  /* Anúncios na regra atual: supermercado do dia e Inovação
+     podem ir nestes programas; Regina e Bull House continuam
+     só no Receitas Simples. */
+  DJCore.TEMA_ANUNCIO_PROGRAMA[dados.id] = {
+    tema: dados.nome.toLowerCase(),
+    combinam: ["supermercado", "inovacao"] };
+  DJCore.ASSUNTOS_PROGRAMA[dados.id] = {
+    nome: dados.icone + " " + dados.nome + " do programa",
+    icone: dados.icone,
+    assuntos: [dados.conteudo.replace(/^\S+\s/, ""),
+      "Abraço para quem está ouvindo " + dados.nome,
+      "Recado do ouvinte no " + dados.nome,
+      "Música sertaneja no " + dados.nome] };
+  DJCore.ABERTURAS_PROGRAMA[dados.id] = [
+    "Abertura: " + dados.nome,
+    "Abertura: chamando o povo para o " + dados.nome];
+});
+
 /* Piadas originais curtas (pedido do Railso: no Reta Final
    não tinha piada nas opções). Piada nossa, escrita aqui,
    sem copiar Nilton Pinto e Tom Carvalho. Ainda sem áudio
@@ -4974,7 +5252,7 @@ DJCore.manterLigadoAposFalha = function (ligado, desligadoNaMao) {
    DJ_TELA_VERSAO sobe a cada tela publicada (publicar-tela-dj.sh).
    Correção só de tela entra sem APK; mudança nativa de verdade
    (permissão/serviço do aparelho) ainda pede arquivo novo. */
-var DJ_TELA_VERSAO = 14;
+var DJ_TELA_VERSAO = 15;
 var DJ_TELA_DATA = "20/12/2026";
 DJCore.TELA_VERSAO = DJ_TELA_VERSAO;
 DJCore.TELA_DATA = DJ_TELA_DATA;
@@ -7475,7 +7753,9 @@ if (typeof document !== "undefined" && document.getElementById) {
      estava nas falas prontas e aí entra a piada.
      Sem estar ao vivo, toca só
      neste celular, sem entrar na rádio. */
-  var roteiroAberto = null; /* "manha" | "noite" | "curta" */
+  var roteiroAberto = null; /* id do programa em ordem do dia */
+  var parteOrdemDia = 0; /* parte da grade 4 por fileira */
+  var falaEscolhidaIndice = 0; /* fala numerada escolhida */
   var roteiro = { programa: null, indice: -1, tocando: false,
     pausado: false, urlAtual: "", depois: null,
     jeito: "seguido", esperando: false, proximoIndice: -1,
@@ -7525,9 +7805,8 @@ if (typeof document !== "undefined" && document.getElementById) {
   try {
     var guardados = JSON.parse(
       localStorage.getItem("dj-radio-rs-roteiros-editados") || "{}");
-    ["manha", "noite", "curta"].concat(
-      DJCore.OUTROS_ROTEIROS.map(function (o) { return o.id; })
-    ).forEach(function (prog) {
+    DJCore.PROGRAMAS_ORDEM_DIA.map(function (o) { return o.id; })
+      .concat(["curta"]).forEach(function (prog) {
       if (DJCore.roteiroEditadoValido(guardados[prog]))
         roteirosEditados[prog] = guardados[prog];
       /* Cópia separada de cada programa: problema num roteiro
@@ -7601,9 +7880,8 @@ if (typeof document !== "undefined" && document.getElementById) {
      vazios para escolher entram fixados, sem apagar o
      restante da arrumação dele. */
   try {
-    ["manha", "noite", "curta"].concat(
-      DJCore.OUTROS_ROTEIROS.map(function (o) { return o.id; })
-    ).forEach(function (prog) {
+    DJCore.PROGRAMAS_ORDEM_DIA.map(function (o) { return o.id; })
+      .concat(["curta"]).forEach(function (prog) {
       if (!roteirosEditados[prog]) return;
       var preenchido = DJCore.preencherFixosRoteiro(
         prog, roteirosEditados[prog]);
@@ -7685,9 +7963,8 @@ if (typeof document !== "undefined" && document.getElementById) {
     try {
       localStorage.setItem("dj-radio-rs-roteiros-editados",
         JSON.stringify(roteirosEditados));
-      ["manha", "noite", "curta"].concat(
-        DJCore.OUTROS_ROTEIROS.map(function (o) { return o.id; })
-      ).forEach(function (prog) {
+      DJCore.PROGRAMAS_ORDEM_DIA.map(function (o) { return o.id; })
+      .concat(["curta"]).forEach(function (prog) {
         if (roteirosEditados[prog])
           localStorage.setItem("dj-radio-rs-roteiro-editado-" + prog,
             JSON.stringify(roteirosEditados[prog]));
@@ -7802,7 +8079,7 @@ if (typeof document !== "undefined" && document.getElementById) {
       ouvirEscolhaNome = "";
       ouvirAguardandoNativo = null;
       reforcarGanhoLocal();
-      desenharEscolhaTroca();
+      desenharRoteiro();
     }
     function tocarPrevia(url, jaTentouGravada) {
       if (!previa || !url) return false;
@@ -8254,10 +8531,9 @@ if (typeof document !== "undefined" && document.getElementById) {
       ? "Cancelar a troca" : "Fechar";
   }
   function programasTodosRoteiros() {
-    var ids = ["manha", "noite"];
+    var ids = DJCore.PROGRAMAS_ORDEM_DIA.map(
+      function (o) { return o.id; });
     if (DJCore.roteiroCurtaAparece()) ids.push("curta");
-    ids = ids.concat(DJCore.OUTROS_ROTEIROS.map(
-      function (o) { return o.id; }));
     return ids.map(function (id) {
       return { id: id, nome: DJCore.ROTEIROS[id].nome,
         blocos: blocosAtuais(id) };
@@ -8304,18 +8580,53 @@ if (typeof document !== "undefined" && document.getElementById) {
   function desenharOutrosRoteiros() {
     var lista = $("listaOutrosRoteiros");
     if (!lista) return;
-    lista.innerHTML = DJCore.OUTROS_ROTEIROS.map(function (dados) {
-      return '<button type="button" class="pastinha-programa outro" '
-        + 'data-roteiro-outro="' + dados.id + '">'
-        + '<span class="icone-programa" aria-hidden="true">'
-        + dados.icone + "</span>"
-        + '<span><span class="nome-programa">' + escapar(dados.nome)
-        + '</span><span class="desc-programa">Das ' + dados.inicio
-        + " às " + dados.fim + "<br>"
-        + blocosAtuais(dados.id).length
-        + " blocos • só para ver e escolher por enquanto</span></span>"
-        + '<span class="seta" aria-hidden="true">›</span></button>';
-    }).join("");
+    /* Tela 15: programas em ordem do dia, 4 janelinhas por
+       fileira, 8 por parte, horario bem grande. */
+    var programas = DJCore.PROGRAMAS_ORDEM_DIA;
+    var partes = Math.ceil(programas.length / 8);
+    if (parteOrdemDia < 0) parteOrdemDia = 0;
+    if (parteOrdemDia >= partes) parteOrdemDia = partes - 1;
+    var inicio = parteOrdemDia * 8;
+    var pagina = programas.slice(inicio, inicio + 8);
+    var pontos = "";
+    for (var p = 0; p < partes; p++)
+      pontos += '<span class="' + (p === parteOrdemDia ? "aqui" : "")
+        + '"></span>';
+    lista.innerHTML =
+      '<p class="faixa-ordem-dia" style="text-align:left">Parte '
+      + (parteOrdemDia + 1) + " de " + partes
+      + " — toque numa janelinha</p>"
+      + '<div class="pontos-ordem-dia" aria-hidden="true">'
+      + pontos + "</div>"
+      + '<div class="grade-ordem-dia">'
+      + pagina.map(function (dados, i) {
+          return '<button type="button" class="janelinha-programa'
+            + (dados.aoVivo ? " ao-vivo" : "")
+            + '" data-roteiro-outro="' + dados.id + '">'
+            + '<span class="linha-num-hora">'
+            + '<span class="num-ordem">' + (inicio + i + 1)
+            + '</span><span class="hora-ordem">' + dados.hora
+            + "</span></span>"
+            + '<span class="nome-ordem">' + escapar(dados.nome)
+            + "</span>"
+            + '<span class="tipo-ordem">'
+            + (dados.aoVivo ? "AO VIVO" : "gravado") + "</span>"
+            + "</button>";
+        }).join("")
+      + "</div>"
+      + (parteOrdemDia < partes - 1
+          ? '<button type="button" class="btn-ver-proximos" '
+            + 'data-parte-ordem="' + (parteOrdemDia + 1)
+            + '">Ver os próximos ›</button>'
+          : '<button type="button" class="btn-ver-proximos" '
+            + 'data-parte-ordem="0">‹ Voltar ao começo</button>')
+      + (parteOrdemDia > 0
+          ? '<button type="button" class="btn-ver-anteriores" '
+            + 'data-parte-ordem="' + (parteOrdemDia - 1)
+            + '">‹ Ver os anteriores</button>' : "")
+      + '<p class="faixa-ordem-dia">Do ' + pagina[0].hora
+      + " até " + pagina[pagina.length - 1].hora
+      + ", na ordem do dia.</p>";
   }
   function desenharRoteiro() {
     desenharOutrosRoteiros();
@@ -8344,11 +8655,8 @@ if (typeof document !== "undefined" && document.getElementById) {
       avisoVer.classList.toggle("escondido", !dados.somenteVer);
     /* Tela 8 simples: roteiro em ordem, posições numeradas
        do 1 até o fim, abertura primeiro. */
-    $("descRoteiro").textContent = "Seu roteiro, em ordem: 1 até "
-      + blocos.length + " • " + dados.horario
-      + " • 🟥 vermelho fixo, não pode mexer"
-      + " • 🟨 amarelo já tem, pode trocar outro"
-      + " • 🟩 verde livre para escolher";
+    $("descRoteiro").textContent = dados.horario
+      + " — toque numa fala numerada, de 1 até " + blocos.length;
     $("descTelaRoteiro").textContent = dados.nome + " • " + dados.horario;
     var contaFalados = DJCore.contarBlocosFalados(
       roteiroAberto, blocos, blocosFalados);
@@ -8365,69 +8673,108 @@ if (typeof document !== "undefined" && document.getElementById) {
             === verSoAindaNaoFalados); });
     var blocosVisiveis = DJCore.filtrarBlocosFalados(
       roteiroAberto, blocos, blocosFalados, verSoAindaNaoFalados);
-    $("listaRoteiro").innerHTML = (blocosVisiveis.length
-      ? blocosVisiveis.map(function (itemVisivel) {
+    /* Tela 15: falas numeradas em 4 janelinhas por fileira.
+       Ainda vai tocar em cima; ja tocou hoje separado em
+      baixo, em lilas, com o numero da ordem dele. Tocou numa
+       fala, embaixo aparecem Ouvir e Trocar grandes. */
+    if (falaEscolhidaIndice < 0
+        || falaEscolhidaIndice >= blocos.length)
+      falaEscolhidaIndice = 0;
+    function janelinhaFala(itemVisivel) {
       var bloco = itemVisivel.bloco, i = itemVisivel.indice;
       var jaFalado = itemVisivel.jaFalado;
       var travado = DJCore.blocoTravado(bloco);
       var fixo = DJCore.blocoFixoRoteiro(roteiroAberto, bloco);
       var atual = roteiro.tocando && roteiro.programa === roteiroAberto
         && roteiro.indice === i;
-      var acoes = "";
-      if (modoArrumar) {
-        if (fixo) {
-          /* Quadrado vermelho: fixo já com a fala certa, ele
-             não pode mexer, sem Trocar e sem Remover. */
-          acoes = '<span class="acoes-bloco" style="flex-basis:100%">'
-            + '<span class="aviso-fixo">🟥🔒 FIXADO, não troca — '
-            + escapar(DJCore.nomeBlocoFixo(fixo))
-            + " já está fixado, não pode mexer, sem trocar "
-            + "nem remover.</span></span>";
-        } else {
-          acoes = '<span class="acoes-bloco" style="flex-basis:100%">'
-            + (bloco.tipo === "livre"
-                ? '<button type="button" class="escolher-livre" data-trocar-bloco="'
-                  + i + '">Escolher fala, música ou piada para a ' + (i + 1)
-                  + 'ª posição</button>'
-                : '<button type="button" class="trocar" data-trocar-bloco="'
-                  + i + '">Trocar a ' + (i + 1) + 'ª frase</button>')
-            + '<button type="button" class="remover" data-remover-bloco="'
-            + i + '">Remover</button></span>';
-        }
-      }
-      acoes += '<span class="acoes-falado">'
-        + '<button type="button" class="btn-marcar-falado'
-        + (jaFalado ? " desmarcar" : "")
-        + '" data-marcar-falado="' + i + '">'
-        + (jaFalado ? "↩️ Desmarcar: ainda não foi"
-                    : "✅ Marcar: já foi falado")
-        + "</button></span>";
-      return '<div class="bloco-roteiro' + (atual ? " atual" : "")
-        + (jaFalado ? " ja-falado" : "")
-        + (travado ? " travado" : "") + (fixo ? " fixo" : "")
-        + (bloco.tipo === "livre" ? " livre" : "") + '">'
-        + '<span class="num">' + (i + 1) + "</span>"
-        + '<span class="nome-bloco"><span class="hora">' + escapar(bloco.hora)
-        + "</span> " + escapar(bloco.nome)
-        + '<span class="desc-bloco" style="display:block">'
-        + escapar(travado ? "🔒 aguardando permissão — pula sozinho"
-                  : fixo ? bloco.desc + " • 🟥🔒 fixo, não pode mexer"
-                  : bloco.tipo === "livre"
-                    ? bloco.desc + " • 🟩 livre para escolher"
-                    : bloco.desc + " • 🟨 já tem, pode trocar outro")
-                  + "</span>"
-        + '<span class="estado-falado ' + (jaFalado ? "ja" : "ainda")
-        + '">' + (jaFalado ? "✅ já foi falado" : "⏳ ainda não foi")
-        + "</span></span>"
-        + (travado ? '<span class="cadeado">🔒<br>travada</span>'
-                   : atual ? '<span class="cadeado" style="color:#ffd60a">▶️</span>'
-                   : fixo ? '<span class="cadeado">🟥🔒<br>fixo</span>' : "")
-        + acoes
-        + "</div>";
-    }).join("")
-      : '<p class="nenhum-nao-falado">✅ Tudo já foi falado neste '
-        + 'programa. Aperta em Ver todas para ver a lista inteira.</p>');
-    var painel = $("painelRoteiroTocando");
+      var nomeCurto = String(bloco.nome || "")
+        .replace(/^[^A-Za-zÀ-ÿ0-9]+/, "").split(" — ")[0];
+      if (nomeCurto.length > 42)
+        nomeCurto = nomeCurto.slice(0, 42) + "…";
+      var estado = jaFalado ? "já foi / já passou"
+        : travado ? "🔒 aguardando permissão"
+        : fixo ? "Fixa" : bloco.tipo === "livre" ? "Livre"
+        : "ainda vai tocar";
+      return '<button type="button" class="janelinha-fala'
+        + (fixo ? " fixa" : "") + (bloco.tipo === "livre" ? " livre" : "")
+        + (jaFalado ? " ja-tocou" : "")
+        + (i === falaEscolhidaIndice ? " escolhida" : "")
+        + (atual ? " atual" : "")
+        + '" data-escolher-fala="' + i + '">'
+        + '<span class="num-fala">' + (i + 1) + "</span>"
+        + '<span class="hora-fala">' + escapar(bloco.hora) + "</span>"
+        + '<span class="nome-fala">' + escapar(nomeCurto) + "</span>"
+        + '<span class="estado-fala">' + estado + "</span>"
+        + "</button>";
+    }
+    var aindaVai = blocosVisiveis.filter(function (item) {
+      return !item.jaFalado; });
+    var jaTocou = blocosVisiveis.filter(function (item) {
+      return item.jaFalado; });
+    var blocoEscolhido = blocos[falaEscolhidaIndice];
+    var fixoEscolhido = blocoEscolhido
+      ? DJCore.blocoFixoRoteiro(roteiroAberto, blocoEscolhido) : null;
+    var jaEscolhido = blocoEscolhido && DJCore.blocoJaFalado(
+      roteiroAberto, blocoEscolhido, blocosFalados);
+    var itemOuvirEscolhido = blocoEscolhido ? {
+      nome: blocoEscolhido.nome, url: blocoEscolhido.url || "",
+      programa: roteiroAberto,
+      semAudio: !blocoEscolhido.url } : null;
+    var ouvindoEscolhido = itemOuvirEscolhido
+      && ouvirEscolhaChave === DJCore.chaveOuvirItem(
+        itemOuvirEscolhido, falaEscolhidaIndice);
+    $("listaRoteiro").innerHTML =
+      '<h4 class="titulo-falas-grade">Ainda vai tocar</h4>'
+      + '<p class="sub-falas-grade">Toque numa fala numerada. '
+      + "Abertura, intervalo e fechamento são fixos.</p>"
+      + (aindaVai.length
+          ? '<div class="falas-grade4">'
+            + aindaVai.map(janelinhaFala).join("") + "</div>"
+          : '<p class="nenhum-nao-falado">✅ Tudo já foi falado '
+            + "neste programa hoje.</p>")
+      + (jaTocou.length
+          ? '<h4 class="titulo-falas-grade lilas">'
+            + "Já tocou hoje — separado em lilás</h4>"
+            + '<p class="sub-falas-grade">Já foi / já passou. '
+            + "Amanhã volta para cima, para escolher de novo.</p>"
+            + '<div class="falas-grade4">'
+            + jaTocou.map(janelinhaFala).join("") + "</div>"
+          : '<p class="sub-falas-grade" style="margin-top:14px">'
+            + "Já tocou hoje fica em lilás, separado aqui embaixo."
+            + "</p>")
+      + (blocoEscolhido
+          ? '<div class="acoes-fala-escolhida"><h4>Fala '
+            + (falaEscolhidaIndice + 1) + " escolhida: "
+            + escapar(blocoEscolhido.nome) + "</h4>"
+            + "<p>" + escapar(blocoEscolhido.hora) + " • "
+            + escapar(blocoEscolhido.desc || "")
+            + (fixoEscolhido
+                ? " • 🟥🔒 fixa, não troca nem remove" : "")
+            + (jaEscolhido ? " • já tocou hoje, em lilás" : "")
+            + "</p>"
+            + '<div class="botoes-fala-escolhida">'
+            + '<button type="button" class="ouvir-fala" '
+            + 'data-ouvir-fala="' + falaEscolhidaIndice + '">'
+            + (ouvindoEscolhido ? "⏹️ Parar" : "▶ Ouvir")
+            + "</button>"
+            + (fixoEscolhido
+                ? '<button type="button" class="trocar-fala" '
+                  + 'disabled style="opacity:.55">🔒 Fixa</button>'
+                : '<button type="button" class="trocar-fala" '
+                  + 'data-trocar-bloco="' + falaEscolhidaIndice
+                  + '">Trocar</button>')
+            + '<button type="button" class="marcar-fala" '
+            + 'data-marcar-falado="' + falaEscolhidaIndice + '">'
+            + (jaEscolhido ? "↩️ Desmarcar: ainda não foi"
+                           : "✅ Marcar: já tocou hoje")
+            + "</button>"
+            + (modoArrumar && !fixoEscolhido
+                ? '<button type="button" class="remover-fala" '
+                  + 'data-remover-bloco="' + falaEscolhidaIndice
+                  + '">Remover</button>' : "")
+            + "</div></div>"
+          : "");
+    var painel = $("painelRoteiroTocando");    var painel = $("painelRoteiroTocando");
     if (roteiro.tocando && roteiro.programa === roteiroAberto
         && (roteiro.indice >= 0 || roteiro.esperando)) {
       painel.classList.remove("escondido");
@@ -8511,6 +8858,7 @@ if (typeof document !== "undefined" && document.getElementById) {
       return;
     }
     roteiroAberto = programa;
+    falaEscolhidaIndice = 0;
     modoArrumar = false; trocandoIndice = -1; confirmarPadrao = false;
     verSoAindaNaoFalados = false;
     categoriaTroca = null; categoriaLadoAberta = null;
@@ -8531,12 +8879,13 @@ if (typeof document !== "undefined" && document.getElementById) {
   }
   function voltarEscolhaRoteiro() {
     roteiroAberto = null;
+    falaEscolhidaIndice = 0;
     modoArrumar = false; trocandoIndice = -1; confirmarPadrao = false;
     verSoAindaNaoFalados = false;
     categoriaTroca = null; categoriaLadoAberta = null;
     $("conteudoRoteiro").classList.add("escondido");
     $("escolhaRoteiro").classList.remove("escondido");
-    $("descTelaRoteiro").textContent = "Escolha o programa ao vivo";
+    $("descTelaRoteiro").textContent = "Programas em ordem do dia";
     desenharRoteiro();
     window.scrollTo(0, 0);
   }
@@ -8929,6 +9278,13 @@ if (typeof document !== "undefined" && document.getElementById) {
     desenharRoteiro();
   });
   $("listaOutrosRoteiros").addEventListener("click", function (ev) {
+    var btnParte = ev.target.closest("[data-parte-ordem]");
+    if (btnParte) {
+      parteOrdemDia = parseInt(
+        btnParte.getAttribute("data-parte-ordem"), 10) || 0;
+      desenharOutrosRoteiros();
+      return;
+    }
     var btn = ev.target.closest("[data-roteiro-outro]");
     if (btn) abrirRoteiro(btn.getAttribute("data-roteiro-outro"));
   });
@@ -8999,6 +9355,28 @@ if (typeof document !== "undefined" && document.getElementById) {
       });
     });
   $("listaRoteiro").addEventListener("click", function (ev) {
+    var btnEscolher = ev.target.closest("[data-escolher-fala]");
+    if (btnEscolher) {
+      falaEscolhidaIndice = parseInt(
+        btnEscolher.getAttribute("data-escolher-fala"), 10) || 0;
+      desenharRoteiro();
+      return;
+    }
+    var btnOuvirFala = ev.target.closest("[data-ouvir-fala]");
+    if (btnOuvirFala) {
+      var indiceOuvirFala = parseInt(
+        btnOuvirFala.getAttribute("data-ouvir-fala"), 10);
+      var blocoOuvir = blocosAtuais(roteiroAberto)[indiceOuvirFala];
+      if (blocoOuvir) {
+        /* Previa gravada com a voz da amostra 3, so neste
+           celular, sem ir para o ar. */
+        alternarOuvirEscolha({ nome: blocoOuvir.nome,
+          url: blocoOuvir.url || "", programa: roteiroAberto,
+          semAudio: !blocoOuvir.url }, indiceOuvirFala);
+        desenharRoteiro();
+      }
+      return;
+    }
     var btnFalado = ev.target.closest("[data-marcar-falado]");
     if (btnFalado) {
       var indiceFalado = parseInt(
