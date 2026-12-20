@@ -1046,6 +1046,10 @@
     <div class="linha-ao-vivo-roteiro">
       <button type="button" class="btn-ao-vivo-roteiro" id="btnAoVivoRoteiro">🔴 ENTRAR AO VIVO</button>
     </div>
+    <p id="avisoSemAoVivoRoteiro" class="escondido"
+      style="color:#ffd60a;font-weight:900;line-height:1.5">
+      Programa gravado, sem AO VIVO. AO VIVO é só nos seus:
+      Bom Dia Viola e Reta Final da Noite.</p>
     <div id="painelRoteiroTocando" class="roteiro-tocando escondido">
       <div class="rotulo" id="rotuloRoteiroAtual">TOCANDO AGORA</div>
       <div class="nome-atual" id="nomeBlocoAtual"></div>
@@ -3244,7 +3248,12 @@ var DJCore = {
     });
     if (programa === "piadas") (piadas || []).forEach(juntar);
     if (!info.palavras) (musicas || []).forEach(juntar);
+    var piadasOriginais = (programa === "manha"
+        || programa === "noite" || programa === "curta"
+        || programa === "piadas")
+      ? DJCore.opcoesPiadasOriginais() : [];
     var todas = aberturas.concat(audioAbertura).concat(assuntos)
+      .concat(piadasOriginais)
       .concat(DJCore.opcoesFasesPrograma(programa))
       .concat(audioResto);
     return todas.map(function (item, ordem) {
@@ -3539,12 +3548,12 @@ DJCore.OUTROS_ROTEIROS = [
       ["14:23", "❓ Perguntas finais do jogo"]] },
   { id: "frase-bonita", nome: "Frase Bonita", icone: "🌷",
     inicio: "15:38", fim: "15:59", falasPrograma: "manha",
-    intervalos: [],
+    intervalos: [], anuncioHora: "15:54",
     conteudos: [["15:40", "🌷 Frase bonita do dia"],
       ["15:50", "🎻 Música sertaneja"]] },
   { id: "jornal-tarde", nome: "Jornal da tarde", icone: "📰",
     inicio: "16:00", fim: "16:20", falasPrograma: "manha",
-    intervalos: [],
+    intervalos: [], anuncioHora: "16:16",
     conteudos: [["16:02", "📰 Destaques do jornal"],
       ["16:05", "📰 Notícias completas"],
       ["16:14", "⚽ Esportes no final do jornal"]] },
@@ -3663,6 +3672,12 @@ DJCore.montarRoteiroOutroPrograma = function (dados) {
       fixo: "volta", url: fixas.volta,
       desc: "fala de volta do intervalo já fixada" });
   });
+  if (dados.anuncioHora)
+    blocos.push({ hora: dados.anuncioHora,
+      nome: "📢 Anúncio do programa — " + dados.nome,
+      tipo: "livre", livreAnuncio: true,
+      desc: "parte do anúncio deste programa: aperta Trocar "
+        + "para ver, ouvir e escolher o anúncio do tema" });
   var fimMinutos = DJCore.minutosBlocoRoteiro(dados.fim);
   blocos.push({ hora: DJCore.horaDeMinutosRoteiro(fimMinutos - 2),
     nome: "🎙️ Encerramento — " + dados.nome, tipo: "fala",
@@ -3979,6 +3994,214 @@ DJCore.ANUNCIOS_ESCOLHA = [
     url: "falas/281-propaganda-inovacao.mp3",
     programa: "anuncios" }
 ];
+
+/* Anúncios do tema de cada programa (correção do Railso em
+   19/12/2026): na parte do intervalo de cada programa, os
+   anúncios que combinam com aquele programa vêm primeiro,
+   escritos como anúncio daquele tema, para ver, ouvir com o
+   botão Ouvir e trocar. Só anúncio que já existe: lojas que
+   ele pediu (supermercado do dia, NutriMais, Regina Bar do
+   Peixe, Bull House, Arnaldo Meias), Natal Solidário curta,
+   Inovação, Lojinha e Festa Pronta. Não inventa empresa nem
+   preço: supermercado é um por dia e preço só conferido no
+   dia. Quando falta anúncio confirmado daquele tema, aparece
+   escrito que falta, sem inventar. Anúncio já tocado hoje
+   vai para o lado lilás, na mesma lógica dos outros. */
+DJCore.SUPERMERCADO_DO_DIA = {
+  1: "Supermercados BH (segunda)",
+  2: "Supermercados ABC (terça)",
+  3: "Mart Minas (quarta)",
+  4: "Supermercados Paraense (quinta)",
+  5: "Supermercados Rena (sexta)",
+  6: "Supermercados Panelão (sábado)"
+};
+DJCore.diaSemanaBrasilia = function (quando) {
+  var data = quando || new Date();
+  try {
+    var nome = new Intl.DateTimeFormat("en-US", {
+      timeZone: "America/Sao_Paulo", weekday: "short" }).format(data);
+    var mapa = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
+    if (nome in mapa) return mapa[nome];
+  } catch (e) {}
+  return data.getDay();
+};
+DJCore.anuncioSupermercadoDoDia = function (diaSemana, tema) {
+  var dia = typeof diaSemana === "number"
+    ? diaSemana : DJCore.diaSemanaBrasilia();
+  var mercado = DJCore.SUPERMERCADO_DO_DIA[dia];
+  return { nome: (mercado
+        ? "supermercado do dia, " + mercado
+          + " — preço só conferido no dia"
+        : "supermercado do dia — domingo descansa; preço só "
+          + "conferido no dia, sem inventar"),
+    assunto: true, semAudio: true, programa: "anuncios",
+    anuncioTema: true };
+};
+DJCore.ANUNCIOS_EXISTENTES = {
+  nutrimais: { nome: "NutriMais Rações — 101, Recanto, tel. 37 99916-6661",
+    assunto: true, semAudio: true, programa: "anuncios" },
+  regina: { nome: "Regina Bar do Peixe — 219, Recanto da Lagoa, tel. 37 3236-4061",
+    assunto: true, semAudio: true, programa: "anuncios" },
+  bullhouse: { nome: "Bull House — 242, Recanto, WhatsApp 37 99977-1515",
+    assunto: true, semAudio: true, programa: "anuncios" },
+  arnaldo: { nome: "Arnaldo Meias — Rua Benedito Valadares, 43, Centro, tel. 37 3231-5215",
+    assunto: true, semAudio: true, programa: "anuncios" },
+  natal: { nome: "Campanha Natal Solidário (curta)",
+    url: "falas/261-campanha-natal-solidario-curta.mp3",
+    programa: "anuncios" },
+  inovacao: { nome: "Propaganda da Inovação",
+    url: "falas/281-propaganda-inovacao.mp3", programa: "anuncios" },
+  lojinha: { nome: "Lojinha Rádio RS",
+    url: "falas/64-lojinha-radio-rs.mp3", programa: "anuncios" },
+  festa: { nome: "Festa Pronta no Instagram",
+    url: "falas/65-festa-pronta.mp3", programa: "anuncios" },
+  vagas: { nome: "Chamar para o grupo de vagas",
+    url: "falas/97-chamar-grupo-de-vagas.mp3", programa: "anuncios" }
+};
+/* Tema de cada programa e quais anúncios combinam, em ordem:
+   primeiro o que combina com o programa, depois os gerais. */
+DJCore.TEMA_ANUNCIO_PROGRAMA = {
+  "receitas": { tema: "receita/comida/mercado",
+    combinam: ["supermercado", "regina", "bullhouse", "nutrimais"] },
+  "dicas-saude": { tema: "saúde",
+    combinam: ["inovacao"],
+    falta: "farmácia ou clínica de saúde confirmada" },
+  "historia": { tema: "história de Pará de Minas",
+    combinam: [],
+    falta: "anúncio combinando com história de Pará de Minas confirmado" },
+  "dicas-dia": { tema: "dica do dia",
+    combinam: ["supermercado", "arnaldo", "vagas", "inovacao"] },
+  "dicas-casa": { tema: "casa",
+    combinam: ["supermercado", "arnaldo"],
+    falta: "loja de casa ou construção confirmada" },
+  "jornal-manha": { tema: "jornal/emprego",
+    combinam: ["vagas", "inovacao", "supermercado"] },
+  "jornal-tarde": { tema: "jornal/emprego",
+    combinam: ["vagas", "inovacao", "supermercado"] },
+  "piadas": { tema: "alegria/festa",
+    combinam: ["festa", "lojinha"] },
+  "animais": { tema: "animais",
+    combinam: ["nutrimais"],
+    falta: "veterinário ou pet shop confirmado além da NutriMais" },
+  "jogo-perguntas": { tema: "jogo/promoção",
+    combinam: ["lojinha", "festa"] },
+  "frase-bonita": { tema: "frase bonita/festa",
+    combinam: ["festa", "natal"] },
+  "lenda": { tema: "lenda/noite",
+    combinam: [],
+    falta: "anúncio combinando com lenda confirmado" },
+  "adivinhacao": { tema: "adivinhação/jogo",
+    combinam: ["lojinha", "festa"] },
+  "causo": { tema: "causo/comida da roça",
+    combinam: ["regina", "bullhouse", "supermercado"] },
+  "manha": { tema: "manhã/mercado/comida",
+    combinam: ["supermercado", "regina", "bullhouse", "arnaldo",
+      "nutrimais"] },
+  "noite": { tema: "noite/lanche/comida",
+    combinam: ["bullhouse", "regina", "arnaldo", "supermercado"] },
+  "curta": { tema: "noite/lanche/comida",
+    combinam: ["bullhouse", "regina", "arnaldo", "supermercado"] }
+};
+DJCore.anunciosDoPrograma = function (programa, diaSemana) {
+  var info = DJCore.TEMA_ANUNCIO_PROGRAMA[programa]
+    || { tema: "rádio", combinam: [] };
+  var saida = [], vistos = {};
+  function juntar(item, doTema) {
+    if (!item) return;
+    var chave = (item.url || "") + "|" + item.nome;
+    if (vistos[chave]) return;
+    vistos[chave] = true;
+    var copia = {};
+    Object.keys(item).forEach(function (k) { copia[k] = item[k]; });
+    copia.nome = "📢 Anúncio de " + info.tema + ": " + item.nome;
+    copia.anuncioTema = !!doTema;
+    saida.push(copia);
+  }
+  (info.combinam || []).forEach(function (chave) {
+    if (chave === "supermercado")
+      juntar(DJCore.anuncioSupermercadoDoDia(diaSemana, info.tema), true);
+    else juntar(DJCore.ANUNCIOS_EXISTENTES[chave], true);
+  });
+  if (info.falta)
+    saida.push({ nome: "⚠️ Ainda falta " + info.falta
+        + " para este programa — não inventei empresa nem preço",
+      assunto: true, semAudio: true, programa: "anuncios",
+      anuncioTema: true, faltaAnuncio: true });
+  /* Depois, os anúncios gerais que já existem, misturando
+     como ele pediu, sem repetir o que já veio no tema. */
+  ["natal", "inovacao", "lojinha", "festa"].forEach(function (chave) {
+    juntar(DJCore.ANUNCIOS_EXISTENTES[chave], false);
+  });
+  return saida;
+};
+/* Piadas originais curtas (pedido do Railso: no Reta Final
+   não tinha piada nas opções). Piada nossa, escrita aqui,
+   sem copiar Nilton Pinto e Tom Carvalho. Ainda sem áudio
+   gravado: o botão Ouvir lê a piada aqui no celular, e
+   COLOCAR AQUI entra como assunto na posição. */
+DJCore.PIADAS_ORIGINAIS_CURTAS = [
+  { titulo: "O galo pontual",
+    texto: "O galo da vizinha canta todo dia às cinco da manhã. "
+      + "Um dia ele atrasou. O dono perguntou: que foi? "
+      + "E o galo respondeu: hoje eu dei uma cochilada, uai!" },
+  { titulo: "A vaca e o radinho",
+    texto: "A vaca ouviu a Rádio RS no curral e começou a dar "
+      + "mais leite. O fazendeiro perguntou o segredo. "
+      + "Ela disse: música boa deixa a gente feliz, sô!" },
+  { titulo: "O queijo escondido",
+    texto: "O compadre escondeu o queijo da visita atrás do "
+      + "fogão. A visita achou, comeu um pedaço e falou: "
+      + "queijo escondido é o mais gostoso, compadre!" },
+  { titulo: "A galinha no ônibus",
+    texto: "A galinha entrou no ônibus e o motorista falou: "
+      + "aqui galinha não paga passagem. Ela respondeu: "
+      + "então me deixa no ponto da feira, por favor!" },
+  { titulo: "O cachorro carteiro",
+    texto: "O cachorro corria atrás do carteiro todo dia. "
+      + "Um dia o carteiro parou e perguntou: por que você corre? "
+      + "O cachorro abanou o rabo: é só para fazer exercício!" },
+  { titulo: "A mula teimosa",
+    texto: "A mula empacou na porteira e não andava de jeito "
+      + "nenhum. O dono ligou o radinho. A mula ouviu a viola "
+      + "e andou dançando até em casa!" },
+  { titulo: "O papagaio fofoqueiro",
+    texto: "O papagaio repetia tudo que ouvia na casa. "
+      + "A dona falou: hoje não tem fofoca. "
+      + "E o papagaio respondeu: então conta uma nova, uai!" },
+  { titulo: "A chuva e o guarda-chuva",
+    texto: "O menino saiu sem guarda-chuva e a chuva caiu. "
+      + "Ele voltou correndo e falou: mãe, a chuva me achou "
+      + "antes de eu achar o guarda-chuva!" },
+  { titulo: "O peixe grande",
+    texto: "O pescador contou que pegou um peixe enorme. "
+      + "O amigo perguntou: cadê o peixe? "
+      + "Ele respondeu: escapou, mas a história ficou grande!" },
+  { titulo: "A bicicleta cansada",
+    texto: "A bicicleta do compadre fazia barulho em toda subida. "
+      + "Ele falou: ela não está quebrada não, "
+      + "está só reclamando da ladeira!" },
+  { titulo: "O gato no telhado",
+    texto: "O gato subiu no telhado para ver a lua. "
+      + "Desceu correndo quando ouviu a panela. "
+      + "Lua é bonita, mas janta é janta!" },
+  { titulo: "O café da manhã",
+    texto: "O compadre acordou cedo, passou o café e falou: "
+      + "café forte, viola boa e Rádio RS ligada. "
+      + "Agora sim o dia pode começar!" }
+];
+DJCore.opcoesPiadasOriginais = function () {
+  return DJCore.PIADAS_ORIGINAIS_CURTAS.map(function (piada) {
+    return { nome: "😄 Piada original: " + piada.titulo,
+      assunto: true, semAudio: true, piadaOriginal: true,
+      textoOuvir: piada.texto, programa: "piadas" };
+  });
+};
+/* AO VIVO só nos programas dele: Bom Dia Viola e Reta Final
+   da Noite. Nenhum outro programa aparece como ao vivo. */
+DJCore.programaAoVivoDele = function (programa) {
+  return programa === "manha" || programa === "noite"
+    || programa === "curta";
+};
 /* Ordem dos programas na tela dividida: Bom Dia Viola
    primeiro, depois os outros da grade, ate o Reta Final. */
 DJCore.ORDEM_PROGRAMAS_ESCOLHA = ["manha", "receitas",
@@ -4029,6 +4252,11 @@ DJCore.separarEscolhaPorPrograma = function (grupos, falados, hoje) {
    continuam sem trocar (podeTrocarBlocoRoteiro). */
 DJCore.categoriaDaTroca = function (programa, bloco) {
   if (!bloco) return "assunto";
+  /* Espaço livre depois do intervalo é a parte dos anúncios
+     daquele programa: abre só anúncio do tema dele, para
+     ver, ouvir e trocar. */
+  if (bloco.livreAposIntervalo || bloco.livreAnuncio)
+    return "anuncio";
   if (bloco.livrePara === "volta") return "volta";
   if (bloco.livrePara === "intervalo") return "intervalo";
   var categoria = DJCore.categoriaDoBloco(bloco);
@@ -4047,22 +4275,26 @@ DJCore.opcoesTrocaPosicao = function (programa, bloco, falas,
     itens = DJCore.opcoesAssuntoPrograma(programa, falas,
       musicas, piadas);
   } else if (categoria === "anuncio") {
-    /* Anúncios na mesma lógica: empresas aprovadas primeiro,
-       depois os anúncios com áudio que já existem. */
-    itens = (DJCore.ANUNCIOS_ESCOLHA || []).slice();
-    var vistosAnuncio = {};
+    /* Anúncios do tema deste programa primeiro, escritos como
+       anúncio daquele tema; depois os gerais que já existem.
+       Sem inventar empresa nem preço. */
+    itens = DJCore.anunciosDoPrograma(programa);
+    var vistosAnuncio = {}, urlsAnuncio = {};
     itens.forEach(function (item) {
-      vistosAnuncio[(item.url || "") + "|" + item.nome] = true; });
+      vistosAnuncio[(item.url || "") + "|" + item.nome] = true;
+      if (item.url) urlsAnuncio[item.url] = true; });
     DJCore.itensDaCategoria("anuncio", programa, falas,
       musicas, piadas, pedidosItens, mensagens)
       .forEach(function (item) {
         var chave = (item.url || "") + "|" + item.nome;
-        if (!vistosAnuncio[chave]) { vistosAnuncio[chave] = true;
-          itens.push(item); }
+        if (!vistosAnuncio[chave] && !urlsAnuncio[item.url]) {
+          vistosAnuncio[chave] = true; itens.push(item); }
       });
   } else {
     itens = DJCore.itensDaCategoria(categoria, programa, falas,
       musicas, piadas, pedidosItens, mensagens);
+    if (categoria === "piada")
+      itens = DJCore.opcoesPiadasOriginais().concat(itens);
     if (!itens.length)
       itens = DJCore.opcoesAssuntoPrograma(programa, falas,
         musicas, piadas);
@@ -4173,7 +4405,7 @@ DJCore.chaveOuvirItem = function (item, indice) {
     + "|" + String((item && item.nome) || "");
 };
 DJCore.textoOuvirItem = function (item) {
-  return String((item && item.nome) || "")
+  return String((item && (item.textoOuvir || item.nome)) || "")
     .replace(/[\u{1F000}-\u{1FAFF}\u2600-\u27BF\uFE0F]/gu, " ")
     .replace(/\s+/g, " ").trim();
 };
@@ -4592,7 +4824,7 @@ DJCore.manterLigadoAposFalha = function (ligado, desligadoNaMao) {
    DJ_TELA_VERSAO sobe a cada tela publicada (publicar-tela-dj.sh).
    Correção só de tela entra sem APK; mudança nativa de verdade
    (permissão/serviço do aparelho) ainda pede arquivo novo. */
-var DJ_TELA_VERSAO = 9;
+var DJ_TELA_VERSAO = 10;
 var DJ_TELA_DATA = "19/12/2026";
 DJCore.TELA_VERSAO = DJ_TELA_VERSAO;
 DJCore.TELA_DATA = DJ_TELA_DATA;
@@ -7251,8 +7483,25 @@ if (typeof document !== "undefined" && document.getElementById) {
   var chaveEscolhaTroca = "";
   var ouvirEscolhaChave = "";
   function blocosAtuais(programa) {
-    return DJCore.atualizarCampanhaRoteiro(roteirosEditados[programa]
+    var blocos = DJCore.atualizarCampanhaRoteiro(
+      roteirosEditados[programa]
       || DJCore.roteiroPadrao(programa));
+    /* Frase Bonita e Jornal da tarde não têm intervalo:
+       a parte do anúncio entra no roteiro guardado também. */
+    var dadosProg = DJCore.OUTROS_ROTEIROS.filter(function (o) {
+      return o.id === programa; })[0];
+    if (dadosProg && dadosProg.anuncioHora
+        && !blocos.some(function (b) { return b.livreAnuncio; })) {
+      blocos = blocos.concat([{ hora: dadosProg.anuncioHora,
+        nome: "📢 Anúncio do programa — " + dadosProg.nome,
+        tipo: "livre", livreAnuncio: true,
+        desc: "parte do anúncio deste programa: aperta Trocar "
+          + "para ver, ouvir e escolher o anúncio do tema" }])
+        .sort(function (a, b) {
+          return DJCore.minutosBlocoRoteiro(a.hora)
+            - DJCore.minutosBlocoRoteiro(b.hora); });
+    }
+    return blocos;
   }
   function guardarRoteirosEditados() {
     try {
@@ -7479,14 +7728,20 @@ if (typeof document !== "undefined" && document.getElementById) {
     /* Tela 8 simples: explicação curta, pouca coisa por tela.
        Cada programa só com as frases dele, sem misturar. */
     $("descTroca").textContent = bloco
-      ? "Só " + nomeCategoria.toLowerCase()
+      ? (categoria === "anuncio"
+          ? "Anúncios do tema deste programa primeiro, "
+            + "poucos por vez. 🎧 Ouvir toca só neste celular, "
+            + "não vai para o ar. Anúncio já tocado hoje vai "
+            + "para o lado lilás. Preço de supermercado só "
+            + "conferido no dia."
+          : "Só " + nomeCategoria.toLowerCase()
         + ", poucas por vez. A atual está separada no topo, "
         + "marcada ESTÁ AQUI AGORA. Busca pelo nome ou aperta "
         + DJCore.nomeVerMaisOpcoes(roteiroAberto, categoria)
         + ". COLOCAR AQUI entra exatamente na "
         + (trocandoIndice + 1) + "ª posição. 🎧 Ouvir toca "
         + "só neste celular, não vai para o ar. Cada programa "
-        + "só com as frases dele, sem misturar."
+        + "só com as frases dele, sem misturar.")
       : "Só " + nomeCategoria.toLowerCase()
         + ", poucas por vez. Busca pelo nome ou aperta Ver "
         + "mais. Cada programa só com as frases dele, sem "
@@ -7589,7 +7844,21 @@ if (typeof document !== "undefined" && document.getElementById) {
             : item.semAudio ? "•" : "▶")
         + '</span>'
         + '<span class="nome-item">' + escapar(item.nome)
-        + (item.semAudio
+        + (item.faltaAnuncio
+            ? '<span class="desc-bloco" style="display:block">'
+              + "ainda falta anúncio confirmado deste tema: "
+              + "não inventei empresa nem preço</span>"
+            : item.piadaOriginal
+            ? '<span class="desc-bloco" style="display:block">'
+              + "piada original curta, nossa • aperta Ouvir "
+              + "para escutar aqui no celular</span>"
+            : item.anuncioTema
+            ? '<span class="desc-bloco" style="display:block">'
+              + "anúncio do tema deste programa"
+              + (item.semAudio
+                  ? " • aperta Ouvir para escutar aqui no celular"
+                  : "") + "</span>"
+            : item.semAudio
             ? '<span class="desc-bloco" style="display:block">'
               + "assunto do programa • ainda sem áudio pronto: "
               + "aperta Ouvir para escutar o nome aqui no "
@@ -7964,6 +8233,15 @@ if (typeof document !== "undefined" && document.getElementById) {
       painel.classList.add("escondido");
     }
     atualizarBotoesAoVivoRoteiro(enviandoAoVivo);
+    var aoVivoDele = DJCore.programaAoVivoDele(roteiroAberto);
+    ["btnAoVivoRoteiro", "btnAoVivoRoteiroTocando"].forEach(
+      function (id) {
+        var b = $(id);
+        if (b) b.style.display = aoVivoDele ? "" : "none";
+      });
+    var avisoSemAoVivo = $("avisoSemAoVivoRoteiro");
+    if (avisoSemAoVivo)
+      avisoSemAoVivo.classList.toggle("escondido", aoVivoDele);
     desenharLadoRoteiro();
     var btnH = $("btnComecarHorario"), btnS = $("btnComecarSeguido");
     if (btnH) btnH.classList.toggle("escolhido", jeitoRoteiro === "horario");
