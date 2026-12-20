@@ -2759,6 +2759,25 @@ var DJCore = {
       return copia;
     });
   },
+  /* Tela 18 (20/12/2026): Receitas 12 e Saude 11 nao
+     apareciam no celular do Railso mesmo depois de atualizar,
+     porque o roteiro antigo guardado neste celular (8
+     quadradinhos, com anuncio ja escolhido) fica por cima do
+     roteiro novo. Guardado de Receitas/Saude que nao e a
+     ordem exata nova e antigo e sai uma vez so; escolha nova
+     depois disso fica guardada normal. */
+  roteiroGuardadoAntigoReceitasSaude: function (programa, blocos) {
+    if (programa !== "receitas" && programa !== "dicas-saude")
+      return false;
+    if (!DJCore.roteiroEditadoValido(blocos)) return false;
+    var padrao = DJCore.roteiroPadrao(programa);
+    if (!padrao.length || blocos.length !== padrao.length)
+      return true;
+    return blocos.some(function (b, i) {
+      return !b || b.hora !== padrao[i].hora
+        || b.nome !== padrao[i].nome;
+    });
+  },
   /* Padrão antigo da noite (antes da arrumação do Railso):
      espaço livre vazio às 22:48, piada extra às 22:50 e
      nenhum Abraços de hoje. Se o guardado voltou a ser esse
@@ -5304,7 +5323,7 @@ DJCore.manterLigadoAposFalha = function (ligado, desligadoNaMao) {
    DJ_TELA_VERSAO sobe a cada tela publicada (publicar-tela-dj.sh).
    Correção só de tela entra sem APK; mudança nativa de verdade
    (permissão/serviço do aparelho) ainda pede arquivo novo. */
-var DJ_TELA_VERSAO = 17;
+var DJ_TELA_VERSAO = 18;
 var DJ_TELA_DATA = "20/12/2026";
 DJCore.TELA_VERSAO = DJ_TELA_VERSAO;
 DJCore.TELA_DATA = DJ_TELA_DATA;
@@ -7872,6 +7891,27 @@ if (typeof document !== "undefined" && document.getElementById) {
       } catch (e2) {}
     });
   } catch (e) { roteirosEditados = {}; }
+  /* Tela 18: tira uma vez so o roteiro antigo guardado de
+     Receitas (8 quadradinhos) e de Saude, para entrar a
+     ordem exata nova: Receitas 12, Saude 11. Os outros
+     programas e as escolhas novas depois disso nao mudam. */
+  try {
+    if (localStorage.getItem(
+        "dj-radio-rs-receitas-saude-12-11-tela18") !== "1") {
+      ["receitas", "dicas-saude"].forEach(function (prog) {
+        if (DJCore.roteiroGuardadoAntigoReceitasSaude(
+            prog, roteirosEditados[prog])) {
+          delete roteirosEditados[prog];
+          localStorage.removeItem(
+            "dj-radio-rs-roteiro-editado-" + prog);
+        }
+      });
+      localStorage.setItem("dj-radio-rs-roteiros-editados",
+        JSON.stringify(roteirosEditados));
+      localStorage.setItem(
+        "dj-radio-rs-receitas-saude-12-11-tela18", "1");
+    }
+  } catch (e) {}
   /* Restaura a arrumação da noite do Railso se o guardado
      voltou ao padrão antigo (espaço livre vazio às 22:48 e
      piada extra às 22:50). Só a noite; a manhã fica como ele
