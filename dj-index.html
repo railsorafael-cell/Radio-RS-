@@ -7088,7 +7088,7 @@ DJCore.manterLigadoAposFalha = function (ligado, desligadoNaMao) {
    DJ_TELA_VERSAO sobe a cada tela publicada (publicar-tela-dj.sh).
    Correção só de tela entra sem APK; mudança nativa de verdade
    (permissão/serviço do aparelho) ainda pede arquivo novo. */
-var DJ_TELA_VERSAO = 36;
+var DJ_TELA_VERSAO = 37;
 var DJ_TELA_DATA = "21/12/2026";
 DJCore.TELA_VERSAO = DJ_TELA_VERSAO;
 DJCore.TELA_DATA = DJ_TELA_DATA;
@@ -10925,15 +10925,19 @@ if (typeof document !== "undefined" && document.getElementById) {
       painel.classList.add("escondido");
     }
     atualizarBotoesAoVivoRoteiro(enviandoAoVivo);
-    var aoVivoDele = DJCore.programaAoVivoDele(roteiroAberto);
+    /* Tela 37 (Railso 21/12/2026): botao Entrar ao vivo
+       dentro do roteiro de TODOS os programas, tamanho
+       normal, pelo mesmo caminho do ao vivo da tela
+       principal. AO VIVO so aparece com apresentador
+       realmente ao vivo. */
     ["btnAoVivoRoteiro", "btnAoVivoRoteiroTocando"].forEach(
       function (id) {
         var b = $(id);
-        if (b) b.style.display = aoVivoDele ? "" : "none";
+        if (b) b.style.display = "";
       });
     var avisoSemAoVivo = $("avisoSemAoVivoRoteiro");
     if (avisoSemAoVivo)
-      avisoSemAoVivo.classList.toggle("escondido", aoVivoDele);
+      avisoSemAoVivo.classList.add("escondido");
     desenharLadoRoteiro();
     var btnH = $("btnComecarHorario"), btnS = $("btnComecarSeguido");
     if (btnH) btnH.classList.toggle("escolhido", jeitoRoteiro === "horario");
@@ -10976,7 +10980,7 @@ if (typeof document !== "undefined" && document.getElementById) {
       : enviandoAoVivo
       ? "Você está ao vivo: apertando COMEÇAR, o roteiro passa sozinho na ordem certa."
       : "Você ainda não está ao vivo: o roteiro toca só neste celular, para conhecer, e não entra na rádio. "
-        + "Aperta o botão pequeno 🔴 ENTRAR AO VIVO aqui no roteiro para entrar sem sair desta tela.");
+        + "Aperta o botão 🔴 ENTRAR AO VIVO aqui no roteiro para entrar sem sair desta tela.");
     desenharRoteiro();
     window.scrollTo(0, 0);
   }
@@ -11209,7 +11213,7 @@ if (typeof document !== "undefined" && document.getElementById) {
     var onde = enviandoAoVivo
       ? "Roteiro tocando ao vivo, passando sozinho na ordem certa."
       : "Roteiro tocando só neste celular, para conhecer. Não está entrando na rádio. "
-        + "Aperta o botão pequeno 🔴 ENTRAR AO VIVO aqui no roteiro para entrar sem sair desta tela.";
+        + "Aperta o botão 🔴 ENTRAR AO VIVO aqui no roteiro para entrar sem sair desta tela.";
     if (roteiro.jeito !== "horario") {
       avisoRoteiro(onde + " Seguido, um bloco depois do outro.");
       tocarBlocoRoteiro(0);
