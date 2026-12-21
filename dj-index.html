@@ -6486,16 +6486,21 @@ DJCore.opcoesBotaoEscolha = function (programa, bloco, botao,
     falas, musicas, piadas, pedidosItens, mensagens)
     .grupos[0].itens;
   var itens = DJCore.filtrarOpcoesBotao(base, botao || "todas");
-  /* Tela 39: Propaganda da Inovação uma vez só. A mesma fala
-     entrava com o nome simples e de novo como "Anúncio de
-     manhã/mercado/comida: Propaganda da Inovação" (foto do
+  /* Telas 39 e 40: Inovação, Lojinha e Festa Pronta uma
+     vez só cada. A mesma fala entrava com o nome simples e
+     de novo como "Anúncio de manhã/noite…: …" (fotos do
      Railso em 21/12/2026); fica a primeira, a certa. */
-  var viuInovacao = false;
+  var propagandasUmaVez = ["propaganda-inovacao-homem.mp3",
+    "lojinha-radio-rs-homem.mp3", "festa-pronta-homem.mp3"];
+  var jaViuPropaganda = {};
   itens = itens.filter(function (item) {
-    if (String(item.url || "").indexOf(
-        "propaganda-inovacao-homem.mp3") < 0) return true;
-    if (viuInovacao) return false;
-    viuInovacao = true;
+    var url = String(item.url || "");
+    for (var i = 0; i < propagandasUmaVez.length; i++) {
+      if (url.indexOf(propagandasUmaVez[i]) < 0) continue;
+      if (jaViuPropaganda[propagandasUmaVez[i]]) return false;
+      jaViuPropaganda[propagandasUmaVez[i]] = true;
+      return true;
+    }
     return true;
   });
   if (botao === "propagandas") {
@@ -7196,7 +7201,7 @@ DJCore.manterLigadoAposFalha = function (ligado, desligadoNaMao) {
    DJ_TELA_VERSAO sobe a cada tela publicada (publicar-tela-dj.sh).
    Correção só de tela entra sem APK; mudança nativa de verdade
    (permissão/serviço do aparelho) ainda pede arquivo novo. */
-var DJ_TELA_VERSAO = 39;
+var DJ_TELA_VERSAO = 40;
 var DJ_TELA_DATA = "21/12/2026";
 DJCore.TELA_VERSAO = DJ_TELA_VERSAO;
 DJCore.TELA_DATA = DJ_TELA_DATA;
