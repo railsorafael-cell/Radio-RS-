@@ -2460,10 +2460,6 @@ var DJCore = {
       { hora: "06:50", nome: "⏸️ Intervalo do Bom Dia Viola (abertura)", tipo: "fala", fixo: "intervalo", url: "falas/248-roteiro-intervalo-bom-dia-viola-maior.mp3", desc: "pode trocar, sem remover" },
       { hora: "06:55", nome: "📢 Propaganda ou música curtinha", tipo: "anuncio", categoria: "anuncio", livreAposIntervalo: "06:50", url: "musicas/arrependido.m4a", desc: "propaganda que você pode arrumar/trocar" },
       { hora: "07:05", nome: "📢 Propaganda ou música curtinha", tipo: "anuncio", categoria: "anuncio", livreAposIntervalo: "06:50", url: "musicas/apaixonado-por-voce.m4a", desc: "propaganda que você pode arrumar/trocar" },
-      { hora: "07:15", nome: "📢 Propaganda ou música curtinha", tipo: "anuncio", categoria: "anuncio", livreAposIntervalo: "06:50", url: "musicas/ao-lado-de-deus.m4a", desc: "propaganda que você pode arrumar/trocar" },
-      { hora: "07:20", nome: "▶️ Volta do intervalo do Bom Dia Viola", tipo: "fala", fixo: "volta", url: "falas/251-roteiro-volta-intervalo-maior.mp3", desc: "pode trocar, sem remover" },
-      { hora: "07:28", nome: "😄 Piada do Nilton Pinto e Tom Carvalho", tipo: "piada-dupla", url: "piadas/piada-03.mp3", desc: "liberada • chamada antes e aí a piada" },
-      { hora: "07:35", nome: "🎻 Música sertaneja", tipo: "musica", url: "musicas/castelo-de-amor.m4a", desc: "música pronta" },
       { hora: "07:40", nome: "🎙️ Encerramento do Bom Dia Viola", tipo: "fala", fixo: "encerramento", url: "falas/253-roteiro-fechamento-bom-dia-viola-maior.mp3", desc: "pode trocar, sem remover" }
     ]},
     /* Roteiro da noite do jeito que o Railso arrumou e
@@ -3261,6 +3257,24 @@ var DJCore = {
         url: piada.url, piadaHoje: true };
     });
     return { blocos: saida, mudou: mudou };
+  },
+  /* Tela 43 (Railso 21/12/2026): "Tira intervalo de
+     07:15 volta 07:20 intervalo 07:28 e intervalo
+     07:35" no Bom Dia Viola. Ele nao conseguiu tirar
+     na tela, entao sai daqui: os quatro quadradinhos
+     somem do roteiro guardado dele, o resto que ele
+     montou fica intacto e o encerramento das 07:40
+     continua. A marca guardada no celular impede de
+     voltar sozinho; se ele colocar um intervalo novo
+     nesses horarios depois, fica. */
+  tirarQuadradinhosBomDiaViola: function (blocos) {
+    if (!Array.isArray(blocos)) return { blocos: blocos, mudou: false };
+    var tirar = { "07:15": true, "07:20": true,
+      "07:28": true, "07:35": true };
+    var saida = blocos.filter(function (b) {
+      return !(b && tirar[String(b.hora || "")]);
+    });
+    return { blocos: saida, mudou: saida.length !== blocos.length };
   },
   atualizarRoteirosDitados: function (programa, blocos) {
     var ditados = ["jogo-perguntas", "animais", "frase-bonita",
@@ -7238,7 +7252,7 @@ DJCore.manterLigadoAposFalha = function (ligado, desligadoNaMao) {
    DJ_TELA_VERSAO sobe a cada tela publicada (publicar-tela-dj.sh).
    Correção só de tela entra sem APK; mudança nativa de verdade
    (permissão/serviço do aparelho) ainda pede arquivo novo. */
-var DJ_TELA_VERSAO = 42;
+var DJ_TELA_VERSAO = 43;
 var DJ_TELA_DATA = "21/12/2026";
 DJCore.TELA_VERSAO = DJ_TELA_VERSAO;
 DJCore.TELA_DATA = DJ_TELA_DATA;
@@ -9992,6 +10006,26 @@ if (typeof document !== "undefined" && document.getElementById) {
         JSON.stringify(roteirosEditados));
       localStorage.setItem(
         "dj-radio-rs-piadas-hoje-2026-12-21", "1");
+    }
+  } catch (e) {}
+  /* Tela 43: tira os quadradinhos 07:15, volta 07:20,
+     07:28 e 07:35 do Bom Dia Viola guardado neste
+     celular, uma vez so, sem apagar o resto do roteiro
+     que ele montou. Encerramento das 07:40 fica. */
+  try {
+    if (localStorage.getItem(
+        "dj-radio-rs-tirar-bom-dia-viola-0715-0720-0728-0735-tela43")
+        !== "1") {
+      var semQuadradinhos = DJCore.tirarQuadradinhosBomDiaViola(
+        blocosAtuais("manha"));
+      roteirosEditados.manha = semQuadradinhos.blocos;
+      localStorage.setItem("dj-radio-rs-roteiro-editado-manha",
+        JSON.stringify(roteirosEditados.manha));
+      localStorage.setItem("dj-radio-rs-roteiros-editados",
+        JSON.stringify(roteirosEditados));
+      localStorage.setItem(
+        "dj-radio-rs-tirar-bom-dia-viola-0715-0720-0728-0735-tela43",
+        "1");
     }
   } catch (e) {}
   var modoArrumar = false, trocandoIndice = -1, confirmarPadrao = false;
