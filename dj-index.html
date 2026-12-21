@@ -289,7 +289,8 @@
   /* Cores do roteiro (pedido do Railso): quadrado AMARELO
      já tem conteúdo e pode trocar outro; quadrado VERDE é
      espaço livre vazio para ele escolher; quadrado
-     VERMELHO é fixo e ele não pode mexer. Sem azul. */
+     Abertura, intervalo, volta e encerramento ficam no
+      mesmo lugar, sem remover, mas podem trocar. Sem azul. */
   .bloco-roteiro{display:flex;align-items:center;gap:12px;width:100%;text-align:left;
     background:#facc15;color:#111827;border:3px solid #eab308;border-radius:8px;
     padding:12px 14px;margin-top:10px}
@@ -303,9 +304,10 @@
   .bloco-roteiro.livre .desc-bloco{color:#dcfce7}
   .bloco-roteiro.atual{border:3px solid #ffd60a;background:#14532d;color:#fff}
   .bloco-roteiro.travado{opacity:.75;border:2px dashed #b3261e}
-  /* Quadrado vermelho = fixo, ele não pode mexer (pedido do
-     Railso): abertura, intervalo, volta e encerramento bem
-     visíveis em vermelho, sem Trocar nem Remover. */
+  /* Posição do programa (abertura, intervalo, volta e
+     encerramento): fica no mesmo lugar e horário, sem
+     Remover, mas o Trocar funciona (correção do Railso
+     em 20/12/2026). */
   .bloco-roteiro.fixo{background:#7f1d1d;color:#fff;border:3px solid #ef4444;
     border-radius:8px;box-shadow:inset 0 0 0 2px #fecaca}
   .bloco-roteiro.fixo .num{background:#ef4444;color:#fff}
@@ -504,7 +506,7 @@
      o Railso mandou): AZUL CLARO = frase que já foi
      selecionada e já está neste roteiro; VERDE VIVO = frase
      que ainda não foi selecionada neste roteiro. Não muda
-     os blocos do roteiro: vermelho continua fixo, amarelo
+     os blocos do roteiro: amarelo
      pode trocar e verde continua livre. */
   .item-pastinha.ja-no-roteiro{background:#c7eef2;color:#07303a;
     border:3px solid #38b6c9;box-shadow:inset 0 0 0 2px #ffffff}
@@ -742,9 +744,10 @@
     line-height:1.5;font-size:16px}
   .partes-roteiro-gravado li{margin-top:8px;border-radius:10px;
     padding:10px 12px}
-  /* Cores de identificação já usadas no roteiro: vermelho
-     fixo, amarelo já preenchido, verde livre. Lilás por cima
-     quando o horário da parte já passou hoje. */
+  /* Cores de identificação já usadas no roteiro: amarelo
+     já preenchido e pode trocar, verde livre; vermelho só
+     na pausa do programa. Lilás por cima quando o horário
+     da parte já passou hoje. */
   .partes-roteiro-gravado li.parte-fixa{background:#7f1d1d;color:#fff;
     border:3px solid #ef4444;box-shadow:inset 0 0 0 2px #fecaca}
   .partes-roteiro-gravado li.parte-preenchida{background:#facc15;
@@ -762,6 +765,10 @@
     font-weight:900;font-size:14px;border-radius:999px;
     padding:3px 10px;margin-left:6px;line-height:1.3}
   li.ja-passou .selo-fixado{background:#5b2a6e}
+  .selo-trocavel{display:inline-block;background:#12805c;color:#fff;
+    font-weight:900;font-size:14px;border-radius:999px;
+    padding:3px 10px;margin-left:6px;line-height:1.3}
+  li.ja-passou .selo-trocavel{background:#5b2a6e;color:#fff}
   .estado-parte{font-weight:900}
   .btn-colocar-pedido-roteiro{display:block;width:100%;min-height:56px;
     margin-top:10px;border:0;border-radius:14px;background:#ffd60a;
@@ -971,12 +978,13 @@
     uma vez. Apertar só marca que entrou: <b>não liga a transmissão
     deste celular e não toca música aqui</b>. Depois pode
     <b>minimizar ou fechar</b> o DJ, porque quem roda é o servidor.
-    Abertura <b>pode trocar</b> no roteiro. Intervalos e final são <b>fixados, não mudam</b>.
-    A única coisa para colocar aqui é <b>pedido de abraços e
+    Abertura, intervalo, volta e encerramento <b>podem trocar</b>
+    no Roteiro do programa: ficam no mesmo lugar e horário, sem remover.
+    Aqui também dá para colocar <b>pedido de abraços e
     pedidos</b>, no espaço verde de cada roteiro.</p>
     <ul class="legenda-cores-roteiro" aria-label="Legenda de cores dos roteiros">
-      <li><span class="cor cor-vermelho" aria-hidden="true"></span><span><b>Vermelho = fixado, não muda</b> (intervalo e final do programa; abertura pode trocar)</span></li>
-      <li><span class="cor cor-amarelo" aria-hidden="true"></span><span><b>Amarelo = já preenchido/trocável onde aplicável</b> (aqui, a única coisa editável é abraços e pedidos)</span></li>
+      <li><span class="cor cor-amarelo" aria-hidden="true"></span><span><b>Amarelo = já preenchido e pode trocar</b> (abertura, intervalo, volta e encerramento trocam no Roteiro do programa, sem remover)</span></li>
+      <li><span class="cor cor-vermelho" aria-hidden="true"></span><span><b>Vermelho = pausa do programa</b> (só a pausa para a chamada de emprego)</span></li>
       <li><span class="cor cor-verde" aria-hidden="true"></span><span><b>Verde = espaço livre</b> (para colocar pedido de abraços e pedidos)</span></li>
       <li><span class="cor cor-lilas" aria-hidden="true"></span><span><b>Lilás = já passou hoje, precisa trocar/atualizar</b> (música já passada, notícia já passada, anúncio que já passou hoje e pode passar amanhã ou no próximo dia)</span></li>
     </ul>
@@ -984,18 +992,18 @@
     <p class="aviso-entrada-roteiro" id="avisoEntradaRoteiroGravado" role="status"></p>
 
     <article class="cartao-roteiro-gravado" data-roteiro-gravado="madrugada">
-      <h3>1. Histórias</h3>
+      <h3>1. Histórias do Dia</h3>
       <div class="horario-roteiro">🕐 02:01 às 02:59 • segunda a sábado • gravado pelo servidor</div>
       <ol class="partes-roteiro-gravado">
-        <li class="parte-roteiro parte-fixa" data-hora-parte="02:01"><span class="hora-parte">02:01</span> Abertura das Histórias <span class="selo-fixado">🔒 fixado, não muda</span><span class="estado-parte"></span></li>
+        <li class="parte-roteiro parte-preenchida" data-hora-parte="02:01"><span class="hora-parte">02:01</span> Abertura de Histórias do Dia: histórias da cidade de Pará de Minas <span class="selo-trocavel">pode trocar</span><span class="estado-parte"></span></li>
         <li class="parte-roteiro parte-preenchida" data-hora-parte="02:05"><span class="hora-parte">02:05</span> Músicas sertanejas, com fala entre as músicas<span class="estado-parte"></span></li>
         <li class="parte-roteiro parte-livre" data-hora-parte="02:30"><span class="hora-parte">02:30</span> Abraços e pedidos maiores, para quem trabalha na madrugada<span class="estado-parte"></span>
         <button type="button" class="btn-colocar-pedido-roteiro" data-abrir-pedidos-roteiro="madrugada">🤗 Colocar pedido de abraços e pedidos</button></li>
-        <li class="parte-roteiro parte-fixa" data-hora-parte="02:35"><span class="hora-parte">02:35</span> <b>Intervalo:</b> chamada do intervalo → 3 propagandas ou música curtinha → volta do intervalo <span class="selo-fixado">🔒 fixado, não muda</span><span class="estado-parte"></span></li>
+        <li class="parte-roteiro parte-preenchida" data-hora-parte="02:35"><span class="hora-parte">02:35</span> <b>Intervalo:</b> chamada do intervalo → 3 propagandas ou música curtinha → volta do intervalo <span class="selo-trocavel">pode trocar</span><span class="estado-parte"></span></li>
         <li class="parte-roteiro parte-livre" data-hora-parte="02:42"><span class="hora-parte">02:42</span> Mais músicas, com abraços e pedidos maiores<span class="estado-parte"></span>
         <button type="button" class="btn-colocar-pedido-roteiro" data-abrir-pedidos-roteiro="madrugada">🤗 Colocar pedido de abraços e pedidos</button></li>
         <li class="parte-roteiro parte-preenchida" data-hora-parte="02:52"><span class="hora-parte">02:52</span> Músicas finais da madrugada<span class="estado-parte"></span></li>
-        <li class="parte-roteiro parte-fixa" data-hora-parte="02:57"><span class="hora-parte">02:57</span> Encerramento <span class="selo-fixado">🔒 fixado, não muda</span><span class="estado-parte"></span></li>
+        <li class="parte-roteiro parte-preenchida" data-hora-parte="02:57"><span class="hora-parte">02:57</span> Encerramento <span class="selo-trocavel">pode trocar</span><span class="estado-parte"></span></li>
       </ol>
       <p class="estado-roteiro-gravado" id="estadoRoteiroGravado-madrugada" role="status">Conferindo o horário…</p>
       <button type="button" class="btn-entrar-roteiro-gravado" data-entrar-roteiro-gravado="madrugada" disabled>▶️ Entrar no programa</button>
@@ -1005,13 +1013,13 @@
       <h3>2. Manhã com Tonho da Viola</h3>
       <div class="horario-roteiro">🕐 09:28 às 10:20 • segunda a sábado • gravado pelo servidor</div>
       <ol class="partes-roteiro-gravado">
-        <li class="parte-roteiro parte-fixa" data-hora-parte="09:28"><span class="hora-parte">09:28</span> Abertura com Tonho da Viola <span class="selo-fixado">🔒 fixado, não muda</span><span class="estado-parte"></span></li>
+        <li class="parte-roteiro parte-preenchida" data-hora-parte="09:28"><span class="hora-parte">09:28</span> Abertura com Tonho da Viola <span class="selo-trocavel">pode trocar</span><span class="estado-parte"></span></li>
         <li class="parte-roteiro parte-preenchida" data-hora-parte="09:31"><span class="hora-parte">09:31</span> Músicas sertanejas, com fala entre as músicas<span class="estado-parte"></span></li>
         <li class="parte-roteiro parte-livre" data-hora-parte="09:46"><span class="hora-parte">09:46</span> Abraços e pedidos em parte menor, do tamanho que cabe neste horário curto<span class="estado-parte"></span>
         <button type="button" class="btn-colocar-pedido-roteiro" data-abrir-pedidos-roteiro="manha">🤗 Colocar pedido de abraços e pedidos</button></li>
-        <li class="parte-roteiro parte-fixa" data-hora-parte="09:56"><span class="hora-parte">09:56</span> <b>Intervalo:</b> chamada do intervalo → 3 propagandas ou música curtinha → volta do intervalo <span class="selo-fixado">🔒 fixado, não muda</span><span class="estado-parte"></span></li>
+        <li class="parte-roteiro parte-preenchida" data-hora-parte="09:56"><span class="hora-parte">09:56</span> <b>Intervalo:</b> chamada do intervalo → 3 propagandas ou música curtinha → volta do intervalo <span class="selo-trocavel">pode trocar</span><span class="estado-parte"></span></li>
         <li class="parte-roteiro parte-preenchida" data-hora-parte="10:06"><span class="hora-parte">10:06</span> Músicas finais e recado curto<span class="estado-parte"></span></li>
-        <li class="parte-roteiro parte-fixa" data-hora-parte="10:18"><span class="hora-parte">10:18</span> Encerramento <span class="selo-fixado">🔒 fixado, não muda</span><span class="estado-parte"></span></li>
+        <li class="parte-roteiro parte-preenchida" data-hora-parte="10:18"><span class="hora-parte">10:18</span> Encerramento <span class="selo-trocavel">pode trocar</span><span class="estado-parte"></span></li>
       </ol>
       <p class="estado-roteiro-gravado" id="estadoRoteiroGravado-manha" role="status">Conferindo o horário…</p>
       <button type="button" class="btn-entrar-roteiro-gravado" data-entrar-roteiro-gravado="manha" disabled>▶️ Entrar no programa</button>
@@ -1021,15 +1029,15 @@
       <h3>3. Tarde com Chico Sertanejo</h3>
       <div class="horario-roteiro">🕐 16:31 às 17:59 • segunda a sábado • gravado pelo servidor</div>
       <ol class="partes-roteiro-gravado">
-        <li class="parte-roteiro parte-fixa" data-hora-parte="16:31"><span class="hora-parte">16:31</span> Abertura com Chico Sertanejo <span class="selo-fixado">🔒 fixado, não muda</span><span class="estado-parte"></span></li>
+        <li class="parte-roteiro parte-preenchida" data-hora-parte="16:31"><span class="hora-parte">16:31</span> Abertura com Chico Sertanejo <span class="selo-trocavel">pode trocar</span><span class="estado-parte"></span></li>
         <li class="parte-roteiro parte-preenchida" data-hora-parte="16:35"><span class="hora-parte">16:35</span> Músicas sertanejas, com fala entre as músicas<span class="estado-parte"></span></li>
         <li class="parte-roteiro parte-livre" data-hora-parte="16:52"><span class="hora-parte">16:52</span> Abraços e pedidos maiores da tarde<span class="estado-parte"></span>
         <button type="button" class="btn-colocar-pedido-roteiro" data-abrir-pedidos-roteiro="tarde">🤗 Colocar pedido de abraços e pedidos</button></li>
-        <li class="parte-roteiro parte-fixa" data-hora-parte="17:05"><span class="hora-parte">17:05</span> <b>Intervalo:</b> chamada do intervalo → 3 propagandas ou música curtinha → volta do intervalo <span class="selo-fixado">🔒 fixado, não muda</span><span class="estado-parte"></span></li>
+        <li class="parte-roteiro parte-preenchida" data-hora-parte="17:05"><span class="hora-parte">17:05</span> <b>Intervalo:</b> chamada do intervalo → 3 propagandas ou música curtinha → volta do intervalo <span class="selo-trocavel">pode trocar</span><span class="estado-parte"></span></li>
         <li class="parte-roteiro parte-livre" data-hora-parte="17:15"><span class="hora-parte">17:15</span> Mais músicas, com abraços e pedidos maiores<span class="estado-parte"></span>
         <button type="button" class="btn-colocar-pedido-roteiro" data-abrir-pedidos-roteiro="tarde">🤗 Colocar pedido de abraços e pedidos</button></li>
         <li class="parte-roteiro parte-preenchida" data-hora-parte="17:45"><span class="hora-parte">17:45</span> Músicas finais da tarde<span class="estado-parte"></span></li>
-        <li class="parte-roteiro parte-fixa" data-hora-parte="17:57"><span class="hora-parte">17:57</span> Encerramento <span class="selo-fixado">🔒 fixado, não muda</span><span class="estado-parte"></span></li>
+        <li class="parte-roteiro parte-preenchida" data-hora-parte="17:57"><span class="hora-parte">17:57</span> Encerramento <span class="selo-trocavel">pode trocar</span><span class="estado-parte"></span></li>
       </ol>
       <p class="estado-roteiro-gravado" id="estadoRoteiroGravado-tarde" role="status">Conferindo o horário…</p>
       <button type="button" class="btn-entrar-roteiro-gravado" data-entrar-roteiro-gravado="tarde" disabled>▶️ Entrar no programa</button>
@@ -1039,16 +1047,16 @@
       <h3>4. Noite com Zé do Rádio</h3>
       <div class="horario-roteiro">🕐 18:07 às 19:29 e volta 19:37 às 20:00 • segunda a sábado • gravado pelo servidor</div>
       <ol class="partes-roteiro-gravado">
-        <li class="parte-roteiro parte-fixa" data-hora-parte="18:07"><span class="hora-parte">18:07</span> Abertura com Zé do Rádio <span class="selo-fixado">🔒 fixado, não muda</span><span class="estado-parte"></span></li>
+        <li class="parte-roteiro parte-preenchida" data-hora-parte="18:07"><span class="hora-parte">18:07</span> Abertura com Zé do Rádio <span class="selo-trocavel">pode trocar</span><span class="estado-parte"></span></li>
         <li class="parte-roteiro parte-preenchida" data-hora-parte="18:11"><span class="hora-parte">18:11</span> Músicas sertanejas, com fala entre as músicas<span class="estado-parte"></span></li>
         <li class="parte-roteiro parte-livre" data-hora-parte="18:40"><span class="hora-parte">18:40</span> Abraços e pedidos maiores da noite<span class="estado-parte"></span>
         <button type="button" class="btn-colocar-pedido-roteiro" data-abrir-pedidos-roteiro="noite">🤗 Colocar pedido de abraços e pedidos</button></li>
-        <li class="parte-roteiro parte-fixa" data-hora-parte="19:00"><span class="hora-parte">19:00</span> <b>Intervalo:</b> chamada do intervalo → 3 propagandas ou música curtinha → volta do intervalo <span class="selo-fixado">🔒 fixado, não muda</span><span class="estado-parte"></span></li>
+        <li class="parte-roteiro parte-preenchida" data-hora-parte="19:00"><span class="hora-parte">19:00</span> <b>Intervalo:</b> chamada do intervalo → 3 propagandas ou música curtinha → volta do intervalo <span class="selo-trocavel">pode trocar</span><span class="estado-parte"></span></li>
         <li class="parte-roteiro parte-livre" data-hora-parte="19:10"><span class="hora-parte">19:10</span> Mais músicas, com abraços e pedidos<span class="estado-parte"></span>
         <button type="button" class="btn-colocar-pedido-roteiro" data-abrir-pedidos-roteiro="noite">🤗 Colocar pedido de abraços e pedidos</button></li>
         <li class="parte-roteiro parte-fixa" data-hora-parte="19:27"><span class="hora-parte">19:27</span> Pausa do programa, para a chamada de emprego das 19:30 às 19:36 <span class="selo-fixado">🔒 fixado, não muda</span><span class="estado-parte"></span></li>
-        <li class="parte-roteiro parte-fixa" data-hora-parte="19:37"><span class="hora-parte">19:37</span> Volta do programa: músicas e recado curto, sem parte grande de abraços porque o tempo é curto <span class="selo-fixado">🔒 fixado, não muda</span><span class="estado-parte"></span></li>
-        <li class="parte-roteiro parte-fixa" data-hora-parte="19:58"><span class="hora-parte">19:58</span> Encerramento <span class="selo-fixado">🔒 fixado, não muda</span><span class="estado-parte"></span></li>
+        <li class="parte-roteiro parte-preenchida" data-hora-parte="19:37"><span class="hora-parte">19:37</span> Volta do programa: músicas e recado curto, sem parte grande de abraços porque o tempo é curto <span class="selo-trocavel">pode trocar</span><span class="estado-parte"></span></li>
+        <li class="parte-roteiro parte-preenchida" data-hora-parte="19:58"><span class="hora-parte">19:58</span> Encerramento <span class="selo-trocavel">pode trocar</span><span class="estado-parte"></span></li>
       </ol>
       <p class="estado-roteiro-gravado" id="estadoRoteiroGravado-noite" role="status">Conferindo o horário…</p>
       <button type="button" class="btn-entrar-roteiro-gravado" data-entrar-roteiro-gravado="noite" disabled>▶️ Entrar no programa</button>
@@ -1058,23 +1066,23 @@
       <h3>5. Domingo com Tonho da Viola</h3>
       <div class="horario-roteiro">🕐 06:00 às 22:00 • domingo • gravado pelo servidor</div>
       <ol class="partes-roteiro-gravado">
-        <li class="parte-roteiro parte-fixa" data-hora-parte="06:00"><span class="hora-parte">06:00</span> Abertura com Tonho da Viola <span class="selo-fixado">🔒 fixado, não muda</span><span class="estado-parte"></span></li>
+        <li class="parte-roteiro parte-preenchida" data-hora-parte="06:00"><span class="hora-parte">06:00</span> Abertura com Tonho da Viola <span class="selo-trocavel">pode trocar</span><span class="estado-parte"></span></li>
         <li class="parte-roteiro parte-preenchida" data-hora-parte="06:10"><span class="hora-parte">06:10</span> Músicas da manhã, com fala entre as músicas<span class="estado-parte"></span></li>
         <li class="parte-roteiro parte-livre" data-hora-parte="08:00"><span class="hora-parte">08:00</span> Abraços e pedidos maiores da manhã<span class="estado-parte"></span>
         <button type="button" class="btn-colocar-pedido-roteiro" data-abrir-pedidos-roteiro="domingo">🤗 Colocar pedido de abraços e pedidos</button></li>
-        <li class="parte-roteiro parte-fixa" data-hora-parte="09:30"><span class="hora-parte">09:30</span> <b>Intervalo:</b> chamada do intervalo → 3 propagandas ou música curtinha → volta do intervalo <span class="selo-fixado">🔒 fixado, não muda</span><span class="estado-parte"></span></li>
+        <li class="parte-roteiro parte-preenchida" data-hora-parte="09:30"><span class="hora-parte">09:30</span> <b>Intervalo:</b> chamada do intervalo → 3 propagandas ou música curtinha → volta do intervalo <span class="selo-trocavel">pode trocar</span><span class="estado-parte"></span></li>
         <li class="parte-roteiro parte-livre" data-hora-parte="10:00"><span class="hora-parte">10:00</span> Mais músicas, com abraços e pedidos maiores<span class="estado-parte"></span>
         <button type="button" class="btn-colocar-pedido-roteiro" data-abrir-pedidos-roteiro="domingo">🤗 Colocar pedido de abraços e pedidos</button></li>
-        <li class="parte-roteiro parte-fixa" data-hora-parte="12:00"><span class="hora-parte">12:00</span> <b>Intervalo:</b> chamada do intervalo → 3 propagandas ou música curtinha → volta do intervalo <span class="selo-fixado">🔒 fixado, não muda</span><span class="estado-parte"></span></li>
+        <li class="parte-roteiro parte-preenchida" data-hora-parte="12:00"><span class="hora-parte">12:00</span> <b>Intervalo:</b> chamada do intervalo → 3 propagandas ou música curtinha → volta do intervalo <span class="selo-trocavel">pode trocar</span><span class="estado-parte"></span></li>
         <li class="parte-roteiro parte-livre" data-hora-parte="13:00"><span class="hora-parte">13:00</span> Músicas da tarde, com abraços e pedidos maiores<span class="estado-parte"></span>
         <button type="button" class="btn-colocar-pedido-roteiro" data-abrir-pedidos-roteiro="domingo">🤗 Colocar pedido de abraços e pedidos</button></li>
-        <li class="parte-roteiro parte-fixa" data-hora-parte="15:30"><span class="hora-parte">15:30</span> <b>Intervalo:</b> chamada do intervalo → 3 propagandas ou música curtinha → volta do intervalo <span class="selo-fixado">🔒 fixado, não muda</span><span class="estado-parte"></span></li>
+        <li class="parte-roteiro parte-preenchida" data-hora-parte="15:30"><span class="hora-parte">15:30</span> <b>Intervalo:</b> chamada do intervalo → 3 propagandas ou música curtinha → volta do intervalo <span class="selo-trocavel">pode trocar</span><span class="estado-parte"></span></li>
         <li class="parte-roteiro parte-livre" data-hora-parte="16:00"><span class="hora-parte">16:00</span> Mais músicas, com abraços e pedidos maiores<span class="estado-parte"></span>
         <button type="button" class="btn-colocar-pedido-roteiro" data-abrir-pedidos-roteiro="domingo">🤗 Colocar pedido de abraços e pedidos</button></li>
-        <li class="parte-roteiro parte-fixa" data-hora-parte="18:30"><span class="hora-parte">18:30</span> <b>Intervalo:</b> chamada do intervalo → 3 propagandas ou música curtinha → volta do intervalo <span class="selo-fixado">🔒 fixado, não muda</span><span class="estado-parte"></span></li>
+        <li class="parte-roteiro parte-preenchida" data-hora-parte="18:30"><span class="hora-parte">18:30</span> <b>Intervalo:</b> chamada do intervalo → 3 propagandas ou música curtinha → volta do intervalo <span class="selo-trocavel">pode trocar</span><span class="estado-parte"></span></li>
         <li class="parte-roteiro parte-livre" data-hora-parte="19:00"><span class="hora-parte">19:00</span> Músicas da noite, com abraços e pedidos maiores<span class="estado-parte"></span>
         <button type="button" class="btn-colocar-pedido-roteiro" data-abrir-pedidos-roteiro="domingo">🤗 Colocar pedido de abraços e pedidos</button></li>
-        <li class="parte-roteiro parte-fixa" data-hora-parte="21:45"><span class="hora-parte">21:45</span> Encerramento do domingo <span class="selo-fixado">🔒 fixado, não muda</span><span class="estado-parte"></span></li>
+        <li class="parte-roteiro parte-preenchida" data-hora-parte="21:45"><span class="hora-parte">21:45</span> Encerramento do domingo <span class="selo-trocavel">pode trocar</span><span class="estado-parte"></span></li>
       </ol>
       <p class="estado-roteiro-gravado" id="estadoRoteiroGravado-domingo" role="status">Conferindo o horário…</p>
       <button type="button" class="btn-entrar-roteiro-gravado" data-entrar-roteiro-gravado="domingo" disabled>▶️ Entrar no programa</button>
@@ -1462,7 +1470,7 @@
   <section class="cartao pedidos" aria-label="Programa ao vivo com locutor">
     <h2>🎙️ Programa ao vivo com locutor</h2>
     <p>Nos horários de música solta, o locutor fica ao vivo de
-    verdade: <b>02:01 às 02:59</b> nas Histórias,
+    verdade: <b>02:01 às 02:59</b> em Histórias do Dia,
     <b>09:28 às 10:20</b>, <b>16:31 às 17:59</b> e
     <b>18:07 às 20:00</b>, de segunda a sábado, e <b>domingo das
     06:00 às 22:00</b>. Ele toca música, fala entre as músicas e
@@ -1723,8 +1731,8 @@ var FALAS = [
   { nome: "🙏 Oração mais longa da manhã por quem procura trabalho", url: "falas/mensagem-pronta-86.mp3", programa: "manha" },
   { nome: "🙏 Oração mais longa da manhã de proteção no caminho", url: "falas/mensagem-pronta-87.mp3", programa: "manha" },
   { nome: "🙏 Oração mais longa da manhã de agradecimento pelo novo dia", url: "falas/mensagem-pronta-88.mp3", programa: "manha" },
-  { nome: "🛍️ Lojinha Rádio RS", url: "falas/64-lojinha-radio-rs.mp3", programa: "manha" },
-  { nome: "🎉 Festa Pronta no Instagram", url: "falas/65-festa-pronta.mp3", programa: "manha" },
+  { nome: "🛍️ Lojinha Rádio RS", url: "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/lojinha-radio-rs-homem.mp3", programa: "manha" },
+  { nome: "🎉 Festa Pronta no Instagram", url: "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/festa-pronta-homem.mp3", programa: "manha" },
   { nome: "💰 Dica: economizar nas compras", url: "falas/66-dica-economizar-compras.mp3", programa: "manha" },
   { nome: "💰 Dica: compras de fim de ano", url: "falas/67-dica-compras-fim-de-ano.mp3", programa: "manha" },
   { nome: "🤗 Abraço: voltando do trabalho", url: "falas/68-abraco-voltando-trabalho.mp3", programa: "manha" },
@@ -1926,8 +1934,8 @@ var FALAS = [
   { nome: "🙏 Oração mais longa da noite por quem está triste e cansado", url: "falas/mensagem-pronta-92.mp3", programa: "noite" },
   { nome: "🙏 Oração mais longa da noite de agradecimento pelo dia", url: "falas/mensagem-pronta-93.mp3", programa: "noite" },
   { nome: "🙏 Oração mais longa da noite de proteção durante a noite", url: "falas/mensagem-pronta-94.mp3", programa: "noite" },
-  { nome: "🛍️ Lojinha Rádio RS", url: "falas/64-lojinha-radio-rs.mp3", programa: "noite" },
-  { nome: "🎉 Festa Pronta no Instagram", url: "falas/65-festa-pronta.mp3", programa: "noite" },
+  { nome: "🛍️ Lojinha Rádio RS", url: "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/lojinha-radio-rs-homem.mp3", programa: "noite" },
+  { nome: "🎉 Festa Pronta no Instagram", url: "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/festa-pronta-homem.mp3", programa: "noite" },
   { nome: "💰 Dica: economizar nas compras", url: "falas/66-dica-economizar-compras.mp3", programa: "noite" },
   { nome: "💰 Dica: compras de fim de ano", url: "falas/67-dica-compras-fim-de-ano.mp3", programa: "noite" },
   { nome: "🤗 Abraço: voltando do trabalho", url: "falas/68-abraco-voltando-trabalho.mp3", programa: "noite" },
@@ -2081,8 +2089,8 @@ var FALAS = [
   { nome: "🎙️ Até o próximo encontro", url: "falas/48-ate-proximo-encontro.mp3", programa: "noite" },
   { nome: "🎙️ A gente vai ficando por aqui", url: "falas/25-ficar-por-aqui.mp3", programa: "noite" },
   { nome: "🤗 Abraços de hoje: Paixão, Genilda, Geraldo Piu e Ronaldo Maia", url: "falas/280-abracos-de-hoje.mp3", programa: "noite" },
-  { nome: "📣 Propaganda da Inovação", url: "falas/281-propaganda-inovacao.mp3", programa: "manha" },
-  { nome: "📣 Propaganda da Inovação", url: "falas/281-propaganda-inovacao.mp3", programa: "noite" },
+  { nome: "📣 Propaganda da Inovação", url: "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/propaganda-inovacao-homem.mp3", programa: "manha" },
+  { nome: "📣 Propaganda da Inovação", url: "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/propaganda-inovacao-homem.mp3", programa: "noite" },
   { nome: "🏆 Ganhador Geraldo Piu", url: "falas/278-ganhador-geraldo-piu.mp3", programa: "ganhadores" }
 ];
 
@@ -2265,34 +2273,31 @@ var DJCore = {
       { hora: "05:08", nome: "🎻 Música sertaneja", tipo: "musica", url: "musicas/a-forca-do-amor.m4a", desc: "música pronta" },
       { hora: "05:14", nome: "🎻 Música sertaneja", tipo: "musica", url: "musicas/alo-mulherada.m4a", desc: "música pronta" },
       { hora: "05:20", nome: "📣 Pedir recado e música", tipo: "fala", url: "falas/247-roteiro-pedir-recado-manha-maior.mp3", desc: "fala maior" },
-      { hora: "05:26", nome: "➕ ESPAÇO LIVRE", tipo: "livre", desc: "espaço livre para você adicionar uma fala, música ou piada na hora" },
-      { hora: "05:32", nome: "🎻 Música sertaneja", tipo: "musica", url: "musicas/conta-pra-ela.m4a", desc: "música pronta" },
-      { hora: "05:35", nome: "🎻 Música sertaneja", tipo: "musica", url: "musicas/cidade-grande.m4a", desc: "música pronta" },
-      { hora: "05:40", nome: "🎻 Música sertaneja", tipo: "musica", url: "musicas/cheirinho-de-mulher.m4a", desc: "música pronta" },
-      { hora: "05:45", nome: "📣 Pedir recado e música", tipo: "fala", url: "falas/247-roteiro-pedir-recado-manha-maior.mp3", desc: "fala maior" },
-      { hora: "05:52", nome: "➕ ESPAÇO LIVRE", tipo: "livre", desc: "espaço livre para você adicionar uma fala, música ou piada na hora" },
-      { hora: "06:00", nome: "🎻 Música sertaneja", tipo: "musica", url: "musicas/castelo-de-amor.m4a", desc: "música pronta" },
-      { hora: "06:05", nome: "🎄 Campanha Natal Solidário (curta)", tipo: "fala", url: "falas/261-campanha-natal-solidario-curta.mp3", desc: "campanha curta aprovada" },
-      { hora: "06:10", nome: "⏸️ Intervalo do Bom Dia Viola", tipo: "fala", fixo: "intervalo", url: "falas/248-roteiro-intervalo-bom-dia-viola-maior.mp3", desc: "fala maior já fixada" },
-      { hora: "06:11", nome: "➕ ESPAÇO LIVRE", tipo: "livre", livreAposIntervalo: "06:10", desc: "espaço livre depois do intervalo: escolha fala, música ou piada, ou deixa vazio que pula sozinho" },
-      { hora: "06:12", nome: "➕ ESPAÇO LIVRE", tipo: "livre", livreAposIntervalo: "06:10", desc: "espaço livre depois do intervalo: escolha fala, música ou piada, ou deixa vazio que pula sozinho" },
-      { hora: "06:13", nome: "➕ ESPAÇO LIVRE", tipo: "livre", livreAposIntervalo: "06:10", desc: "espaço livre depois do intervalo: escolha fala, música ou piada, ou deixa vazio que pula sozinho" },
-      { hora: "06:15", nome: "▶️ Volta do intervalo do Bom Dia Viola", tipo: "fala", fixo: "volta", url: "falas/251-roteiro-volta-intervalo-maior.mp3", desc: "fala maior já fixada" },
-      { hora: "06:18", nome: "🎙️ Mandar alô e abraço", tipo: "fala", url: "falas/23-mandar-alo-abraco.mp3", desc: "mandar abraço" },
-      { hora: "06:22", nome: "🎻 Música sertaneja", tipo: "musica", url: "musicas/campeao-do-milenio.m4a", desc: "música pronta" },
-      { hora: "06:28", nome: "❓ Verdade ou mentira", tipo: "verdade", programa: "manha", desc: "quadro" },
-      { hora: "06:32", nome: "😄 Piada do Nilton Pinto e Tom Carvalho", tipo: "piada-dupla", url: "piadas/piada-03.mp3", desc: "liberada • chamada antes e aí a piada" },
-      { hora: "06:35", nome: "🙏 Oração pela família", tipo: "fala", url: "falas/250-roteiro-oracao-manha-maior.mp3", desc: "oração" },
-      { hora: "06:40", nome: "🎻 Música sertaneja", tipo: "musica", url: "musicas/barquinha-de-ouro.m4a", desc: "música pronta" },
+      { hora: "05:26", nome: "🌷 Frase Bonita", tipo: "fala", url: "falas/182-pedir-frase-bonita-ouvinte.mp3", desc: "frase bonita: pode mudar de lugar" },
+      { hora: "05:30", nome: "⏸️ Intervalo do Bom Dia Viola (abertura)", tipo: "fala", fixo: "intervalo", url: "falas/248-roteiro-intervalo-bom-dia-viola-maior.mp3", desc: "pode trocar, sem remover" },
+      { hora: "05:32", nome: "🎄 Campanha Natal Solidário (curta)", tipo: "anuncio", categoria: "anuncio", livreAposIntervalo: "05:30", url: "falas/261-campanha-natal-solidario-curta.mp3", desc: "propaganda que você pode arrumar/trocar" },
+      { hora: "05:35", nome: "📢 Propaganda ou música curtinha", tipo: "anuncio", categoria: "anuncio", livreAposIntervalo: "05:30", url: "musicas/cidade-grande.m4a", desc: "propaganda que você pode arrumar/trocar" },
+      { hora: "05:40", nome: "📢 Propaganda ou música curtinha", tipo: "anuncio", categoria: "anuncio", livreAposIntervalo: "05:30", url: "musicas/cheirinho-de-mulher.m4a", desc: "propaganda que você pode arrumar/trocar" },
+      { hora: "05:45", nome: "▶️ Volta do intervalo do Bom Dia Viola", tipo: "fala", fixo: "volta", url: "falas/251-roteiro-volta-intervalo-maior.mp3", desc: "pode trocar, sem remover" },
+      { hora: "05:52", nome: "❓ Verdade ou mentira", tipo: "verdade", programa: "manha", desc: "quadro" },
+      { hora: "06:00", nome: "🙏 Oração: começo", tipo: "fala", fixo: "oracao", oracaoPar: "comeco", url: "falas/250-roteiro-oracao-manha-maior.mp3", desc: "começo da oração: troca junto com o final" },
+      { hora: "06:05", nome: "🙏 Oração: final", tipo: "fala", fixo: "oracao", oracaoPar: "final", url: "falas/250-roteiro-oracao-manha-maior.mp3", desc: "final da mesma oração: troca junto com o começo" },
+      { hora: "06:15", nome: "⏸️ Intervalo do Bom Dia Viola (abertura)", tipo: "fala", fixo: "intervalo", url: "falas/248-roteiro-intervalo-bom-dia-viola-maior.mp3", desc: "pode trocar, sem remover" },
+      { hora: "06:17", nome: "📢 Propaganda ou música curtinha", tipo: "anuncio", categoria: "anuncio", livreAposIntervalo: "06:15", url: "musicas/campeao-do-milenio.m4a", desc: "propaganda que você pode arrumar/trocar" },
+      { hora: "06:20", nome: "📢 Propaganda ou música curtinha", tipo: "anuncio", categoria: "anuncio", livreAposIntervalo: "06:15", url: "musicas/barquinha-de-ouro.m4a", desc: "propaganda que você pode arrumar/trocar" },
+      { hora: "06:25", nome: "📢 Propaganda ou música curtinha", tipo: "anuncio", categoria: "anuncio", livreAposIntervalo: "06:15", url: "musicas/barco-de-papel.m4a", desc: "propaganda que você pode arrumar/trocar" },
+      { hora: "06:32", nome: "▶️ Volta do intervalo do Bom Dia Viola", tipo: "fala", fixo: "volta", url: "falas/251-roteiro-volta-intervalo-maior.mp3", desc: "pode trocar, sem remover" },
+      { hora: "06:35", nome: "🎙️ Mandar alô e abraço", tipo: "fala", url: "falas/23-mandar-alo-abraco.mp3", desc: "mandar abraço" },
+      { hora: "06:40", nome: "🎻 Música sertaneja", tipo: "musica", url: "musicas/aviao-das-nove.m4a", desc: "música pronta" },
       { hora: "06:45", nome: "🛍️ Lojinha Rádio RS", tipo: "fala", url: "falas/252-roteiro-lojinha-maior.mp3", desc: "campanha" },
-      { hora: "06:50", nome: "😄 Piada do Nilton Pinto e Tom Carvalho", tipo: "piada-dupla", url: "piadas/piada-01.mp3", desc: "liberada • chamada antes e aí a piada" },
-      { hora: "06:55", nome: "🎻 Música sertaneja", tipo: "musica", url: "musicas/barco-de-papel.m4a", desc: "música pronta" },
-      { hora: "07:05", nome: "🎻 Música sertaneja", tipo: "musica", url: "musicas/aviao-das-nove.m4a", desc: "música pronta" },
-      { hora: "07:15", nome: "🎻 Música sertaneja", tipo: "musica", url: "musicas/arrependido.m4a", desc: "música pronta" },
-      { hora: "07:20", nome: "➕ ESPAÇO LIVRE", tipo: "livre", desc: "espaço livre para você adicionar uma fala, música ou piada na hora" },
-      { hora: "07:28", nome: "🎻 Música sertaneja", tipo: "musica", url: "musicas/apaixonado-por-voce.m4a", desc: "música pronta" },
-      { hora: "07:35", nome: "🎻 Música sertaneja", tipo: "musica", url: "musicas/ao-lado-de-deus.m4a", desc: "música pronta" },
-      { hora: "07:40", nome: "🎙️ Fechamento maior do programa", tipo: "fala", fixo: "encerramento", url: "falas/253-roteiro-fechamento-bom-dia-viola-maior.mp3", desc: "fala maior" }
+      { hora: "06:50", nome: "⏸️ Intervalo do Bom Dia Viola (abertura)", tipo: "fala", fixo: "intervalo", url: "falas/248-roteiro-intervalo-bom-dia-viola-maior.mp3", desc: "pode trocar, sem remover" },
+      { hora: "06:55", nome: "📢 Propaganda ou música curtinha", tipo: "anuncio", categoria: "anuncio", livreAposIntervalo: "06:50", url: "musicas/arrependido.m4a", desc: "propaganda que você pode arrumar/trocar" },
+      { hora: "07:05", nome: "📢 Propaganda ou música curtinha", tipo: "anuncio", categoria: "anuncio", livreAposIntervalo: "06:50", url: "musicas/apaixonado-por-voce.m4a", desc: "propaganda que você pode arrumar/trocar" },
+      { hora: "07:15", nome: "📢 Propaganda ou música curtinha", tipo: "anuncio", categoria: "anuncio", livreAposIntervalo: "06:50", url: "musicas/ao-lado-de-deus.m4a", desc: "propaganda que você pode arrumar/trocar" },
+      { hora: "07:20", nome: "▶️ Volta do intervalo do Bom Dia Viola", tipo: "fala", fixo: "volta", url: "falas/251-roteiro-volta-intervalo-maior.mp3", desc: "pode trocar, sem remover" },
+      { hora: "07:28", nome: "😄 Piada do Nilton Pinto e Tom Carvalho", tipo: "piada-dupla", url: "piadas/piada-03.mp3", desc: "liberada • chamada antes e aí a piada" },
+      { hora: "07:35", nome: "🎻 Música sertaneja", tipo: "musica", url: "musicas/castelo-de-amor.m4a", desc: "música pronta" },
+      { hora: "07:40", nome: "🎙️ Encerramento do Bom Dia Viola", tipo: "fala", fixo: "encerramento", url: "falas/253-roteiro-fechamento-bom-dia-viola-maior.mp3", desc: "pode trocar, sem remover" }
     ]},
     /* Roteiro da noite do jeito que o Railso arrumou e
        conferiu por fotos em 18/12/2026 às 22:26: esse é o
@@ -2352,18 +2357,16 @@ var DJCore = {
       ? permissaoDupla : DJCore.PERMISSAO_PIADAS_DUPLA;
     return !!(bloco && bloco.tipo === "piada-dupla" && !liberado);
   },
-  /* Blocos fixos (pedido do Railso em 18/12/2026): o começo
-     do programa, os inícios de intervalos, as voltas de
-     intervalos e o final do programa ficam fixos no Bom Dia
-     Viola e no Reta Final da Noite, sem Trocar nem Remover no
-     Arrumar o roteiro. Os outros blocos continuam trocáveis,
-     organizado por tipo. Na manhã, intervalo e volta são
-     espaços livres vazios que ele pediu para escolher: o
-     lugar e o horário ficam fixos, sem Remover, e ele só
-     escolhe o intervalo/volta que entra ali; depois de
-     escolhido, fica fixo de vez. Roteiro já arrumado e
-     guardado no celular, de antes desta versão, também é
-     reconhecido pela hora e pelo áudio/livrePara do padrão. */
+  /* Posições do programa: abertura, intervalo, volta e
+     encerramento ficam no mesmo lugar e horário, sem
+     Remover, mas podem trocar (correções do Railso em
+     20/12/2026: abertura, encerramento e intervalo/volta
+     não ficam fixos). O campo interno continua se chamando
+     "fixo" só para reconhecer a posição e impedir remover;
+     ele NÃO quer dizer que não pode trocar. Roteiro já
+     arrumado e guardado no celular, de antes desta versão,
+     também é reconhecido pela hora e pelo áudio/livrePara
+     do padrão, sem apagar a arrumação nem as marcas dele. */
   blocoFixoRoteiro: function (programa, bloco) {
     if (!bloco) return "";
     if (bloco.fixo) return bloco.fixo;
@@ -2389,24 +2392,77 @@ var DJCore = {
       oracao: "oração",
       encerramento: "final do programa" }[fixo] || "bloco fixo";
   },
-  /* Fixo já vem com a fala certa escolhida e fixada (pedido
-     do Railso): quadrado vermelho, ele não pode mexer, sem
-     Trocar nem Remover. Só os outros blocos ele escolhe. */
+  /* Tela 23 (correções do Railso em 20/12/2026): abertura,
+     intervalo, volta, encerramento e a oração do meio podem
+     trocar em todos os programas. A posição fica no mesmo
+     lugar e horário e não remove (podeRemoverBlocoRoteiro);
+     depois de trocada, pode trocar de novo. */
   podeTrocarBlocoRoteiro: function (programa, bloco) {
-    if (!bloco) return false;
-    /* Correcao do Railso (20/12/2026): abertura NAO fica fixa,
-       pode trocar em todos os programas; a oracao do meio do
-       programa Oracao tambem pode trocar, para as oracoes
-       aparecerem para escolher. Intervalo, volta e
-       encerramento continuam fixos. Abertura e oracao nao
-       removem (podeRemoverBlocoRoteiro), so trocam. */
-    var fixo = DJCore.blocoFixoRoteiro(programa, bloco);
-    if (fixo === "abertura" || fixo === "oracao") return true;
-    return !fixo;
+    return !!bloco;
+  },
+  /* Roteiro guardado de antes pode trazer a descrição antiga
+     dizendo que a fala estava fixada. Na tela nova isso não
+     aparece mais: a posição pode trocar, sem mexer no nome,
+     no áudio, na hora nem nas marcas de já tocou hoje. */
+  limparDescFixadaRoteiro: function (blocos) {
+    return (blocos || []).map(function (bloco) {
+      if (!bloco || typeof bloco.desc !== "string"
+          || !/já fixad|fixado, não muda|fixa, não troca/i
+            .test(bloco.desc)) return bloco;
+      var copia = {};
+      Object.keys(bloco).forEach(function (k) {
+        copia[k] = bloco[k]; });
+      copia.desc = copia.desc
+        .replace(/já fixada/g, "pode trocar")
+        .replace(/já fixado/g, "pode trocar")
+        .replace(/fixado, não muda/g, "pode trocar")
+        .replace(/fixa, não troca nem remove/g,
+          "pode trocar, sem remover");
+      return copia;
+    });
+  },
+  /* Tela 23: Histórias virou Histórias do Dia. Roteiro já
+     montado no celular continua no mesmo lugar, com as
+     marcas dele: só o nome do programa muda e a abertura
+     antiga de boa madrugada troca pela abertura exata de
+     Histórias do Dia, com histórias da cidade de Pará de
+     Minas. O identificador interno continua "historia",
+     para não apagar a arrumação guardada. */
+  atualizarNomeHistoriasDoDia: function (programa, blocos) {
+    if (programa !== "historia") return blocos;
+    return (blocos || []).map(function (bloco) {
+      if (!bloco) return bloco;
+      var nome = String(bloco.nome || "");
+      var aberturaAntiga = bloco.fixo === "abertura"
+        && (/04-boa-madrugada/.test(String(bloco.url || ""))
+          || nome === "🎙️ Abertura — Histórias");
+      var nomeAntigo = /— Histórias$/.test(nome);
+      if (!aberturaAntiga && !nomeAntigo) return bloco;
+      var copia = {};
+      Object.keys(bloco).forEach(function (k) {
+        copia[k] = bloco[k]; });
+      if (aberturaAntiga) {
+        copia.nome = "🎙️ Abertura — Histórias do Dia: "
+          + "histórias da cidade de Pará de Minas";
+        copia.url = "https://railsorafael-cell.github.io/"
+          + "Radio-RS-/dj-falas/exatas/"
+          + "historias-do-dia-abertura.mp3";
+        copia.tipo = "fala";
+        copia.desc = "fala exata: Agora é Histórias do Dia, "
+          + "com histórias da cidade de Pará de Minas, aqui "
+          + "na Rádio RS. Fique com a história do dia • "
+          + "pode trocar • só para ver e escolher depois: "
+          + "não mexe na programação da rádio";
+      } else {
+        copia.nome = nome.replace(/— Histórias$/,
+          "— Histórias do Dia");
+      }
+      return copia;
+    });
   },
   /* Roteiro guardado de antes, com fixo ainda vazio para
      escolher: entra a fala certa do padrão naquele lugar e
-     horário, já fixada. Fixo que ele já tinha preenchido e
+     horário, já preenchida. Posição que ele já tinha preenchido e
      o restante da arrumação dele ficam como ele deixou. */
   preencherFixosRoteiro: function (programa, blocos) {
     var dados = DJCore.ROTEIROS[programa];
@@ -2440,8 +2496,8 @@ var DJCore = {
      "🎻 Música sertaneja" com "música pronta" embaixo, do
      jeito da foto dele, e não o nome de cada música. Ele
      pode trocar por outra música no Trocar organizado por
-     tipo. Vermelho fixo sem mexer, amarelo já tem pode
-     trocar, verde livre. No roteiro guardado, bloco que
+     tipo. Amarelo já tem e pode trocar, verde livre.
+     No roteiro guardado, bloco que
      ficou com o nome da música volta para "Música
      sertaneja" mantendo a mesma música; bloco genérico
      repetido ou sem música da pastinha ganha a música do
@@ -2512,10 +2568,10 @@ var DJCore = {
     return !!bloco && !DJCore.blocoFixoRoteiro(programa, bloco);
   },
   /* Três espaços livres depois de cada intervalo (pedido do
-     Railso em 18/12/2026): depois de cada bloco fixo de
+     Railso em 18/12/2026): depois de cada bloco de
      intervalo e antes da volta do intervalo, três espaços
      livres vazios para ele escolher o que colocar, sem
-     bagunçar os horários dos blocos fixos. Manhã: intervalo
+     bagunçar os horários das posições. Manhã: intervalo
      06:10, livres 06:11, 06:12 e 06:13, volta 06:15. Noite:
      intervalo 23:02, livres 23:03, 23:04 e 23:05, volta
      23:17; intervalo 23:35, livres 23:36, 23:37 e 23:38,
@@ -2781,8 +2837,8 @@ var DJCore = {
      ordem exata nova e antigo e sai uma vez so; escolha nova
      depois disso fica guardada normal. */
   roteiroGuardadoAntigoReceitasSaude: function (programa, blocos) {
-    if (programa !== "receitas" && programa !== "dicas-saude"
-        && programa !== "boa-madrugada")
+    if (["receitas","dicas-saude","boa-madrugada","historia",
+        "dicas-dia","piadas","piadas-tarde"].indexOf(programa) < 0)
       return false;
     if (!DJCore.roteiroEditadoValido(blocos)) return false;
     var padrao = DJCore.roteiroPadrao(programa);
@@ -2907,8 +2963,10 @@ var DJCore = {
     { id: "ganhador", nome: "🏆 Ganhadores" },
     { id: "oracao", nome: "🙏 Oração" },
     { id: "piada", nome: "😄 Piadas" },
+    { id: "abertura", nome: "🎙️ Abertura do programa" },
     { id: "intervalo", nome: "⏸️ Intervalo" },
     { id: "volta", nome: "▶️ Volta do intervalo" },
+    { id: "encerramento", nome: "🎙️ Encerramento do programa" },
     { id: "fala", nome: "🎙️ Outras falas" }
   ],
   nomeCategoriaRoteiro: function (categoria) {
@@ -3104,7 +3162,7 @@ var DJCore = {
         "Mastigar devagar, sem pressa", "Jantar mais cedo quando der"
       ],
       palavras: /saúde|água|remédio|diminuir o sal|caminhar|doença|doar sangue|dengue|escorpião/ },
-    "historia": { nome: "📖 Histórias do programa", icone: "📖",
+    "historia": { nome: "📖 Histórias do Dia", icone: "📖",
       assuntos: [
         "Antiga rodoviária da Praça Torquato de Almeida (1969–2007)", "Câmara Municipal no andar de cima da antiga rodoviária",
         "Novo terminal na Avenida Ovídio de Abreu (2007)", "38 anos de chegadas e partidas na praça",
@@ -3520,12 +3578,14 @@ var DJCore = {
     var saida = (blocos || []).slice();
     if (indice < 0 || indice >= saida.length) return saida;
     var antigo = saida[indice];
-    /* Bloco fixo já preenchido não troca, nem por engano. */
+    /* Posição do programa troca no mesmo lugar; quem
+       impede remover é podeRemoverBlocoRoteiro. */
     if (!DJCore.podeTrocarBlocoRoteiro(programa, antigo)) return saida;
     var novo = DJCore.blocoDeItemEscolhido(item, antigo.hora);
     if (novo) {
-      /* Espaço livre fixo preenchido continua fixo naquele
-         lugar e horário, agora com o intervalo/volta escolhido. */
+      /* A posição continua sendo a mesma naquele lugar e
+         horário, agora com a fala escolhida; pode trocar
+         de novo depois. */
       var fixo = DJCore.blocoFixoRoteiro(programa, antigo);
       if (fixo) novo.fixo = fixo;
       if (antigo.livrePara) novo.livrePara = antigo.livrePara;
@@ -3538,8 +3598,8 @@ var DJCore = {
   removerBlocoRoteiro: function (blocos, indice, programa) {
     var saida = (blocos || []).slice();
     if (indice < 0 || indice >= saida.length) return saida;
-    /* Bloco fixo não remove: começo, intervalo, volta e final
-       ficam sempre no roteiro. */
+    /* Posição do programa não remove: começo, intervalo,
+       volta e final ficam sempre no roteiro, só trocam. */
     if (!DJCore.podeRemoverBlocoRoteiro(programa, saida[indice]))
       return saida;
     saida.splice(indice, 1);
@@ -3673,7 +3733,7 @@ var DJCore = {
    para ele ver e escolher depois, SEM mexer em nada dos
    outros programas por enquanto: horários, pastas e episódios
    do painel continuam do mesmo jeito, nada é trocado no
-   PlayNHost. Começo, intervalo, volta e final fixos quando
+   PlayNHost. Começo, intervalo, volta e final no mesmo lugar, podendo trocar, quando
    faz sentido, três espaços livres depois de cada intervalo
    e o restante ele escolhe no Arrumar o roteiro. Como é só
    para ver/escolher por enquanto, estes roteiros não começam
@@ -3712,17 +3772,17 @@ DJCore.OUTROS_ROTEIROS = [
     inicio: "01:02", fim: "02:00", falasPrograma: "noite", intervalos: ["01:20"],
     blocosExatos: [
       ["01:02", "🎙️ Abertura — Dicas de Saúde (4 dicas)", "abertura"],
-      ["01:04", "❤️ Dica completa 1: cuidar bem dos pés"],
-      ["01:12", "❤️ Dica completa 2: tomar o remédio na hora certa"],
+      ["01:04", "❤️ Primeira dica completa: cuidar bem dos pés"],
+      ["01:12", "❤️ Segunda dica completa: tomar o remédio na hora certa"],
       ["01:20", "⏸️ Abertura do intervalo — Dicas de Saúde", "intervalo"],
       ["01:21", "📢 Anúncio 1 de saúde: vacina em dia", "anuncio"],
       ["01:23", "📢 Anúncio 2 de saúde: beber água", "anuncio"],
       ["01:25", "📢 Anúncio 3 de saúde: procurar o posto de saúde", "anuncio"],
       ["01:27", "▶️ Volta do intervalo — Dicas de Saúde", "volta"],
-      ["01:29", "❤️ Dica completa 1: cuidar dos olhos"],
-      ["01:39", "❤️ Dica completa 2: cuidar da postura ao carregar peso"],
+      ["01:29", "❤️ Terceira dica completa: cuidar dos olhos"],
+      ["01:39", "❤️ Quarta dica completa: cuidar da postura ao carregar peso"],
       ["01:49", "🎙️ Encerramento — Dicas de Saúde", "encerramento"]] },
-  { id: "historia", nome: "Histórias", icone: "📖", inicio: "02:01",
+  { id: "historia", nome: "Histórias do Dia", icone: "📖", inicio: "02:01",
     fim: "02:59", falasPrograma: "noite", intervalos: ["02:30"],
     conteudos: [["02:03", "📖 História do dia"],
       ["02:40", "📖 Continuação da história"],
@@ -3742,12 +3802,13 @@ DJCore.OUTROS_ROTEIROS = [
   { id: "dicas-casa", nome: "Dicas para Casa", icone: "🏠",
     inicio: "04:21", fim: "04:59", falasPrograma: "manha",
     intervalos: ["04:40"],
-    conteudos: [["04:23", "🏠 Dicas para casa do dia"],
-      ["04:48", "🏠 Mais dicas para casa"]] },
+    conteudos: [["04:23", "🏠 Primeira dica para casa"],
+      ["04:48", "🏠 Segunda dica para casa"]] },
   { id: "jornal-manha", nome: "Jornal da Manhã", icone: "📰",
     inicio: "07:51", fim: "08:40", falasPrograma: "manha",
     intervalos: ["08:15"],
-    conteudos: [["07:53", "📰 Destaques do jornal"],
+    conteudos: [["07:52", "🕐 Hora e previsão curta do dia"],
+      ["07:53", "📰 Destaques do jornal"],
       ["07:56", "📰 Notícias completas"],
       ["08:28", "⚽ Esportes no final do jornal"]] },
   { id: "piadas", nome: "Piadas", icone: "😄", inicio: "08:41",
@@ -3756,15 +3817,15 @@ DJCore.OUTROS_ROTEIROS = [
       ["09:08", "😄 Mais piadas"]] },
   { id: "animais", nome: "Animais", icone: "🐶", inicio: "10:21",
     fim: "11:59", falasPrograma: "manha", intervalos: ["11:10"],
-    conteudos: [["10:23", "🐶 Animais do dia"],
-      ["10:50", "🐶 Mais animais e cuidados"],
-      ["11:18", "🐶 Animais: cuidado com cachorro e gato"]] },
+    conteudos: [["10:23", "🐶 Primeira parte: animais do dia"],
+      ["10:50", "🐶 Segunda parte: mais animais e cuidados"],
+      ["11:18", "🐶 Terceira parte: cuidado com cachorro e gato"]] },
   { id: "jogo-perguntas", nome: "Jogo de Perguntas", icone: "❓",
     inicio: "12:08", fim: "15:29", falasPrograma: "manha",
     intervalos: ["13:00", "14:15"],
-    conteudos: [["12:10", "❓ Perguntas do jogo"],
-      ["13:08", "❓ Mais perguntas do jogo"],
-      ["14:23", "❓ Perguntas finais do jogo"]] },
+    conteudos: [["12:10", "❓ Primeira parte das perguntas"],
+      ["13:08", "❓ Segunda parte das perguntas"],
+      ["14:23", "❓ Terceira parte das perguntas"]] },
   { id: "piadas-tarde", nome: "Piadas", icone: "😄", inicio: "15:30",
     fim: "15:44", falasPrograma: "manha", intervalos: [],
     conteudos: [["15:32", "😄 Piadas do programa"],
@@ -3777,33 +3838,33 @@ DJCore.OUTROS_ROTEIROS = [
   { id: "jornal-tarde", nome: "Jornal da Tarde", icone: "📰",
     inicio: "16:00", fim: "16:30", falasPrograma: "manha",
     intervalos: [], anuncioHora: "16:26",
-    conteudos: [["16:02", "📰 Destaques do jornal"],
+    conteudos: [["16:01", "🕐 Hora e previsão curta do dia"],
+      ["16:02", "📰 Destaques do jornal"],
       ["16:05", "📰 Notícias completas"],
       ["16:22", "⚽ Esportes no final do jornal"]] },
   { id: "lenda", nome: "Lenda da Cidade", icone: "🌙", inicio: "20:01",
     fim: "20:59", falasPrograma: "noite", intervalos: ["20:28"],
-    conteudos: [["20:03", "🌙 Lenda do dia"],
-      ["20:36", "🌙 Continuação da lenda"]] },
+    conteudos: [["20:03", "🌙 Primeira parte da lenda"],
+      ["20:36", "🌙 Segunda parte da lenda"]] },
   { id: "adivinhacao", nome: "Adivinhação", icone: "🤔",
     inicio: "21:00", fim: "21:44", falasPrograma: "noite",
     intervalos: ["21:20"],
-    conteudos: [["21:02", "🤔 Adivinhações do dia"],
-      ["21:28", "🤔 Mais adivinhações"]] },
+    conteudos: [["21:02", "🤔 Primeira parte das adivinhações"],
+      ["21:28", "🤔 Segunda parte das adivinhações"]] },
   { id: "causo", nome: "Causo da Roça", icone: "🌾", inicio: "21:45",
     fim: "22:29", falasPrograma: "noite", intervalos: ["22:05"],
-    conteudos: [["21:47", "🌾 Causo do dia"],
-      ["22:13", "🌾 Mais causo"]] }
+    conteudos: [["21:47", "🌾 Primeira parte do causo"],
+      ["22:13", "🌾 Segunda parte do causo"]] }
 ];
 DJCore.horaDeMinutosRoteiro = function (minutos) {
   var total = ((minutos % 1440) + 1440) % 1440;
   return ("0" + Math.floor(total / 60)).slice(-2) + ":"
     + ("0" + total % 60).slice(-2);
 };
-/* Fala certa de cada programa já escolhida e fixada nos
-   blocos fixos (pedido do Railso): abertura pelo horário e
-   pelo programa, intervalo, volta e encerramento com falas
-   que já estão no aplicativo. Quadrado vermelho: ele não
-   pode mexer, sem Trocar nem Remover. */
+/* Fala de cada programa já escolhida nas posições dele:
+   abertura pelo horário e pelo programa, intervalo, volta
+   e encerramento com falas que já estão no aplicativo.
+   Ficam no mesmo lugar, sem Remover, mas podem trocar. */
 DJCore.FALAS_FIXAS_OUTROS = {
   "receitas": { abertura: "falas/181-pedir-receita-ouvinte.mp3",
     intervalo: "falas/209-intervalo-agua-cafe.mp3",
@@ -3815,7 +3876,7 @@ DJCore.FALAS_FIXAS_OUTROS = {
     encerramento: "falas/46-encerrar-por-hoje.mp3" },
   "piadas-tarde": { abertura: "falas/21-agora-hora-das-piadas.mp3",
     encerramento: "falas/48-ate-proximo-encontro.mp3" },
-  "historia": { abertura: "falas/04-boa-madrugada-familia.mp3",
+  "historia": { abertura: "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/historias-do-dia-abertura.mp3",
     intervalo: "falas/208-intervalo-rapidinho.mp3",
     volta: "falas/211-volta-intervalo-obrigado.mp3",
     encerramento: "falas/47-despedida-programacao-segue.mp3" },
@@ -3866,12 +3927,13 @@ DJCore.FALAS_FIXAS_OUTROS = {
 };
 /* Audios EXATOS da programacao (conferencia 20/12/2026):
    Receitas Simples 12 e Dicas de Saude 11, na ordem dos
-   quadradinhos, publicados junto da tela. A abertura nova
-   da Saude falando so as 4 dicas ainda nao tem audio
-   gravado: fica sem audio falso, marcada para gravar. */
+   quadradinhos, publicados junto da tela. Tela 23: Saude
+   com abertura falando as 4 dicas (primeira, segunda,
+   terceira e quarta), terceira/quarta dicas regravadas e
+   encerramento falando quatro cuidados, sem audio falso. */
 DJCore.AUDIOS_EXATOS = {
   "receitas": ["https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/receitas-01-abertura.mp3", "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/receitas-02-receita-completa-1-arroz-de-forno.mp3", "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/receitas-03-receita-completa-2-frango-com-quiabo.mp3", "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/receitas-04-receita-completa-3-tutu-de-feijao.mp3", "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/receitas-05-abertura-intervalo.mp3", "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/receitas-06-anuncio-1-ingrediente-fresco.mp3", "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/receitas-07-anuncio-2-conferir-a-lista.mp3", "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/receitas-08-volta-intervalo.mp3", "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/receitas-09-receita-completa-1-bolo-de-cenoura.mp3", "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/receitas-10-receita-completa-2-salada-de-maionese.mp3", "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/receitas-11-receita-completa-3-farofa-de-natal.mp3", "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/receitas-12-encerramento.mp3"],
-  "dicas-saude": [null, "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/saude-02-dica-completa-1-cuidar-dos-pes.mp3", "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/saude-03-dica-completa-2-remedio-na-hora-certa.mp3", "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/saude-05-abertura-intervalo.mp3", "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/saude-06-anuncio-1-vacina-em-dia.mp3", "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/saude-07-anuncio-2-beber-agua.mp3", "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/saude-anuncio-3-procurar-posto.mp3", "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/saude-08-volta-intervalo.mp3", "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/saude-09-dica-completa-1-cuidar-dos-olhos.mp3", "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/saude-10-dica-completa-2-postura-ao-carregar-peso.mp3", "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/saude-12-encerramento.mp3"]
+  "dicas-saude": ["https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/saude-01-abertura-4-dicas.mp3", "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/saude-02-dica-completa-1-cuidar-dos-pes.mp3", "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/saude-03-dica-completa-2-remedio-na-hora-certa.mp3", "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/saude-05-abertura-intervalo.mp3", "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/saude-06-anuncio-1-vacina-em-dia.mp3", "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/saude-07-anuncio-2-beber-agua.mp3", "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/saude-anuncio-3-procurar-posto.mp3", "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/saude-08-volta-intervalo.mp3", "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/saude-09-terceira-dica-cuidar-dos-olhos.mp3", "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/saude-10-quarta-dica-postura-ao-carregar-peso.mp3", "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/saude-12-encerramento-4-dicas.mp3"]
 };
 DJCore.AUDIOS_EXATOS_DADOS = {};
 DJCore.montarRoteiroOutroPrograma = function (dados) {
@@ -3897,18 +3959,24 @@ DJCore.montarRoteiroOutroPrograma = function (dados) {
             : fixo ? fixas[fixo] : b[2] === "anuncio" ? null
             : "falas/14-continuar-com-a-gente.mp3",
           desc: (semAudioExato
-            ? "abertura falando as 4 dicas: áudio novo ainda falta gravar, sem áudio falso"
+            ? "áudio exato ainda falta gravar, sem áudio falso"
             : exatos ? "áudio exato da programação"
-            : fixo ? "fala já fixada" : b[2] === "anuncio"
+             : fixo ? "fala da posição: pode trocar" : b[2] === "anuncio"
             ? "anúncio do tema: aperta Trocar para escolher"
             : "completa, explicando como faz")
             + " • " + descVer };
       }) };
   }
   var blocos = [{ hora: dados.inicio,
-    nome: "🎙️ Abertura — " + dados.nome, tipo: "fala",
+    nome: dados.id === "historia"
+      ? "🎙️ Abertura — Histórias do Dia: histórias da cidade de Pará de Minas"
+      : "🎙️ Abertura — " + dados.nome, tipo: "fala",
     fixo: "abertura", url: fixas.abertura,
-    desc: "fala de abertura já fixada • " + descVer }];
+    desc: (dados.id === "historia"
+      ? "fala exata: Agora é Histórias do Dia, com histórias "
+        + "da cidade de Pará de Minas, aqui na Rádio RS. "
+        + "Fique com a história do dia • pode trocar"
+      : "fala de abertura: pode trocar") + " • " + descVer }];
   (dados.conteudos || []).forEach(function (conteudo, indice) {
     /* Quadrado amarelo: já tem conteúdo, ele pode trocar outro
        organizado por tipo se quiser. */
@@ -3916,7 +3984,8 @@ DJCore.montarRoteiroOutroPrograma = function (dados) {
     blocos.push({ hora: conteudo[0], nome: conteudo[1],
       tipo: ehMusica ? "musica" : "fala",
       url: ehMusica ? "musicas/cidade-grande.m4a"
-        : (indice === 0 ? fixas.abertura
+        : (indice === 0 && dados.id !== "historia"
+          ? fixas.abertura
           : "falas/14-continuar-com-a-gente.mp3"),
       desc: "já preenchido no quadrado amarelo: pode trocar outro "
         + "se quiser • " + descVer });
@@ -3926,13 +3995,13 @@ DJCore.montarRoteiroOutroPrograma = function (dados) {
     blocos.push({ hora: horaIntervalo,
       nome: "⏸️ Intervalo — " + dados.nome, tipo: "fala",
       fixo: "intervalo", url: fixas.intervalo,
-      desc: "fala de intervalo já fixada" });
+      desc: "fala de intervalo: pode trocar" });
     blocos.push.apply(blocos,
       DJCore.espacosLivresAposIntervalo(horaIntervalo));
     blocos.push({ hora: DJCore.horaDeMinutosRoteiro(minutos + 5),
       nome: "▶️ Volta do intervalo — " + dados.nome, tipo: "fala",
       fixo: "volta", url: fixas.volta,
-      desc: "fala de volta do intervalo já fixada" });
+      desc: "fala de volta do intervalo: pode trocar" });
   });
   if (dados.anuncioHora)
     blocos.push({ hora: dados.anuncioHora,
@@ -3944,7 +4013,7 @@ DJCore.montarRoteiroOutroPrograma = function (dados) {
   blocos.push({ hora: DJCore.horaDeMinutosRoteiro(fimMinutos - 2),
     nome: "🎙️ Encerramento — " + dados.nome, tipo: "fala",
     fixo: "encerramento", url: fixas.encerramento,
-    desc: "fala de encerramento já fixada • " + descVer });
+    desc: "fala de encerramento: pode trocar • " + descVer });
   blocos.sort(function (a, b) {
     return DJCore.minutosBlocoRoteiro(a.hora)
       - DJCore.minutosBlocoRoteiro(b.hora);
@@ -3957,6 +4026,92 @@ DJCore.montarRoteiroOutroPrograma = function (dados) {
 DJCore.OUTROS_ROTEIROS.forEach(function (dados) {
   DJCore.ROTEIROS[dados.id] = DJCore.montarRoteiroOutroPrograma(dados);
 });
+/* Tela 23: modelos ditados pelo Railso. */
+DJCore.MODELOS_TELA23 = {
+  "historia": [
+    ["02:01","🎙️ Abertura — Histórias do Dia: histórias da cidade de Pará de Minas","abertura","https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/historias-do-dia-abertura.mp3","Agora é Histórias do Dia, com quatro histórias da cidade de Pará de Minas, aqui na Rádio RS. Fique com a primeira história."],
+    ["02:03","📖 Primeira história completa de Pará de Minas","","","história completa, início, meio e fim — sem áudio falso, falta gravar"],
+    ["02:15","📖 Segunda história completa de Pará de Minas","","","história completa, início, meio e fim — sem áudio falso, falta gravar"],
+    ["02:27","⏸️ Abertura do intervalo — Histórias do Dia","intervalo","","pode trocar, sem remover — sem áudio falso"],
+    ["02:28","📢 Anúncio: Propaganda da Inovação","anuncio","https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/propaganda-inovacao-homem.mp3","voz de homem locutor"],
+    ["02:30","📢 Anúncio: Campanha Natal Solidário curta","anuncio","falas/261-campanha-natal-solidario-curta.mp3","campanha curta"],
+    ["02:32","📢 Anúncio: Propaganda de supermercado do dia","anuncio","","preços só frescos, conferidos no dia e aprovados"],
+    ["02:34","▶️ Volta do intervalo — Histórias do Dia","volta","","pode trocar, sem remover — sem áudio falso"],
+    ["02:36","📖 Terceira história completa de Pará de Minas","","","história completa, início, meio e fim — sem áudio falso, falta gravar"],
+    ["02:47","📖 Quarta história completa de Pará de Minas","","","história completa, início, meio e fim — sem áudio falso, falta gravar"],
+    ["02:57","🎙️ Encerramento — Histórias do Dia","encerramento","","pode trocar, sem remover — sem áudio falso"]],
+  "dicas-dia": [
+    ["03:00","🎙️ Abertura — Dicas do Dia","abertura","","falando o nome das 6 dicas do dia — sem áudio falso, falta gravar"],
+    ["03:03","💡 Primeira dica completa","","","sem áudio falso, falta gravar"],
+    ["03:13","💡 Segunda dica completa","","","sem áudio falso, falta gravar"],
+    ["03:23","💡 Terceira dica completa","","","sem áudio falso, falta gravar"],
+    ["03:33","⏸️ Abertura do intervalo — Dicas do Dia","intervalo","","pode trocar, sem remover — sem áudio falso"],
+    ["03:34","📢 Anúncio 1 de Dicas do Dia","anuncio","","anúncio do tema, fácil de trocar"],
+    ["03:36","📢 Anúncio 2 de Dicas do Dia","anuncio","","anúncio do tema, fácil de trocar"],
+    ["03:38","▶️ Volta do intervalo — Dicas do Dia","volta","","pode trocar, sem remover — sem áudio falso"],
+    ["03:40","💡 Quarta dica completa","","","sem áudio falso, falta gravar"],
+    ["03:52","💡 Quinta dica completa","","","sem áudio falso, falta gravar"],
+    ["04:04","💡 Sexta dica completa","","","sem áudio falso, falta gravar"],
+    ["04:16","🎙️ Encerramento — Dicas do Dia","encerramento","","pode trocar, sem remover — sem áudio falso"]],
+  "piadas": [
+    ["08:41","🎙️ Abertura — Piadas","abertura","","pode trocar, sem remover — sem áudio falso"],
+    ["08:43","😄 Primeira piada","","piadas/piada-01.mp3","Nilton Pinto e Tom Carvalho, chamada antes"],
+    ["08:50","😄 Segunda piada","","piadas/piada-02.mp3","Nilton Pinto e Tom Carvalho, chamada antes"],
+    ["08:57","⏸️ Abertura do intervalo — Piadas","intervalo","","pode trocar, sem remover — sem áudio falso"],
+    ["08:58","📢 Propaganda","anuncio","","fácil de trocar"],
+    ["09:00","📢 Propaganda","anuncio","","fácil de trocar"],
+    ["09:02","📢 Propaganda","anuncio","","fácil de trocar"],
+    ["09:04","▶️ Volta do intervalo — Piadas","volta","","pode trocar, sem remover — sem áudio falso"],
+    ["09:06","😄 Terceira piada","","piadas/piada-03.mp3","Nilton Pinto e Tom Carvalho, chamada antes"],
+    ["09:12","😄 Quarta piada","","piadas/piada-04.mp3","Nilton Pinto e Tom Carvalho, chamada antes"],
+    ["09:18","🎙️ Encerramento — Piadas","encerramento","","pode trocar, sem remover — sem áudio falso"]],
+  "piadas-tarde": [
+    ["15:30","🎙️ Abertura — Piadas","abertura","","pode trocar, sem remover — sem áudio falso"],
+    ["15:31","😄 Primeira piada","","piadas/piada-05.mp3","Nilton Pinto e Tom Carvalho, chamada antes"],
+    ["15:34","😄 Segunda piada","","piadas/piada-06.mp3","Nilton Pinto e Tom Carvalho, chamada antes"],
+    ["15:36","⏸️ Abertura do intervalo — Piadas","intervalo","","pode trocar, sem remover — sem áudio falso"],
+    ["15:37","📢 Propaganda","anuncio","","fácil de trocar"],
+    ["15:38","📢 Propaganda","anuncio","","fácil de trocar"],
+    ["15:39","📢 Propaganda","anuncio","","fácil de trocar"],
+    ["15:40","▶️ Volta do intervalo — Piadas","volta","","pode trocar, sem remover — sem áudio falso"],
+    ["15:41","😄 Terceira piada","","piadas/piada-07.mp3","Nilton Pinto e Tom Carvalho, chamada antes"],
+    ["15:42","😄 Quarta piada","","piadas/piada-08.mp3","Nilton Pinto e Tom Carvalho, chamada antes"],
+    ["15:43","🎙️ Encerramento — Piadas","encerramento","","pode trocar, sem remover — sem áudio falso"]]
+};
+Object.keys(DJCore.MODELOS_TELA23).forEach(function (id) {
+  if (!DJCore.ROTEIROS[id]) return;
+  DJCore.ROTEIROS[id].blocos = DJCore.MODELOS_TELA23[id].map(function (b) {
+    var bloco = { hora: b[0], nome: b[1], tipo: !b[3] ? "assunto"
+        : b[2] === "anuncio" ? "anuncio"
+        : /piada/.test(b[1]) ? "piada-dupla" : "fala",
+      desc: b[4] };
+    if (b[2] && b[2] !== "anuncio") bloco.fixo = b[2];
+    if (b[2] === "anuncio") { bloco.categoria = "anuncio"; bloco.livreAposIntervalo = id === "historia" ? "02:27" : id === "dicas-dia" ? "03:33" : id === "piadas" ? "08:57" : "15:36"; }
+    if (b[3]) bloco.url = b[3];
+    return bloco;
+  });
+});
+/* Mudar de lugar: troca o conteudo de dois quadradinhos,
+   mantendo hora e posicao de abertura/intervalo/volta/
+   encerramento. */
+DJCore.moverBlocoRoteiro = function (programa, blocos, de, para) {
+  if (!Array.isArray(blocos) || de === para
+      || !blocos[de] || !blocos[para]) return blocos;
+  if (DJCore.blocoFixoRoteiro(programa, blocos[de])
+      || DJCore.blocoFixoRoteiro(programa, blocos[para]))
+    return blocos;
+  var copia = blocos.map(function (b) {
+    var c = {}; Object.keys(b).forEach(function (k) { c[k] = b[k]; });
+    return c; });
+  var horaDe = copia[de].hora, horaPara = copia[para].hora;
+  var temp = copia[de]; copia[de] = copia[para]; copia[para] = temp;
+  copia[de].hora = horaDe; copia[para].hora = horaPara;
+  return copia;
+};
+DJCore.OPCAO_RECADO = { nome: "📣 Como mandar recado — em cima da música",
+  url: "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/como-mandar-recado-homem.mp3",
+  texto: "Quer mandar seu recado para a Rádio RS? No aplicativo da Rádio RS, aperte em Pedir música, Mandar abraço ou Gravar áudio. Escreva seu nome e seu bairro, mande seu recado e participe com a gente." };
+
 /* Já foi falado / ainda não foi (pedido do Railso): vale para
    TODOS os programas da lista completa — Bom Dia Viola, Reta
    Final da Noite e os outros programas da grade, inclusive
@@ -4253,12 +4408,12 @@ DJCore.ANUNCIOS_ESCOLHA = [
     url: "falas/261-campanha-natal-solidario-curta.mp3",
     programa: "anuncios" },
   { nome: "📣 Propaganda da Inovação",
-    url: "falas/281-propaganda-inovacao.mp3",
+    url: "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/propaganda-inovacao-homem.mp3",
     programa: "anuncios" },
   { nome: "🛍️ Lojinha Rádio RS",
-    url: "falas/64-lojinha-radio-rs.mp3", programa: "anuncios" },
+    url: "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/lojinha-radio-rs-homem.mp3", programa: "anuncios" },
   { nome: "🎉 Festa Pronta no Instagram",
-    url: "falas/65-festa-pronta.mp3", programa: "anuncios" },
+    url: "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/festa-pronta-homem.mp3", programa: "anuncios" },
   { nome: "💼 Chamar para o grupo de vagas",
     url: "falas/97-chamar-grupo-de-vagas.mp3",
     programa: "anuncios" }
@@ -4338,11 +4493,11 @@ DJCore.ANUNCIOS_EXISTENTES = {
     url: "falas/261-campanha-natal-solidario-curta.mp3",
     programa: "anuncios" },
   inovacao: { nome: "Propaganda da Inovação",
-    url: "falas/281-propaganda-inovacao.mp3", programa: "anuncios" },
+    url: "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/propaganda-inovacao-homem.mp3", programa: "anuncios" },
   lojinha: { nome: "Lojinha Rádio RS",
-    url: "falas/64-lojinha-radio-rs.mp3", programa: "anuncios" },
+    url: "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/lojinha-radio-rs-homem.mp3", programa: "anuncios" },
   festa: { nome: "Festa Pronta no Instagram",
-    url: "falas/65-festa-pronta.mp3", programa: "anuncios" },
+    url: "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/festa-pronta-homem.mp3", programa: "anuncios" },
   vagas: { nome: "Chamar para o grupo de vagas",
     url: "falas/97-chamar-grupo-de-vagas.mp3", programa: "anuncios" }
 };
@@ -4356,9 +4511,9 @@ DJCore.TEMA_ANUNCIO_PROGRAMA = {
   "dicas-saude": { tema: "saúde",
     combinam: ["inovacao", "supermercado"],
     falta: "farmácia ou clínica de saúde confirmada" },
-  "historia": { tema: "histórias",
+  "historia": { tema: "Histórias do Dia",
     combinam: ["supermercado"],
-    falta: "anúncio combinando com histórias confirmado" },
+    falta: "anúncio combinando com Histórias do Dia confirmado" },
   "dicas-dia": { tema: "dica do dia",
     combinam: ["arnaldo", "vagas", "inovacao", "supermercado"] },
   "dicas-casa": { tema: "casa",
@@ -4442,7 +4597,7 @@ DJCore.PROGRAMAS_ORDEM_DIA = [
   { id: "boa-madrugada", hora: "00:01", nome: "Oração" },
   { id: "receitas", hora: "00:07", nome: "Receitas Simples" },
   { id: "dicas-saude", hora: "01:02", nome: "Dicas de Saúde" },
-  { id: "historia", hora: "02:01", nome: "Histórias" },
+  { id: "historia", hora: "02:01", nome: "Histórias do Dia" },
   { id: "dicas-dia", hora: "03:00", nome: "Dicas do Dia" },
   { id: "dicas-casa", hora: "04:21", nome: "Dicas para Casa" },
   { id: "manha", hora: "05:00", nome: "Bom Dia Viola", aoVivo: true },
@@ -4560,7 +4715,7 @@ DJCore.ROTEIROS_ORDEM_FALTAVAM.forEach(function (dados) {
     { hora: dados.inicio,
       nome: "🎙️ Abertura — " + dados.nome, tipo: "fala",
       fixo: "abertura", url: dados.abertura,
-      desc: "fala de abertura já fixada • " + descVer },
+      desc: "fala de abertura: pode trocar • " + descVer },
     { hora: DJCore.horaDeMinutosRoteiro(
         DJCore.minutosBlocoRoteiro(dados.inicio) + 2),
       nome: dados.conteudo,
@@ -4580,7 +4735,7 @@ DJCore.ROTEIROS_ORDEM_FALTAVAM.forEach(function (dados) {
         DJCore.minutosBlocoRoteiro(dados.fim) - 1),
       nome: "🎙️ Encerramento — " + dados.nome, tipo: "fala",
       fixo: "encerramento", url: dados.encerramento,
-      desc: "fala de encerramento já fixada • " + descVer }
+      desc: "fala de encerramento: pode trocar • " + descVer }
   ];
   if (dados.intervalo && !dados.blocosExatos) {
     var minutos = DJCore.minutosBlocoRoteiro(dados.intervalo);
@@ -4588,14 +4743,14 @@ DJCore.ROTEIROS_ORDEM_FALTAVAM.forEach(function (dados) {
       nome: "⏸️ Intervalo — " + dados.nome, tipo: "fala",
       fixo: "intervalo",
       url: "falas/207-intervalo-pequeno.mp3",
-      desc: "fala de intervalo já fixada" });
+      desc: "fala de intervalo: pode trocar" });
     blocos.push.apply(blocos,
       DJCore.espacosLivresAposIntervalo(dados.intervalo));
     blocos.push({ hora: DJCore.horaDeMinutosRoteiro(minutos + 5),
       nome: "▶️ Volta do intervalo — " + dados.nome,
       tipo: "fala", fixo: "volta",
       url: "falas/212-volta-intervalo-continua.mp3",
-      desc: "fala de volta do intervalo já fixada" });
+      desc: "fala de volta do intervalo: pode trocar" });
   }
   blocos.sort(function (a, b) {
     return DJCore.minutosBlocoRoteiro(a.hora)
@@ -4743,8 +4898,9 @@ DJCore.separarEscolhaPorPrograma = function (grupos, falados, hoje) {
    Antes abria sempre o assunto geral com todos os programas
    juntinhos e caía em item que não estava no roteiro. O item
    atual daquela posição vem no topo marcado "está aqui
-   agora". Abertura, intervalo/volta e fechamento fixados
-   continuam sem trocar (podeTrocarBlocoRoteiro). */
+   agora". Tela 23: abertura, intervalo, volta e
+   encerramento também trocam, só com opções daquele tipo
+   e daquele programa. */
 DJCore.categoriaDaTroca = function (programa, bloco) {
   if (!bloco) return "assunto";
   /* Espaço livre depois do intervalo é a parte dos anúncios
@@ -4755,9 +4911,10 @@ DJCore.categoriaDaTroca = function (programa, bloco) {
   if (bloco.livrePara === "volta") return "volta";
   if (bloco.livrePara === "intervalo") return "intervalo";
   var fixoTroca = DJCore.blocoFixoRoteiro(programa, bloco);
-  if (fixoTroca === "abertura") return "abertura";
-  if (fixoTroca === "oracao" || programa === "boa-madrugada"
-      || programa === "oracao") return "oracao";
+  if (fixoTroca === "abertura" || fixoTroca === "intervalo"
+      || fixoTroca === "volta" || fixoTroca === "encerramento")
+    return fixoTroca;
+  if (fixoTroca === "oracao") return "oracao";
   var categoria = DJCore.categoriaDoBloco(bloco);
   /* Nos outros programas as opções são o assunto daquele
      programa mesmo (em Receitas, mais receitas): fala solta
@@ -4772,6 +4929,19 @@ DJCore.categoriaDaTroca = function (programa, bloco) {
    e falas de abertura que combinam, sem misturar tudo. */
 DJCore.opcoesAberturaPrograma = function (programa, falas,
     musicas, piadas, pedidosItens, mensagens) {
+  /* Saúde e Histórias do Dia têm abertura exata gravada:
+     no Trocar só aparece essa abertura, com áudio de
+     verdade, sem assunto sem áudio nem fala de outro
+     programa. */
+  if (programa === "dicas-saude" || programa === "historia"
+      || programa === "receitas") {
+    var aberturaExata = ((DJCore.ROTEIROS[programa] || {})
+      .blocos || []).filter(function (b) {
+        return b && b.fixo === "abertura" && b.url; })[0];
+    return aberturaExata
+      ? [{ nome: aberturaExata.nome, url: aberturaExata.url,
+          posicao: "abertura", programa: programa }] : [];
+  }
   if (programa === "boa-madrugada" || programa === "oracao")
     return DJCore.itensDaCategoria("oracao", programa, falas,
       musicas, piadas, pedidosItens, mensagens);
@@ -4795,6 +4965,75 @@ DJCore.opcoesAberturaPrograma = function (programa, falas,
   }
   return doAssunto;
 };
+/* Opções reais de intervalo, volta e encerramento (tela 23):
+   só fala daquele tipo, com áudio que já existe e texto igual
+   ao áudio. Nada de abertura do programa, anúncio, música,
+   assunto sem áudio ou fala com nome de outro programa
+   (Bom Dia Viola só no Bom Dia Viola; Reta Final só no Reta
+   Final). Receitas, Saúde e Oração têm voz e áudio exatos da
+   programação: neles só entra o áudio exato daquela posição
+   daquele programa, sem inventar outra voz. Se só existir
+   essa opção real hoje, é ela que aparece para escolher. */
+DJCore.opcoesPosicaoPrograma = function (programa, tipo, falas,
+    mensagens) {
+  var roteiro = DJCore.ROTEIROS[programa] || {};
+  var vistos = {}, saida = [];
+  function juntar(nome, url) {
+    if (!nome || !url || vistos[url]) return;
+    vistos[url] = true;
+    saida.push({ nome: nome, url: url, posicao: tipo,
+      programa: programa });
+  }
+  /* A fala da posição neste programa vem primeiro: é a opção
+     real dele e continua disponível para trocar de novo. */
+  (roteiro.blocos || []).forEach(function (bloco) {
+    if (bloco && bloco.fixo === tipo && bloco.url)
+      juntar(bloco.nome, bloco.url);
+  });
+  var exatoDoPrograma = ["receitas", "dicas-saude",
+    "boa-madrugada", "oracao"].indexOf(programa) >= 0;
+  if (exatoDoPrograma) return saida;
+  var noiteFechada = ["noite", "curta", "lenda",
+    "adivinhacao", "causo"].indexOf(programa) >= 0;
+  (falas || []).forEach(function (f) {
+    if (!f || !f.url) return;
+    var nome = String(f.nome || "");
+    var baixo = nome.toLowerCase();
+    if (/bom dia viola/.test(baixo) && programa !== "manha") return;
+    if (/reta final/.test(baixo) && programa !== "noite"
+        && programa !== "curta") return;
+    if (tipo === "intervalo") {
+      if (!/intervalo/.test(baixo) || /volta/.test(baixo)) return;
+    } else if (tipo === "volta") {
+      if (!/volta do intervalo/.test(baixo)) return;
+    } else if (tipo === "encerramento") {
+      if (!/fechar o bom dia viola|fechar o reta final|encerrar por hoje|despedida: programação continua|até o próximo encontro|ficando por aqui|boa noite e boa madrugada/
+          .test(baixo)) return;
+      if (/boa noite e boa madrugada/.test(baixo)
+          && !noiteFechada) return;
+    } else return;
+    juntar(nome, f.url);
+  });
+  (mensagens || DJCore.MENSAGENS_PRONTAS || []).forEach(
+    function (m) {
+      if (!m || !m.url) return;
+      var tipoMensagem = String(m.tipo || "");
+      if (tipo === "intervalo"
+          && !/⏸️ Intervalo$/.test(tipoMensagem)) return;
+      if (tipo === "volta"
+          && !/Volta do intervalo$/.test(tipoMensagem)) return;
+      if (tipo === "encerramento") {
+        if (!/Encerramento$/.test(tipoMensagem)) return;
+        /* Encerramento falando da noite ou de amanhã só onde
+           combina: Reta Final e programas da noite. */
+        if (/sua noite/.test(m.texto) && !noiteFechada) return;
+        if (/até amanhã/.test(m.texto) && programa !== "noite"
+            && programa !== "curta") return;
+      }
+      juntar(tipoMensagem + ": " + m.texto, m.url);
+    });
+  return saida;
+};
 DJCore.opcoesTrocaPosicao = function (programa, bloco, falas,
     musicas, piadas, pedidosItens, mensagens) {
   var categoria = DJCore.categoriaDaTroca(programa, bloco);
@@ -4802,6 +5041,38 @@ DJCore.opcoesTrocaPosicao = function (programa, bloco, falas,
   if (categoria === "abertura") {
     itens = DJCore.opcoesAberturaPrograma(programa, falas,
       musicas, piadas, pedidosItens, mensagens);
+  } else if (categoria === "intervalo" || categoria === "volta"
+      || categoria === "encerramento") {
+    itens = DJCore.opcoesPosicaoPrograma(programa, categoria,
+      falas, mensagens);
+  } else if (programa === "dicas-saude"
+      && (categoria === "assunto" || categoria === "anuncio")) {
+    /* Saúde: dica só troca por dica completa com áudio
+       exato (primeira, segunda, terceira ou quarta) e
+       anúncio só por anúncio com áudio. Assunto sem áudio
+       com prévia genérica não entra, para o Ouvir nunca
+       ficar mudo nem falar outra coisa. */
+    var blocosSaude = (DJCore.ROTEIROS["dicas-saude"] || {})
+      .blocos || [];
+    itens = blocosSaude.filter(function (b) {
+      return b && b.url && (categoria === "assunto"
+        ? /dica completa/i.test(b.nome || "")
+        : /^📢 Anúncio \d de saúde:/.test(b.nome || ""));
+    }).map(function (b) {
+      return { nome: b.nome, url: b.url, programa: programa };
+    });
+    if (categoria === "anuncio") {
+      var urlsSaude = {};
+      itens.forEach(function (item) { urlsSaude[item.url] = true; });
+      DJCore.anunciosDoPrograma(programa)
+        .concat(DJCore.itensDaCategoria("anuncio", programa,
+          falas, musicas, piadas, pedidosItens, mensagens))
+        .forEach(function (item) {
+          if (item && item.url && !item.semAudio
+              && !urlsSaude[item.url]) {
+            urlsSaude[item.url] = true; itens.push(item); }
+        });
+    }
   } else if (categoria === "oracao") {
     itens = DJCore.itensDaCategoria("oracao", programa, falas,
       musicas, piadas, pedidosItens, mensagens);
@@ -4839,6 +5110,23 @@ DJCore.opcoesTrocaPosicao = function (programa, bloco, falas,
     copia.programaOpcao = programa;
     return copia;
   });
+  /* Quadradinho comum ele monta do jeito dele: Frase
+     Bonita e Como mandar recado aparecem faceis, sem
+     prender a troca so ao mesmo tipo. Posicoes de
+     abertura/intervalo/volta/encerramento nao recebem. */
+  if (!DJCore.blocoFixoRoteiro(programa, bloco)
+      && (categoria === "fala" || categoria === "recado")
+      && ["receitas","dicas-saude","historia","dicas-dia",
+        "piadas","piadas-tarde"].indexOf(programa) < 0) {
+    var extras = [DJCore.OPCAO_RECADO,
+      { nome: "🌷 Frase Bonita", url: "falas/182-pedir-frase-bonita-ouvinte.mp3" }];
+    DJCore.opcoesAssuntoPrograma("frase-bonita", falas, musicas, piadas)
+      .slice(0, 6).forEach(function (item) {
+        extras.push({ nome: "🌷 Frase Bonita: "
+          + DJCore.textoOuvirItem(item), url: item.url,
+          semAudio: item.semAudio, assunto: item.assunto }); });
+    itens = extras.concat(itens);
+  }
   /* Item atual da posição no topo, marcado, sem repetir na
      lista: ele vê o que está aqui agora antes de trocar. */
   var atual = null;
@@ -5004,10 +5292,21 @@ DJCore.PREVIAS_GRAVADAS = {
 DJCore.previaGravadaItem = function (item) {
   if (!item) return "";
   var nome = DJCore.textoOuvirItem(item);
+    /* Musica toca a musica dela, sem previa falada por cima
+       (causa de todos os quadradinhos de musica do Bom Dia
+       Viola nao tocarem musica no Ouvir). Fala com audio
+       proprio tambem toca o audio dela. */
+    if (item.tipo === "musica"
+        || String(item.url || "").indexOf("musicas/") === 0)
+      return "";
+  var arquivoExato = String(item.url || "").split("/").pop();
   var arquivoExato = String(item.url || "").split("/").pop();
   if (DJCore.AUDIOS_EXATOS_DADOS
       && DJCore.AUDIOS_EXATOS_DADOS[arquivoExato])
     return DJCore.AUDIOS_EXATOS_DADOS[arquivoExato];
+  if (item.url && !item.semAudio && !item.assunto
+      && !item.anuncioTema)
+    return "";
   if (/Abertura — Dicas de Saúde/.test(nome)) return "";
   var P = DJCore.PREVIAS_GRAVADAS;
   if (P[nome]) return P[nome];
@@ -5101,7 +5400,7 @@ DJCore.programaLocutorAgora = function (diaSemana, minutos) {
       : null;
   }
   var horarios = [
-    { nome: "Histórias", de: 121, ate: 180,
+    { nome: "Histórias do Dia", de: 121, ate: 180,
       inicio: "02:01", fim: "02:59", chave: "madrugada" },
     { nome: "Manhã ao vivo com Tonho da Viola", de: 568, ate: 621,
       inicio: "09:28", fim: "10:20", chave: "manha" },
@@ -5128,31 +5427,34 @@ DJCore.programaLocutorAgora = function (diaSemana, minutos) {
    toca música aqui, e pode minimizar ou fechar. Isto NÃO
    mexe no programa com locutor que já existia, nem no
    Bom Dia Viola, nem no Reta Final da Noite.
-   Início, intervalos e final são FIXADOS, não mudam, sem
-   botão de mexer nessas partes. A única coisa editável é
-   colocar pedido de abraços e pedidos, pelo botão que abre
-   Pedidos do povo, como já fazia.
+   Abertura, intervalo, volta e encerramento podem trocar
+   no Roteiro do programa, no mesmo lugar e sem remover; a
+   sequência chamada do intervalo, propagandas ou música
+   curtinha e volta continua igual. Aqui, colocar pedido de
+   abraços e pedidos continua pelo botão que abre Pedidos
+   do povo, como já fazia. Só a pausa do programa fica fixa.
    Cores de identificação já usadas no roteiro: vermelho =
-   fixo; amarelo = já preenchido; verde = espaço livre para
+   pausa; amarelo = já preenchido e pode trocar; verde =
+   espaço livre para
    abraços e pedidos; lilás = já passou hoje, precisa
    trocar/atualizar (música já passada, notícia já passada,
    anúncio que já passou hoje e pode passar amanhã ou no
    próximo dia). Parte cujo horário já passou hoje fica
-   lilás na tela, mesmo sendo fixada. ===== */
+   lilás na tela. ===== */
 DJCore.ROTEIROS_GRAVADOS = [
-  { numero: 1, id: "madrugada", nome: "Histórias",
-    locutor: "Histórias", dias: [1, 2, 3, 4, 5, 6],
+  { numero: 1, id: "madrugada", nome: "Histórias do Dia",
+    locutor: "Histórias do Dia", dias: [1, 2, 3, 4, 5, 6],
     diasTexto: "segunda a sábado", horarioTexto: "02:01 às 02:59",
     janelas: [{ inicio: "02:01", fim: "02:59" }],
     partes: [
-      { hora: "02:01", tipo: "abertura", fixado: true,
-        nome: "Abertura das Histórias" },
+      { hora: "02:01", tipo: "abertura", trocavel: true,
+        nome: "Abertura de Histórias do Dia: histórias da cidade de Pará de Minas" },
       { hora: "02:05", tipo: "musica",
         nome: "Músicas sertanejas, com fala entre as músicas" },
       { hora: "02:30", tipo: "abracos-pedidos", tamanho: "maior",
         editavel: true,
         nome: "Abraços e pedidos maiores, para quem trabalha na madrugada" },
-      { hora: "02:35", tipo: "intervalo", fixado: true,
+      { hora: "02:35", tipo: "intervalo", trocavel: true,
         nome: "Intervalo",
         detalhe: "chamada do intervalo → 3 propagandas ou música curtinha → volta do intervalo" },
       { hora: "02:42", tipo: "abracos-pedidos", tamanho: "maior",
@@ -5160,7 +5462,7 @@ DJCore.ROTEIROS_GRAVADOS = [
         nome: "Mais músicas, com abraços e pedidos maiores" },
       { hora: "02:52", tipo: "musica",
         nome: "Músicas finais da madrugada" },
-      { hora: "02:57", tipo: "encerramento", fixado: true,
+      { hora: "02:57", tipo: "encerramento", trocavel: true,
         nome: "Encerramento" }
     ] },
   { numero: 2, id: "manha", nome: "Manhã com Tonho da Viola",
@@ -5168,19 +5470,19 @@ DJCore.ROTEIROS_GRAVADOS = [
     diasTexto: "segunda a sábado", horarioTexto: "09:28 às 10:20",
     janelas: [{ inicio: "09:28", fim: "10:20" }],
     partes: [
-      { hora: "09:28", tipo: "abertura", fixado: true,
+      { hora: "09:28", tipo: "abertura", trocavel: true,
         nome: "Abertura com Tonho da Viola" },
       { hora: "09:31", tipo: "musica",
         nome: "Músicas sertanejas, com fala entre as músicas" },
       { hora: "09:46", tipo: "abracos-pedidos", tamanho: "menor",
         editavel: true,
         nome: "Abraços e pedidos em parte menor, do tamanho que cabe neste horário curto" },
-      { hora: "09:56", tipo: "intervalo", fixado: true,
+      { hora: "09:56", tipo: "intervalo", trocavel: true,
         nome: "Intervalo",
         detalhe: "chamada do intervalo → 3 propagandas ou música curtinha → volta do intervalo" },
       { hora: "10:06", tipo: "musica",
         nome: "Músicas finais e recado curto" },
-      { hora: "10:18", tipo: "encerramento", fixado: true,
+      { hora: "10:18", tipo: "encerramento", trocavel: true,
         nome: "Encerramento" }
     ] },
   { numero: 3, id: "tarde", nome: "Tarde com Chico Sertanejo",
@@ -5188,13 +5490,13 @@ DJCore.ROTEIROS_GRAVADOS = [
     diasTexto: "segunda a sábado", horarioTexto: "16:31 às 17:59",
     janelas: [{ inicio: "16:31", fim: "17:59" }],
     partes: [
-      { hora: "16:31", tipo: "abertura", fixado: true,
+      { hora: "16:31", tipo: "abertura", trocavel: true,
         nome: "Abertura com Chico Sertanejo" },
       { hora: "16:35", tipo: "musica",
         nome: "Músicas sertanejas, com fala entre as músicas" },
       { hora: "16:52", tipo: "abracos-pedidos", tamanho: "maior",
         editavel: true, nome: "Abraços e pedidos maiores da tarde" },
-      { hora: "17:05", tipo: "intervalo", fixado: true,
+      { hora: "17:05", tipo: "intervalo", trocavel: true,
         nome: "Intervalo",
         detalhe: "chamada do intervalo → 3 propagandas ou música curtinha → volta do intervalo" },
       { hora: "17:15", tipo: "abracos-pedidos", tamanho: "maior",
@@ -5202,7 +5504,7 @@ DJCore.ROTEIROS_GRAVADOS = [
         nome: "Mais músicas, com abraços e pedidos maiores" },
       { hora: "17:45", tipo: "musica",
         nome: "Músicas finais da tarde" },
-      { hora: "17:57", tipo: "encerramento", fixado: true,
+      { hora: "17:57", tipo: "encerramento", trocavel: true,
         nome: "Encerramento" }
     ] },
   { numero: 4, id: "noite", nome: "Noite com Zé do Rádio",
@@ -5212,23 +5514,23 @@ DJCore.ROTEIROS_GRAVADOS = [
     janelas: [{ inicio: "18:07", fim: "19:29" },
       { inicio: "19:37", fim: "20:00" }],
     partes: [
-      { hora: "18:07", tipo: "abertura", fixado: true,
+      { hora: "18:07", tipo: "abertura", trocavel: true,
         nome: "Abertura com Zé do Rádio" },
       { hora: "18:11", tipo: "musica",
         nome: "Músicas sertanejas, com fala entre as músicas" },
       { hora: "18:40", tipo: "abracos-pedidos", tamanho: "maior",
         editavel: true, nome: "Abraços e pedidos maiores da noite" },
-      { hora: "19:00", tipo: "intervalo", fixado: true,
+      { hora: "19:00", tipo: "intervalo", trocavel: true,
         nome: "Intervalo",
         detalhe: "chamada do intervalo → 3 propagandas ou música curtinha → volta do intervalo" },
       { hora: "19:10", tipo: "abracos-pedidos", tamanho: "maior",
         editavel: true, nome: "Mais músicas, com abraços e pedidos" },
       { hora: "19:27", tipo: "pausa", fixado: true,
         nome: "Pausa do programa, para a chamada de emprego das 19:30 às 19:36" },
-      { hora: "19:37", tipo: "volta", fixado: true,
+      { hora: "19:37", tipo: "volta", trocavel: true,
         tamanho: "curto",
         nome: "Volta do programa: músicas e recado curto, sem parte grande de abraços porque o tempo é curto" },
-      { hora: "19:58", tipo: "encerramento", fixado: true,
+      { hora: "19:58", tipo: "encerramento", trocavel: true,
         nome: "Encerramento" }
     ] },
   { numero: 5, id: "domingo", nome: "Domingo com Tonho da Viola",
@@ -5236,37 +5538,37 @@ DJCore.ROTEIROS_GRAVADOS = [
     diasTexto: "domingo", horarioTexto: "06:00 às 22:00",
     janelas: [{ inicio: "06:00", fim: "22:00" }],
     partes: [
-      { hora: "06:00", tipo: "abertura", fixado: true,
+      { hora: "06:00", tipo: "abertura", trocavel: true,
         nome: "Abertura com Tonho da Viola" },
       { hora: "06:10", tipo: "musica",
         nome: "Músicas da manhã, com fala entre as músicas" },
       { hora: "08:00", tipo: "abracos-pedidos", tamanho: "maior",
         editavel: true, nome: "Abraços e pedidos maiores da manhã" },
-      { hora: "09:30", tipo: "intervalo", fixado: true,
+      { hora: "09:30", tipo: "intervalo", trocavel: true,
         nome: "Intervalo",
         detalhe: "chamada do intervalo → 3 propagandas ou música curtinha → volta do intervalo" },
       { hora: "10:00", tipo: "abracos-pedidos", tamanho: "maior",
         editavel: true,
         nome: "Mais músicas, com abraços e pedidos maiores" },
-      { hora: "12:00", tipo: "intervalo", fixado: true,
+      { hora: "12:00", tipo: "intervalo", trocavel: true,
         nome: "Intervalo",
         detalhe: "chamada do intervalo → 3 propagandas ou música curtinha → volta do intervalo" },
       { hora: "13:00", tipo: "abracos-pedidos", tamanho: "maior",
         editavel: true,
         nome: "Músicas da tarde, com abraços e pedidos maiores" },
-      { hora: "15:30", tipo: "intervalo", fixado: true,
+      { hora: "15:30", tipo: "intervalo", trocavel: true,
         nome: "Intervalo",
         detalhe: "chamada do intervalo → 3 propagandas ou música curtinha → volta do intervalo" },
       { hora: "16:00", tipo: "abracos-pedidos", tamanho: "maior",
         editavel: true,
         nome: "Mais músicas, com abraços e pedidos maiores" },
-      { hora: "18:30", tipo: "intervalo", fixado: true,
+      { hora: "18:30", tipo: "intervalo", trocavel: true,
         nome: "Intervalo",
         detalhe: "chamada do intervalo → 3 propagandas ou música curtinha → volta do intervalo" },
       { hora: "19:00", tipo: "abracos-pedidos", tamanho: "maior",
         editavel: true,
         nome: "Músicas da noite, com abraços e pedidos maiores" },
-      { hora: "21:45", tipo: "encerramento", fixado: true,
+      { hora: "21:45", tipo: "encerramento", trocavel: true,
         nome: "Encerramento do domingo" }
     ] }
 ];
@@ -5278,19 +5580,26 @@ DJCore.roteiroGravadoPorId = function (id) {
   return achado;
 };
 /* Cor de identificação da parte, sem contar o lilás de já
-   passou: fixado é vermelho, abraços e pedidos é o espaço
-   livre verde, o resto já vem preenchido em amarelo. */
+   passou: pausa é vermelha, abraços e pedidos é o espaço
+   livre verde, abertura/intervalo/volta/encerramento já
+   vêm preenchidos em amarelo e podem trocar. */
 DJCore.corParteRoteiroGravado = function (parte) {
   if (!parte) return "";
   if (parte.fixado) return "vermelho-fixo";
   if (parte.tipo === "abracos-pedidos") return "verde-livre";
   return "amarelo-preenchido";
 };
-/* Única coisa editável: colocar pedido de abraços e pedidos.
-   Início, intervalo e final fixados nunca são editáveis. */
+/* Aqui nesta seção, colocar pedido de abraços e pedidos é
+   pelo botão verde. Abertura, intervalo, volta e
+   encerramento trocam no Roteiro do programa. */
 DJCore.parteRoteiroGravadoEditavel = function (parte) {
   return !!(parte && !parte.fixado && parte.editavel
     && parte.tipo === "abracos-pedidos");
+};
+DJCore.parteRoteiroGravadoTrocavel = function (parte) {
+  return !!(parte && parte.trocavel && ["abertura",
+    "intervalo", "volta", "encerramento"]
+    .indexOf(parte.tipo) >= 0);
 };
 /* Lilás: a parte já passou hoje quando hoje é dia do
    programa e o horário dela já ficou para trás. No minuto
@@ -5486,7 +5795,7 @@ DJCore.manterLigadoAposFalha = function (ligado, desligadoNaMao) {
    DJ_TELA_VERSAO sobe a cada tela publicada (publicar-tela-dj.sh).
    Correção só de tela entra sem APK; mudança nativa de verdade
    (permissão/serviço do aparelho) ainda pede arquivo novo. */
-var DJ_TELA_VERSAO = 22;
+var DJ_TELA_VERSAO = 23;
 var DJ_TELA_DATA = "20/12/2026";
 DJCore.TELA_VERSAO = DJ_TELA_VERSAO;
 DJCore.TELA_DATA = DJ_TELA_DATA;
@@ -6405,7 +6714,7 @@ DJCore.GRADE = [
   { inicio: "00:01", fim: "00:06", nome: "Oração" },
   { inicio: "00:07", fim: "01:00", nome: "Receitas Simples" },
   { inicio: "01:02", fim: "02:00", nome: "Dicas de Saúde" },
-  { inicio: "02:01", fim: "02:59", nome: "Histórias" },
+  { inicio: "02:01", fim: "02:59", nome: "Histórias do Dia" },
   { inicio: "03:00", fim: "04:20", nome: "Dicas do Dia" },
   { inicio: "04:21", fim: "04:59", nome: "Dicas para Casa" },
   { inicio: "05:00", fim: "07:50", nome: "Bom Dia Viola", aoVivo: true },
@@ -7986,7 +8295,7 @@ if (typeof document !== "undefined" && document.getElementById) {
      neste celular, sem entrar na rádio. */
   var roteiroAberto = null; /* id do programa em ordem do dia */
   var parteOrdemDia = 0; /* parte da grade 4 por fileira */
-  var falaEscolhidaIndice = 0; /* fala numerada escolhida */
+  var falaEscolhidaIndice = 0; var moverIndice = -1; /* fala numerada escolhida */
   var roteiro = { programa: null, indice: -1, tocando: false,
     pausado: false, urlAtual: "", depois: null,
     jeito: "seguido", esperando: false, proximoIndice: -1,
@@ -8125,7 +8434,7 @@ if (typeof document !== "undefined" && document.getElementById) {
   /* Três espaços livres depois de cada intervalo também no
      roteiro já arrumado e guardado neste celular, uma vez só:
      depois disso, se ele remover um espaço livre, não volta
-     sozinho. Horários dos blocos fixos não mudam. */
+     sozinho. Horários das posições não mudam. */
   try {
     if (localStorage.getItem(
         "dj-radio-rs-espacos-intervalos-v53") !== "1") {
@@ -8144,9 +8453,9 @@ if (typeof document !== "undefined" && document.getElementById) {
       localStorage.setItem("dj-radio-rs-espacos-intervalos-v53", "1");
     }
   } catch (e) {}
-  /* Fixos já com a fala certa também no roteiro guardado:
+  /* Posições já com a fala certa também no roteiro guardado:
      abertura, intervalo, volta e encerramento que estavam
-     vazios para escolher entram fixados, sem apagar o
+     vazios para escolher entram preenchidos e podendo trocar, sem apagar o
      restante da arrumação dele. */
   try {
     DJCore.PROGRAMAS_ORDEM_DIA.map(function (o) { return o.id; })
@@ -8208,9 +8517,11 @@ if (typeof document !== "undefined" && document.getElementById) {
   var ouvirEscolhaNome = "";
   var ouvirAguardandoNativo = null;
   function blocosAtuais(programa) {
-    var blocos = DJCore.atualizarCampanhaRoteiro(
-      roteirosEditados[programa]
-      || DJCore.roteiroPadrao(programa));
+    var blocos = DJCore.atualizarNomeHistoriasDoDia(programa,
+      DJCore.limparDescFixadaRoteiro(
+      DJCore.atualizarCampanhaRoteiro(
+        roteirosEditados[programa]
+        || DJCore.roteiroPadrao(programa))));
     /* Frase Bonita e Jornal da tarde não têm intervalo:
        a parte do anúncio entra no roteiro guardado também. */
     var dadosProg = DJCore.OUTROS_ROTEIROS.filter(function (o) {
@@ -8327,7 +8638,7 @@ if (typeof document !== "undefined" && document.getElementById) {
     if (exatasCarregando) return exatasCarregando;
     var base = "https://railsorafael-cell.github.io/Radio-RS-/";
     exatasCarregando = Promise.all([1, 2, 3, 4].map(function (n) {
-      return fetch(base + "dj-exatas-" + n + ".json")
+      return fetch(base + "dj-exatas-" + n + ".json?v=" + DJ_TELA_VERSAO)
         .then(function (r) { return r.ok ? r.json() : {}; })
         .catch(function () { return {}; });
     })).then(function (partes) {
@@ -8336,19 +8647,20 @@ if (typeof document !== "undefined" && document.getElementById) {
           DJCore.AUDIOS_EXATOS_DADOS[k] = parte[k]; });
       });
       exatasCarregadas = Object.keys(
-        DJCore.AUDIOS_EXATOS_DADOS).length >= 25;
+        DJCore.AUDIOS_EXATOS_DADOS).Object.keys(dados).length >= 31;
       exatasCarregando = null;
       return exatasCarregadas;
     });
     return exatasCarregando;
   }
-  function alternarOuvirEscolha(item, indice) {
+  function alternarOuvirEscolha(item, indice, jaBuscouExatas) {
     if (!item) return;
-    if (String(item.url || "").indexOf("dj-falas/exatas/") >= 0
+    if (!jaBuscouExatas
+        && String(item.url || "").indexOf("dj-falas/exatas/") >= 0
         && !DJCore.previaGravadaItem(item)) {
       avisoRoteiro("Buscando o áudio exato da programação…");
       garantirAudiosExatos().then(function () {
-        alternarOuvirEscolha(item, indice); });
+        alternarOuvirEscolha(item, indice, true); });
       return;
     }
     var chave = DJCore.chaveOuvirItem(item, indice);
@@ -8393,6 +8705,10 @@ if (typeof document !== "undefined" && document.getElementById) {
           tocarPrevia(DJCore.previaGravadaItem(item), true);
           return;
         }
+        if (item.url && url !== item.url) {
+          tocarPrevia(item.url, true);
+          return;
+        }
         terminouOuvir();
         avisoRoteiro("Não consegui tocar essa prévia aqui no "
           + "celular. Aperta Ouvir de novo.");
@@ -8407,6 +8723,10 @@ if (typeof document !== "undefined" && document.getElementById) {
         if (!jaTentouGravada && DJCore.previaGravadaItem(item)
             && url !== DJCore.previaGravadaItem(item)) {
           tocarPrevia(DJCore.previaGravadaItem(item), true);
+          return;
+        }
+        if (item.url && url !== item.url) {
+          tocarPrevia(item.url, true);
           return;
         }
         terminouOuvir();
@@ -8505,8 +8825,8 @@ if (typeof document !== "undefined" && document.getElementById) {
       return;
     }
     painel.classList.remove("escondido");
-    /* Espaço livre fixo do intervalo/volta: aqui aparece só
-       intervalo e volta, sem misturar com outro tipo. */
+    /* Trocar intervalo/volta: aqui aparece só intervalo ou
+       só volta daquele programa, sem misturar outro tipo. */
     /* Tela 7: Trocar numa posição abre só o tipo daquela
        posição, do mesmo programa, com o atual no topo. */
     var categoria = bloco
@@ -8996,8 +9316,10 @@ if (typeof document !== "undefined" && document.getElementById) {
         roteiroAberto, bloco);
       var estado = jaFalado ? "já foi / já passou"
         : travado ? "🔒 aguardando permissão"
-        : fixo && !podeTrocar ? "Fixa"
         : fixo === "abertura" ? "Abertura: pode trocar"
+        : fixo === "intervalo" ? "Intervalo: pode trocar"
+        : fixo === "volta" ? "Volta: pode trocar"
+        : fixo === "encerramento" ? "Encerramento: pode trocar"
         : fixo === "oracao" ? "Oração: pode trocar"
         : bloco.tipo === "livre" ? "Livre"
         : "ainda vai tocar";
@@ -9032,7 +9354,8 @@ if (typeof document !== "undefined" && document.getElementById) {
     $("listaRoteiro").innerHTML =
       '<h4 class="titulo-falas-grade">Ainda vai tocar</h4>'
       + '<p class="sub-falas-grade">Toque numa fala numerada. '
-      + "Abertura pode trocar. Intervalo e fechamento são fixos.</p>"
+      + "Abertura, intervalo, volta e encerramento podem trocar. "
+      + "Ficam no mesmo lugar, sem remover.</p>"
       + (aindaVai.length
           ? '<div class="falas-grade4">'
             + aindaVai.map(janelinhaFala).join("") + "</div>"
@@ -9054,11 +9377,8 @@ if (typeof document !== "undefined" && document.getElementById) {
             + escapar(blocoEscolhido.nome) + "</h4>"
             + "<p>" + escapar(blocoEscolhido.hora) + " • "
             + escapar(blocoEscolhido.desc || "")
-            + (fixoEscolhido && !DJCore.podeTrocarBlocoRoteiro(
-                  roteiroAberto, blocoEscolhido)
-                ? " • 🟥🔒 fixa, não troca nem remove"
-                : fixoEscolhido
-                  ? " • pode trocar, sem remover" : "")
+            + (fixoEscolhido
+                ? " • pode trocar, sem remover" : "")
             + (jaEscolhido ? " • já tocou hoje, em lilás" : "")
             + "</p>"
             + '<div class="botoes-fala-escolhida">'
@@ -9066,13 +9386,24 @@ if (typeof document !== "undefined" && document.getElementById) {
             + 'data-ouvir-fala="' + falaEscolhidaIndice + '">'
             + (ouvindoEscolhido ? "⏹️ Parar" : "▶ Ouvir")
             + "</button>"
-            + (fixoEscolhido && !DJCore.podeTrocarBlocoRoteiro(
-                  roteiroAberto, blocoEscolhido)
+            + '<button type="button" class="trocar-fala" '
+            + 'data-trocar-bloco="' + falaEscolhidaIndice
+            + '">Trocar</button>'
+            + (blocoEscolhido.url
+                && blocoEscolhido.tipo !== "musica"
                 ? '<button type="button" class="trocar-fala" '
-                  + 'disabled style="opacity:.55">🔒 Fixa</button>'
-                : '<button type="button" class="trocar-fala" '
-                  + 'data-trocar-bloco="' + falaEscolhidaIndice
-                  + '">Trocar</button>')
+                  + 'data-em-cima-musica="' + falaEscolhidaIndice
+                  + '">Em cima da música</button>' : "")
+            + (!fixoEscolhido
+                ? '<button type="button" class="trocar-fala" '
+                  + 'data-mudar-lugar="' + falaEscolhidaIndice
+                  + '">Mudar de lugar</button>'
+                  + '<button type="button" class="trocar-fala" '
+                  + 'data-mover-bloco="' + falaEscolhidaIndice
+                  + ':-1">⬆️ Subir</button>'
+                  + '<button type="button" class="trocar-fala" '
+                  + 'data-mover-bloco="' + falaEscolhidaIndice
+                  + ':1">⬇️ Descer</button>' : "")
             + '<button type="button" class="marcar-fala" '
             + 'data-marcar-falado="' + falaEscolhidaIndice + '">'
             + (jaEscolhido ? "↩️ Desmarcar: ainda não foi"
@@ -9177,10 +9508,10 @@ if (typeof document !== "undefined" && document.getElementById) {
     $("conteudoRoteiro").classList.remove("escondido");
     avisoRoteiro(DJCore.ROTEIROS[programa].somenteVer
       ? "Este roteiro é só para ver e escolher por enquanto: ele não "
-        + "mexe na programação da rádio. O começo, os intervalos, as "
-        + "voltas e o final são 🔒 fixos, com três espaços livres "
-        + "depois de cada intervalo. O restante você escolhe no "
-        + "Arrumar o roteiro."
+        + "mexe na programação da rádio. Abertura, intervalo, volta "
+        + "e encerramento podem trocar no mesmo lugar, sem remover, "
+        + "com três espaços livres depois de cada intervalo. "
+        + "O restante você escolhe no Arrumar o roteiro."
       : enviandoAoVivo
       ? "Você está ao vivo: apertando COMEÇAR, o roteiro passa sozinho na ordem certa."
       : "Você ainda não está ao vivo: o roteiro toca só neste celular, para conhecer, e não entra na rádio. "
@@ -9644,10 +9975,9 @@ if (typeof document !== "undefined" && document.getElementById) {
         + "e o roteiro se fechar organizadinho, sem buraco. "
         + "Nos ESPAÇOS LIVRES, aperta em Escolher fala, música ou "
         + "piada para colocar o que você quer naquela hora, ou deixa "
-        + "vazio que ele pula sozinho. O começo do programa, os "
-        + "intervalos, as voltas de intervalos e o final do "
-        + "programa são 🔒 fixos: ficam sempre no lugar, sem "
-        + "trocar nem remover. Depois de cada intervalo tem "
+        + "vazio que ele pula sozinho. Abertura, intervalo, volta "
+        + "e encerramento podem trocar: ficam sempre no mesmo lugar "
+        + "e horário, sem remover. Depois de cada intervalo tem "
         + "três espaços livres para você escolher o que colocar. "
         + "Fica guardado neste celular."
       : "Roteiro arrumado e guardado neste celular. "
@@ -9668,8 +9998,62 @@ if (typeof document !== "undefined" && document.getElementById) {
   $("listaRoteiro").addEventListener("click", function (ev) {
     var btnEscolher = ev.target.closest("[data-escolher-fala]");
     if (btnEscolher) {
-      falaEscolhidaIndice = parseInt(
+      var destino = parseInt(
         btnEscolher.getAttribute("data-escolher-fala"), 10) || 0;
+      if (moverIndice >= 0 && destino !== moverIndice) {
+        var antesMover = blocosAtuais(roteiroAberto);
+        var depoisMover = DJCore.moverBlocoRoteiro(
+          roteiroAberto, antesMover, moverIndice, destino);
+        if (depoisMover !== antesMover) {
+          roteirosEditados[roteiroAberto] = depoisMover;
+          guardarRoteirosEditados();
+          avisoRoteiro("Mudou de lugar: agora está no número "
+            + (destino + 1) + ". Ficou guardado neste celular.");
+        } else avisoRoteiro("Abertura, intervalo, volta e "
+          + "encerramento ficam no lugar deles: pode trocar a fala.");
+        moverIndice = -1;
+      }
+      falaEscolhidaIndice = destino;
+      desenharRoteiro();
+      return;
+    }
+    var btnEmCima = ev.target.closest("[data-em-cima-musica]");
+    if (btnEmCima) {
+      var blocoEmCima = blocosAtuais(roteiroAberto)[parseInt(
+        btnEmCima.getAttribute("data-em-cima-musica"), 10)];
+      if (blocoEmCima && blocoEmCima.url) {
+        tocarItemPastinha({ nome: blocoEmCima.nome,
+          url: blocoEmCima.url });
+        avisoRoteiro("Em cima da música: a música baixa, "
+          + "a fala toca por cima e depois volta ao normal.");
+      }
+      return;
+    }
+    var btnMudar = ev.target.closest("[data-mudar-lugar]");
+    if (btnMudar) {
+      moverIndice = parseInt(
+        btnMudar.getAttribute("data-mudar-lugar"), 10);
+      avisoRoteiro("Agora toque no número para onde quer "
+        + "mudar. Eles trocam de lugar.");
+      return;
+    }
+    var btnMover = ev.target.closest("[data-mover-bloco]");
+    if (btnMover) {
+      var partesMover = btnMover.getAttribute(
+        "data-mover-bloco").split(":");
+      var deMover = parseInt(partesMover[0], 10);
+      var paraMover = deMover + parseInt(partesMover[1], 10);
+      var antesSubir = blocosAtuais(roteiroAberto);
+      var depoisSubir = DJCore.moverBlocoRoteiro(
+        roteiroAberto, antesSubir, deMover, paraMover);
+      if (depoisSubir !== antesSubir) {
+        roteirosEditados[roteiroAberto] = depoisSubir;
+        guardarRoteirosEditados();
+        falaEscolhidaIndice = paraMover;
+        avisoRoteiro("Mudou de lugar: agora está no número "
+          + (paraMover + 1) + ".");
+      } else avisoRoteiro("Não dá para passar por cima de "
+        + "abertura, intervalo, volta ou encerramento.");
       desenharRoteiro();
       return;
     }
@@ -9712,10 +10096,8 @@ if (typeof document !== "undefined" && document.getElementById) {
         btnTrocar.getAttribute("data-trocar-bloco"), 10);
       var blocoTroca = blocosAtuais(roteiroAberto)[indiceTroca];
       if (!DJCore.podeTrocarBlocoRoteiro(roteiroAberto, blocoTroca)) {
-        avisoRoteiro("🔒 fixo: o "
-          + DJCore.nomeBlocoFixo(
-              DJCore.blocoFixoRoteiro(roteiroAberto, blocoTroca))
-          + " fica sempre aqui, sem trocar nem remover.");
+        avisoRoteiro("Essa posição fica sempre aqui: "
+          + "pode trocar, sem remover.");
         return;
       }
       trocandoIndice = indiceTroca;
@@ -9730,10 +10112,8 @@ if (typeof document !== "undefined" && document.getElementById) {
       var i = parseInt(btnRemover.getAttribute("data-remover-bloco"), 10);
       var antes = blocosAtuais(roteiroAberto);
       if (!DJCore.podeRemoverBlocoRoteiro(roteiroAberto, antes[i])) {
-        avisoRoteiro("🔒 fixo: o "
-          + DJCore.nomeBlocoFixo(
-              DJCore.blocoFixoRoteiro(roteiroAberto, antes[i]))
-          + " fica sempre aqui, sem trocar nem remover.");
+        avisoRoteiro("Essa posição fica sempre aqui: "
+          + "pode trocar, sem remover.");
         return;
       }
       if (antes.length <= 1) {
@@ -9826,8 +10206,8 @@ if (typeof document !== "undefined" && document.getElementById) {
     if (!item) return;
     var blocoAntesTroca = blocosAtuais(roteiroAberto)[trocandoIndice];
     if (!DJCore.podeTrocarBlocoRoteiro(roteiroAberto, blocoAntesTroca)) {
-      avisoRoteiro("🔒 fixo: esse bloco fica sempre aqui, "
-        + "sem trocar nem remover.");
+      avisoRoteiro("Essa posição fica sempre aqui: "
+        + "pode trocar, sem remover.");
       trocandoIndice = -1;
       desenharRoteiro();
       return;
@@ -12165,8 +12545,8 @@ if (typeof document !== "undefined" && document.getElementById) {
      Só estado, aviso e marca guardada neste celular. Apertar
      Entrar no programa não chama transmissão nenhuma deste
      celular e não toca música aqui: quem roda é o servidor,
-     pode minimizar ou fechar. Início, intervalos e final
-     fixados não têm botão de mexer; a única coisa editável é
+     pode minimizar ou fechar. Abertura, intervalo, volta e
+     encerramento trocam no Roteiro do programa; aqui dá para
      colocar pedido de abraços e pedidos, que abre Pedidos
      do povo como já fazia. Parte com horário já passado hoje
      fica lilás. */
