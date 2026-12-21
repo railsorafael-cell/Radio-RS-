@@ -837,7 +837,7 @@
   #comecarRoteiroArea{order:7}
   #avisoSomenteVerRoteiro{order:8}
   #btnArrumarRoteiro{order:9;margin-top:16px}
-  #conteudoRoteiro .colar-recado{order:10}
+  #conteudoRoteiro .colar-recado{order:4}
   .roteiro-coluna{display:flex;flex-direction:column}
   #listaRoteiro{order:0}
   #filtroFalados{order:1;margin-top:16px}
@@ -851,7 +851,10 @@
     margin:4px 0 0;line-height:1.4}
   .falas-grade4{display:grid;
     grid-template-columns:repeat(4,minmax(0,1fr));
-    gap:8px;margin-top:10px;width:100%;box-sizing:border-box}
+    gap:8px;margin-top:10px;width:100%;max-width:100%;
+    box-sizing:border-box;overflow:hidden}
+  #listaRoteiro,.roteiro-coluna,#conteudoRoteiro{min-width:0;
+    max-width:100%;box-sizing:border-box}
   .janelinha-fala{min-height:150px;border:2px solid #2a3a8f;
     border-radius:16px;background:#101a4d;color:#fff;padding:8px 4px;
     display:flex;flex-direction:column;align-items:center;gap:6px;
@@ -862,8 +865,8 @@
     font-weight:900;display:flex;align-items:center;justify-content:center}
   .janelinha-fala .hora-fala{color:#ffd60a;font-size:14px;font-weight:900}
   .janelinha-fala .nome-fala{flex:1;font-size:14px;font-weight:900;
-    line-height:1.3;max-width:100%;overflow-wrap:break-word;
-    word-break:normal;hyphens:auto}
+    line-height:1.3;max-width:100%;min-width:0;
+    overflow-wrap:anywhere;word-break:break-word;hyphens:none}
   .janelinha-fala .hora-fala,.janelinha-fala .estado-fala{
     max-width:100%;overflow-wrap:break-word}
   @media (max-width:480px){
@@ -1058,7 +1061,7 @@
 
     <article class="cartao-roteiro-gravado" data-roteiro-gravado="noite">
       <h3>4. Noite com Zé do Rádio</h3>
-      <div class="horario-roteiro">🕐 18:07 às 19:29 e volta 19:37 às 20:00 • segunda a sábado • gravado pelo servidor</div>
+      <div class="horario-roteiro">🕐 18:07 às 20:00 • segunda a sábado • gravado pelo servidor</div>
       <ol class="partes-roteiro-gravado">
         <li class="parte-roteiro parte-preenchida" data-hora-parte="18:07"><span class="hora-parte">18:07</span> Abertura com Zé do Rádio <span class="selo-trocavel">pode trocar</span><span class="estado-parte"></span></li>
         <li class="parte-roteiro parte-preenchida" data-hora-parte="18:11"><span class="hora-parte">18:11</span> Músicas sertanejas, com fala entre as músicas<span class="estado-parte"></span></li>
@@ -1176,8 +1179,9 @@
     </div>
     <p id="avisoSemAoVivoRoteiro" class="escondido"
       style="color:#ffd60a;font-weight:900;line-height:1.5">
-      Programa gravado, sem AO VIVO. AO VIVO é só nos seus:
-      Bom Dia Viola e Reta Final da Noite.</p>
+      Programa gravado, sem AO VIVO. AO VIVO é no Bom Dia Viola,
+      Jornal da Manhã, Manhã com Tonho da Viola, Jornal da Tarde,
+      Tarde com Chico, Noite com Zé e Reta Final da Noite.</p>
     <div id="painelRoteiroTocando" class="roteiro-tocando escondido">
       <div class="rotulo" id="rotuloRoteiroAtual">TOCANDO AGORA</div>
       <div class="nome-atual" id="nomeBlocoAtual"></div>
@@ -1226,7 +1230,7 @@
       do aparelho. A escolha fica guardada neste celular.</p>
     </div>
     <div class="mensagens-prontas">
-      <h4>💬 Mensagens prontas</h4>
+      <h4>💬 Mensagens prontas — abraços, aniversários e falas para falar em cima da música</h4>
       <p>Escolha o tipo, abra e aperte <b>USAR ESTA</b> para colocar a
       mensagem na caixa, <b>COPIAR</b> para copiar, ou <b>🔴 LER AO VIVO</b>
       para tocar a mensagem já <b>gravada com a voz grave de locutor</b>,
@@ -1451,7 +1455,7 @@
       do aparelho. A escolha fica guardada neste celular.</p>
     </div>
     <div class="mensagens-prontas">
-      <h4>💬 Mensagens prontas</h4>
+      <h4>💬 Mensagens prontas — abraços, aniversários e falas para falar em cima da música</h4>
       <p>Escolha o tipo, abra e aperte <b>USAR ESTA</b> para colocar a
       mensagem na caixa, <b>COPIAR</b> para copiar, ou <b>🔴 LER AO VIVO</b>
       para tocar a mensagem já <b>gravada com a voz grave de locutor</b>,
@@ -2305,7 +2309,9 @@ var DJCore = {
       { hora: "05:40", nome: "📢 Propaganda ou música curtinha", tipo: "anuncio", categoria: "anuncio", livreAposIntervalo: "05:30", url: "musicas/cheirinho-de-mulher.m4a", desc: "propaganda que você pode arrumar/trocar" },
       { hora: "05:45", nome: "▶️ Volta do intervalo do Bom Dia Viola", tipo: "fala", fixo: "volta", url: "falas/251-roteiro-volta-intervalo-maior.mp3", desc: "pode trocar, sem remover" },
       { hora: "05:52", nome: "❓ Verdade ou mentira", tipo: "verdade", programa: "manha", desc: "quadro" },
-      { hora: "06:00", nome: "🙏 Oração 06:00–06:05", tipo: "fala", fixo: "oracao", url: "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/oracao-bom-dia-viola-1-homem.mp3", desc: "fala exata: Agora é hora da oração aqui no Bom Dia Viola, no começo de um novo dia. Acalme o coração e ore com a gente. Senhor, obrigado por estarmos vivendo mais um dia. Obrigado pela vida, pela nossa casa e pela nossa família. Abençoa este novo dia que está começando: protege quem a gente ama, traz paz para o nosso coração, abençoa o nosso trabalho e dá saúde e força para vencer as lutas de hoje. Que nenhuma tristeza fique maior que a nossa fé, e que este dia seja cheio de luz. Amém! Encerramos aqui a nossa oração. Que Deus abençoe este novo dia e guarde você e a sua família. Amém." },
+      { hora: "06:00", nome: "🙏 Abertura da oração 06:00", tipo: "fala", fixo: "oracao", url: "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/oracao-bom-dia-viola-abertura-0600.mp3", desc: "fala exata: Agora é hora da oração aqui no Bom Dia Viola, no começo de um novo dia. Acalme o coração e ore com a gente." },
+      { hora: "06:03", nome: "🙏 Oração 06:03", tipo: "fala", fixo: "oracao", url: "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/oracao-bom-dia-viola-0603.mp3", desc: "fala exata: Senhor, obrigado por estarmos vivendo mais um dia. Obrigado pela vida, pela nossa casa e pela nossa família. Abençoa este novo dia que está começando: protege quem a gente ama, traz paz para o nosso coração, abençoa o nosso trabalho e dá saúde e força para vencer as lutas de hoje. Que nenhuma tristeza fique maior que a nossa fé, e que este dia seja cheio de luz. Amém!" },
+      { hora: "06:06", nome: "🙏 Final da oração 06:06", tipo: "fala", fixo: "oracao", url: "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/oracao-bom-dia-viola-final-0606.mp3", desc: "fala exata: Encerramos aqui a nossa oração. Que Deus abençoe este novo dia e guarde você e a sua família. Amém." },
       { hora: "06:15", nome: "⏸️ Intervalo do Bom Dia Viola (abertura)", tipo: "fala", fixo: "intervalo", url: "falas/248-roteiro-intervalo-bom-dia-viola-maior.mp3", desc: "pode trocar, sem remover" },
       { hora: "06:17", nome: "📢 Propaganda ou música curtinha", tipo: "anuncio", categoria: "anuncio", livreAposIntervalo: "06:15", url: "musicas/campeao-do-milenio.m4a", desc: "propaganda que você pode arrumar/trocar" },
       { hora: "06:20", nome: "📢 Propaganda ou música curtinha", tipo: "anuncio", categoria: "anuncio", livreAposIntervalo: "06:15", url: "musicas/barquinha-de-ouro.m4a", desc: "propaganda que você pode arrumar/trocar" },
@@ -2509,86 +2515,171 @@ var DJCore = {
      guardado com começo e final separados junta os dois no
      lugar do começo, mantendo a oração escolhida e as
      marcas dele, sem mexer nos intervalos. */
+  /* Oração do Bom Dia Viola em três quadradinhos, como o
+     Railso confirmou em 20/12/2026: 06:00 abertura da
+     oração, 06:03 oração, 06:06 final da oração, voz de
+     homem locutor, tema novo dia. Roteiro guardado com um
+     quadradinho só vira os três no mesmo lugar, sem apagar
+     arrumação nem marca. */
   juntarOracaoBomDiaViola: function (programa, blocos) {
     if (programa !== "manha" || !Array.isArray(blocos))
       return blocos;
-    var ehComeco = function (b) {
-      return b && (b.oracaoPar === "comeco"
-        || (b.hora === "06:00"
-          && /Oração: começo/.test(String(b.nome || "")))); };
-    var ehFinal = function (b) {
-      return b && (b.oracaoPar === "final"
-        || (b.hora === "06:05"
-          && /Oração: final/.test(String(b.nome || "")))); };
-    if (!blocos.some(ehComeco) && !blocos.some(ehFinal)) {
-      return blocos.map(function (bloco) {
-        if (bloco && bloco.hora === "06:00"
-            && /Oração 06:00/.test(String(bloco.nome || ""))
-            && /250-roteiro-oracao/.test(String(bloco.url || ""))) {
-          var copia = {};
-          Object.keys(bloco).forEach(function (k) {
-            copia[k] = bloco[k]; });
-          copia.url = DJCore.ORACOES_BOM_DIA_VIOLA[0].url;
-          copia.desc = DJCore.ORACOES_BOM_DIA_VIOLA[0].desc;
-          return copia;
-        }
-        return bloco;
-      });
-    }
-    var saida = [], juntado = false;
+    var temTres = blocos.some(function (b) {
+      return b && b.hora === "06:03"
+        && /Oração/.test(String(b.nome || "")); });
+    if (temTres) return blocos;
+    var saida = [];
     blocos.forEach(function (bloco) {
-      if (ehFinal(bloco)) {
-        if (!juntado) {
-          var copiaF = {};
-          Object.keys(bloco).forEach(function (k) {
-            copiaF[k] = bloco[k]; });
-          copiaF.hora = "06:00";
-          copiaF.nome = "🙏 Oração 06:00–06:05";
-          copiaF.tipo = "fala";
-          copiaF.fixo = "oracao";
-          delete copiaF.oracaoPar;
-          if (/250-roteiro-oracao/.test(String(copiaF.url || ""))) {
-            copiaF.url = DJCore.ORACOES_BOM_DIA_VIOLA[0].url;
-            copiaF.desc = DJCore.ORACOES_BOM_DIA_VIOLA[0].desc;
-          }
-          saida.push(copiaF);
-          juntado = true;
-        }
-        return;
-      }
-      if (ehComeco(bloco)) {
-        if (juntado) return;
-        var copia = {};
-        Object.keys(bloco).forEach(function (k) {
-          copia[k] = bloco[k]; });
-        copia.hora = "06:00";
-        copia.nome = "🙏 Oração 06:00–06:05";
-        copia.tipo = "fala";
-        copia.fixo = "oracao";
-        delete copia.oracaoPar;
-        if (/250-roteiro-oracao/.test(String(copia.url || ""))) {
-          copia.url = DJCore.ORACOES_BOM_DIA_VIOLA[0].url;
-          copia.desc = DJCore.ORACOES_BOM_DIA_VIOLA[0].desc;
-        }
-        var final = blocos.filter(ehFinal)[0];
-        if (final && final.jaTocouHoje)
-          copia.jaTocouHoje = final.jaTocouHoje;
-        saida.push(copia);
-        juntado = true;
-        return;
-      }
-      saida.push(bloco);
+      var ehOracaoUnica = bloco && bloco.hora === "06:00"
+        && /Oração/.test(String(bloco.nome || ""));
+      var ehParAntigo = bloco && (bloco.oracaoPar === "final"
+        || (bloco.hora === "06:05"
+          && /Oração: final/.test(String(bloco.nome || ""))));
+      if (ehParAntigo) return;
+      if (!ehOracaoUnica) { saida.push(bloco); return; }
+      var marca = !!bloco.jaTocouHoje;
+      saida.push({ hora: "06:00",
+        nome: "🙏 Abertura da oração 06:00", tipo: "fala",
+        fixo: "oracao",
+        url: "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/oracao-bom-dia-viola-abertura-0600.mp3",
+        desc: "fala exata: Agora é hora da oração aqui no Bom Dia Viola, no começo de um novo dia. Acalme o coração e ore com a gente.",
+        jaTocouHoje: marca || undefined });
+      saida.push({ hora: "06:03", nome: "🙏 Oração 06:03",
+        tipo: "fala", fixo: "oracao",
+        url: "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/oracao-bom-dia-viola-0603.mp3",
+        desc: "fala exata: Senhor, obrigado por estarmos vivendo mais um dia. Obrigado pela vida, pela nossa casa e pela nossa família. Abençoa este novo dia que está começando: protege quem a gente ama, traz paz para o nosso coração, abençoa o nosso trabalho e dá saúde e força para vencer as lutas de hoje. Que nenhuma tristeza fique maior que a nossa fé, e que este dia seja cheio de luz. Amém!",
+        jaTocouHoje: marca || undefined });
+      saida.push({ hora: "06:06",
+        nome: "🙏 Final da oração 06:06", tipo: "fala",
+        fixo: "oracao",
+        url: "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/oracao-bom-dia-viola-final-0606.mp3",
+        desc: "fala exata: Encerramos aqui a nossa oração. Que Deus abençoe este novo dia e guarde você e a sua família. Amém.",
+        jaTocouHoje: marca || undefined });
     });
     return saida;
   },
-  /* Tela 24: quadradinho guardado da tela 23 que ainda
-     estava sem áudio (história/dica/abertura/intervalo/
-     volta/encerramento marcados falta gravar) ganha o
-     áudio exato gravado, no mesmo lugar e horário, com as
-     marcas dele. O que ele já trocou de verdade fica. */
-  /* Mart Minas aprovado para segunda 21/12/2026: quadradinho
-     7 do Histórias do Dia guardado como supermercado do dia
-     sem áudio ganha a propaganda pronta, sem apagar marca. */
+  atualizarRoteirosDitados: function (programa, blocos) {
+    var ditados = ["jogo-perguntas", "animais", "frase-bonita",
+      "boa-tarde", "tarde-chico", "oracao", "noite-ze",
+      "lenda", "adivinhacao", "causo"];
+    if (ditados.indexOf(programa) < 0 || !Array.isArray(blocos)
+        || !blocos.length) return blocos;
+    var nome = function (i) {
+      return String((blocos[i] || {}).nome || ""); };
+    var url = function (i) {
+      return String((blocos[i] || {}).url || ""); };
+    var antigo = false;
+    if (programa === "jogo-perguntas")
+      antigo = (blocos[2] && blocos[2].fixo === "intervalo")
+        || /dias da semana|Primeira parte das perguntas/i
+          .test(nome(1));
+    if (programa === "animais")
+      antigo = blocos.length !== 11
+        || !/Quarta parte/.test(nome(9));
+    if (programa === "frase-bonita")
+      antigo = blocos.length !== 5
+        || blocos.some(function (b) { return b.livreAnuncio; });
+    if (programa === "boa-tarde")
+      antigo = blocos.length !== 3
+        || blocos.some(function (b) { return b.livreAnuncio; });
+    if (programa === "tarde-chico")
+      antigo = blocos.length !== 11
+        || blocos.some(function (b) { return b.livreAnuncio; });
+    if (programa === "noite-ze")
+      antigo = blocos.length !== 11
+        || blocos.some(function (b) { return b.livreAnuncio; });
+    if (programa === "lenda" || programa === "adivinhacao"
+        || programa === "causo")
+      antigo = blocos.length !== 11;
+    if (programa === "oracao")
+      antigo = /oracao-1800-(abertura|completa|encerramento)\.mp3/
+        .test(blocos.map(function (b) {
+          return b.url || ""; }).join(" "));
+    if (!antigo) return blocos;
+    var modelo = DJCore.roteiroPadrao(programa);
+    if (!modelo.length) return blocos;
+    var anuncios = blocos.filter(function (b) {
+      return b.url && (b.tipo === "anuncio" || b.livreAnuncio
+        || b.categoria === "anuncio"); });
+    var musicas = blocos.filter(function (b) {
+      return b.tipo === "musica" && b.url
+        && b.url !== "musicas/cidade-grande.m4a"; });
+    return modelo.map(function (bloco, i) {
+      var copia = {};
+      Object.keys(bloco).forEach(function (k) {
+        copia[k] = bloco[k]; });
+      if (blocos[i] && blocos[i].jaTocouHoje)
+        copia.jaTocouHoje = true;
+      if (copia.categoria === "anuncio" && anuncios.length) {
+        var escolhido = anuncios.shift();
+        copia.nome = escolhido.nome; copia.url = escolhido.url;
+        if (escolhido.desc) copia.desc = escolhido.desc;
+      }
+      if (copia.tipo === "musica" && musicas.length)
+        copia.url = musicas.shift().url;
+      return copia;
+    });
+  },
+  /* No final de cada programa, anunciar o próximo da grade
+     (segunda a sábado), com nome e horário em números. */
+  PROXIMO_PROGRAMA: {
+    "boa-madrugada": ["Receitas Simples", "00:07"],
+    "receitas": ["Dicas de Saúde", "01:02"],
+    "dicas-saude": ["Histórias do Dia", "02:01"],
+    "historia": ["Dicas do Dia", "03:00"],
+    "dicas-dia": ["Dicas para Casa", "04:21"],
+    "dicas-casa": ["Bom Dia Viola", "05:00"],
+    "manha": ["Jornal da Manhã", "07:51"],
+    "jornal-manha": ["Piadas", "08:41"],
+    "piadas": ["Chamada de Emprego", "09:21"],
+    "chamada-emprego-manha": ["Manhã com Tonho da Viola", "09:28"],
+    "manha-tonho": ["Animais", "10:21"],
+    "animais": ["Boa Tarde", "12:00"],
+    "boa-tarde": ["Jogo de Perguntas", "12:08"],
+    "jogo-perguntas": ["Piadas", "15:30"],
+    "piadas-tarde": ["Frase Bonita", "15:45"],
+    "frase-bonita": ["Jornal da Tarde", "16:00"],
+    "jornal-tarde": ["Tarde com Chico", "16:31"],
+    "tarde-chico": ["Oração", "18:00"],
+    "oracao": ["Noite com Zé", "18:07"],
+    "noite-ze": ["Lenda da Cidade", "20:01"],
+    "lenda": ["Adivinhação", "21:00"],
+    "adivinhacao": ["Causo da Roça", "21:45"],
+    "causo": ["Reta Final da Noite", "22:30"],
+    "noite": ["Oração", "00:01"]
+  },
+  anunciarProximoPrograma: function (programa, blocos) {
+    var proximo = DJCore.PROXIMO_PROGRAMA[programa];
+    if (!proximo || !Array.isArray(blocos)) return blocos;
+    var padrao = DJCore.roteiroPadrao(programa)
+      .filter(function (b) {
+        return b.fixo === "encerramento"; })[0];
+    var anuncio = "Continue com a nossa programação: o próximo "
+      + "programa é " + proximo[0] + ", às " + proximo[1] + ".";
+    var feito = false;
+    return blocos.map(function (bloco) {
+      if (feito || bloco.fixo !== "encerramento") return bloco;
+      if (/próximo programa é/.test(String(bloco.desc || "")))
+        { feito = true; return bloco; }
+      /* Encerramento que ele já trocou de verdade fica. */
+      if (bloco.url && padrao && bloco.url !== padrao.url)
+        return bloco;
+      feito = true;
+      var copia = {};
+      Object.keys(bloco).forEach(function (k) {
+        copia[k] = bloco[k]; });
+      copia.nome = bloco.nome + " · em seguida " + proximo[0]
+        + " às " + proximo[1];
+      copia.tipo = "fala";
+      copia.url = "https://railsorafael-cell.github.io/Radio-RS-/"
+        + "dj-falas/exatas/encerramento-proximo-" + programa
+        + ".mp3";
+      copia.desc = /^fala exata:/.test(String(bloco.desc || ""))
+        ? bloco.desc.replace(/\s*•.*$/, "") + " " + anuncio
+        : "no final fala: " + anuncio;
+      return copia;
+    });
+  },
   atualizarMartMinasHistorias: function (programa, blocos) {
     if (programa !== "historia" || !Array.isArray(blocos))
       return blocos;
@@ -3608,6 +3699,19 @@ var DJCore = {
         musicas, piadas, [], null);
     if (programa === "anuncios")
       return (DJCore.ANUNCIOS_ESCOLHA || []).slice();
+    /* Piadas manhã e tarde: somente as 55 do Nilton Pinto
+       e Tom Carvalho, com permissão registrada. Nada de
+       assunto sem áudio, piada original ou fala genérica
+       fingindo ser da dupla. */
+    if (programa === "piadas" || programa === "piadas-tarde")
+      return (piadas || []).filter(function (item) {
+        return item && /^piadas\/piada-\d+\.mp3$/
+          .test(String(item.url || ""));
+      }).map(function (item) {
+        return { nome: item.nome, url: item.url,
+          tipo: "piada-dupla", programa: programa,
+          desc: "piada do Nilton Pinto e Tom Carvalho, com a chamada antes" };
+      });
     var info = DJCore.ASSUNTOS_PROGRAMA[programa] || {};
     /* Abertura primeiro, logo no inicio da parte do programa:
        assuntos de abertura e fala de abertura com audio vem
@@ -3662,11 +3766,9 @@ var DJCore = {
     });
     if (programa === "piadas") (piadas || []).forEach(juntar);
     if (!info.palavras) (musicas || []).forEach(juntar);
-    var piadasOriginais = (programa === "manha"
-        || programa === "noite" || programa === "curta"
-        || programa === "piadas")
-      ? DJCore.opcoesPiadasOriginais() : [];
-    var todas = aberturas.concat(audioAbertura).concat(assuntos)
+    var piadasOriginais = [];
+    var opcoesExatas = (DJCore.OPCOES_EXATAS_PROGRAMA || {})[programa] || [];
+    var todas = aberturas.concat(audioAbertura).concat(opcoesExatas).concat(assuntos)
       .concat(piadasOriginais)
       .concat(DJCore.opcoesFasesPrograma(programa))
       .concat(audioResto);
@@ -3684,7 +3786,7 @@ var DJCore = {
     if (bloco.tipo === "livre") return true;
     /* assunto do programa sem áudio pronto: fica guardado
        como assunto escolhido, sem fingir que toca */
-    if (bloco.tipo === "assunto") return true;
+    if (bloco.tipo === "assunto" || bloco.tipo === "anuncio") return true;
     /* verdade ou mentira busca a frase na hora, sem url fixa */
     if (bloco.tipo === "verdade")
       return bloco.programa === "manha" || bloco.programa === "noite";
@@ -4010,7 +4112,7 @@ DJCore.OUTROS_ROTEIROS = [
       ["15:38", "😄 Mais piadas"]] },
   { id: "frase-bonita", nome: "Frase Bonita", icone: "🌷",
     inicio: "15:45", fim: "15:59", falasPrograma: "manha",
-    intervalos: [], anuncioHora: "15:55",
+    intervalos: [],
     conteudos: [["15:47", "🌷 Frase bonita do dia"],
       ["15:52", "🎻 Música sertaneja"]] },
   { id: "jornal-tarde", nome: "Jornal da Tarde", icone: "📰",
@@ -4074,18 +4176,18 @@ DJCore.FALAS_FIXAS_OUTROS = {
     intervalo: "falas/210-intervalo-ja-voltamos-musica.mp3",
     volta: "falas/212-volta-intervalo-continua.mp3",
     encerramento: "falas/48-ate-proximo-encontro.mp3" },
-  "animais": { abertura: "falas/87-cuidar-animais-calor.mp3",
-    intervalo: "falas/207-intervalo-pequeno.mp3",
-    volta: "falas/211-volta-intervalo-obrigado.mp3",
-    encerramento: "falas/46-encerrar-por-hoje.mp3" },
-  "jogo-perguntas": { abertura: "falas/30-abrir-programa-no-ar.mp3",
+  "animais": { abertura: "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/animais-01-abertura.mp3",
     intervalo: "falas/208-intervalo-rapidinho.mp3",
-    volta: "falas/212-volta-intervalo-continua.mp3",
-    encerramento: "falas/48-ate-proximo-encontro.mp3" },
-  "frase-bonita": { abertura: "falas/182-pedir-frase-bonita-ouvinte.mp3",
+    volta: "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/animais-08-volta-intervalo.mp3",
+    encerramento: "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/animais-11-encerramento-nao-abandonar.mp3" },
+  "jogo-perguntas": { abertura: "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/jogo-perguntas-01-abertura.mp3",
+    intervalo: "falas/208-intervalo-rapidinho.mp3",
+    volta: "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/jogo-perguntas-09-volta-intervalo.mp3",
+    encerramento: "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/jogo-perguntas-15-fechamento.mp3" },
+  "frase-bonita": { abertura: "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/frase-bonita-01-abertura.mp3",
     intervalo: "falas/207-intervalo-pequeno.mp3",
     volta: "falas/211-volta-intervalo-obrigado.mp3",
-    encerramento: "falas/47-despedida-programacao-segue.mp3" },
+    encerramento: "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/frase-bonita-05-encerramento.mp3" },
   "jornal-tarde": { abertura: "falas/30-abrir-programa-no-ar.mp3",
     intervalo: "falas/208-intervalo-rapidinho.mp3",
     volta: "falas/212-volta-intervalo-continua.mp3",
@@ -4116,7 +4218,7 @@ DJCore.AUDIOS_EXATOS = {
 DJCore.AUDIOS_EXATOS_DADOS = {};
 /* Em qual arquivo dj-exatas-N.json fica cada audio exato,
    para baixar so o pedaco do audio apertado no Ouvir. */
-DJCore.AUDIOS_EXATOS_PARTE = {"bh-ate-31-12-2026-homem.mp3": 13, "como-mandar-recado-homem.mp3": 1, "dicas-dia-01-abertura-6-dicas.mp3": 6, "dicas-dia-02-primeira-dica-bolsa-mochila.mp3": 10, "dicas-dia-03-segunda-dica-contas-da-semana.mp3": 9, "dicas-dia-04-terceira-dica-ligar-para-familia.mp3": 9, "dicas-dia-05-abertura-intervalo.mp3": 5, "dicas-dia-08-volta-intervalo.mp3": 8, "dicas-dia-09-quarta-dica-marmita.mp3": 10, "dicas-dia-10-quinta-dica-roupa-separada.mp3": 7, "dicas-dia-11-sexta-dica-lista-de-compras.mp3": 8, "dicas-dia-12-encerramento-6-dicas.mp3": 10, "festa-pronta-homem.mp3": 4, "historias-02-primeira-historia-pouso-paciencia.mp3": 5, "historias-03-segunda-historia-manoel-batista-capela.mp3": 6, "historias-04-abertura-intervalo.mp3": 7, "historias-08-volta-intervalo.mp3": 5, "historias-09-terceira-historia-distrito-vila-cidade.mp3": 7, "historias-10-quarta-historia-nome-para-de-minas.mp3": 8, "historias-11-encerramento.mp3": 9, "historias-do-dia-abertura.mp3": 1, "lojinha-radio-rs-homem.mp3": 3, "mart-minas-segunda-21-12-2026-homem.mp3": 13, "oracao-1800-abertura.mp3": 12, "oracao-1800-completa.mp3": 12, "oracao-1800-encerramento.mp3": 12, "oracao-abertura.mp3": 1, "oracao-bom-dia-viola-1-homem.mp3": 11, "oracao-bom-dia-viola-2-homem.mp3": 11, "oracao-bom-dia-viola-3-homem.mp3": 11, "oracao-bom-dia-viola-4-homem.mp3": 11, "oracao-completa.mp3": 2, "oracao-encerramento.mp3": 3, "propaganda-inovacao-homem.mp3": 2, "receitas-01-abertura.mp3": 4, "receitas-02-receita-completa-1-arroz-de-forno.mp3": 1, "receitas-03-receita-completa-2-frango-com-quiabo.mp3": 2, "receitas-04-receita-completa-3-tutu-de-feijao.mp3": 3, "receitas-05-abertura-intervalo.mp3": 4, "receitas-06-anuncio-1-ingrediente-fresco.mp3": 1, "receitas-07-anuncio-2-conferir-a-lista.mp3": 2, "receitas-08-volta-intervalo.mp3": 3, "receitas-09-receita-completa-1-bolo-de-cenoura.mp3": 4, "receitas-10-receita-completa-2-salada-de-maionese.mp3": 1, "receitas-11-receita-completa-3-farofa-de-natal.mp3": 2, "receitas-12-encerramento.mp3": 3, "saude-01-abertura-4-dicas.mp3": 1, "saude-02-dica-completa-1-cuidar-dos-pes.mp3": 4, "saude-03-dica-completa-2-remedio-na-hora-certa.mp3": 1, "saude-05-abertura-intervalo.mp3": 2, "saude-06-anuncio-1-vacina-em-dia.mp3": 3, "saude-07-anuncio-2-beber-agua.mp3": 4, "saude-08-volta-intervalo.mp3": 1, "saude-09-terceira-dica-cuidar-dos-olhos.mp3": 2, "saude-10-quarta-dica-postura-ao-carregar-peso.mp3": 3, "saude-12-encerramento-4-dicas.mp3": 4, "saude-anuncio-3-procurar-posto.mp3": 1};
+DJCore.AUDIOS_EXATOS_PARTE = {"bh-ate-31-12-2026-homem.mp3": 13, "como-mandar-recado-homem.mp3": 1, "dicas-dia-01-abertura-6-dicas.mp3": 6, "dicas-dia-02-primeira-dica-bolsa-mochila.mp3": 10, "dicas-dia-03-segunda-dica-contas-da-semana.mp3": 9, "dicas-dia-04-terceira-dica-ligar-para-familia.mp3": 9, "dicas-dia-05-abertura-intervalo.mp3": 5, "dicas-dia-08-volta-intervalo.mp3": 8, "dicas-dia-09-quarta-dica-marmita.mp3": 10, "dicas-dia-10-quinta-dica-roupa-separada.mp3": 7, "dicas-dia-11-sexta-dica-lista-de-compras.mp3": 8, "dicas-dia-12-encerramento-6-dicas.mp3": 10, "festa-pronta-homem.mp3": 4, "historias-02-primeira-historia-pouso-paciencia.mp3": 5, "historias-03-segunda-historia-manoel-batista-capela.mp3": 6, "historias-04-abertura-intervalo.mp3": 7, "historias-08-volta-intervalo.mp3": 5, "historias-09-terceira-historia-distrito-vila-cidade.mp3": 7, "historias-10-quarta-historia-nome-para-de-minas.mp3": 8, "historias-11-encerramento.mp3": 9, "historias-do-dia-abertura.mp3": 1, "causo-opcao-dona-luzia-cafe.mp3": 40, "causo-opcao-seu-pedro-porteira.mp3": 39, "causo-opcao-dona-rita-galinha.mp3": 39, "causo-opcao-seu-joao-chuva.mp3": 39, "causo-opcao-seu-manuel-galo.mp3": 39, "causo-opcao-seu-pedro-bicicleta.mp3": 38, "causo-opcao-dona-cida-porquinho.mp3": 38, "causo-opcao-seu-antonio-pescaria.mp3": 37, "adivinhacao-opcao-lua.mp3": 37, "adivinhacao-opcao-livro.mp3": 37, "adivinhacao-opcao-cadeira.mp3": 36, "adivinhacao-opcao-chuva.mp3": 36, "adivinhacao-opcao-espelho.mp3": 36, "adivinhacao-opcao-vela.mp3": 36, "adivinhacao-opcao-chave.mp3": 35, "adivinhacao-opcao-rio.mp3": 35, "lenda-opcao-estrada-poeira.mp3": 35, "lenda-opcao-casa-amarela.mp3": 35, "lenda-opcao-rio-lua-cheia.mp3": 34, "lenda-opcao-relogio-torre.mp3": 34, "lenda-opcao-janela-casa-antiga.mp3": 34, "lenda-opcao-ponte-madeira.mp3": 33, "causo-11-encerramento.mp3": 32, "causo-10-quarto-dona-rosa-papagaio.mp3": 32, "causo-09-terceiro-joaquim-burro.mp3": 32, "causo-08-volta-intervalo.mp3": 31, "causo-03-segundo-dona-maria-bolo.mp3": 31, "causo-02-primeiro-seu-ze-galinhas.mp3": 31, "causo-01-abertura.mp3": 30, "adivinhacao-11-encerramento.mp3": 30, "adivinhacao-10-quarta-ovo.mp3": 30, "adivinhacao-09-terceira-sombra.mp3": 30, "adivinhacao-08-volta-intervalo.mp3": 29, "adivinhacao-03-segunda-relogio.mp3": 29, "adivinhacao-02-primeira-pente.mp3": 29, "adivinhacao-01-abertura.mp3": 29, "noite-ze-11-encerramento.mp3": 29, "noite-ze-08-volta-intervalo.mp3": 28, "noite-ze-04-pedido-de-recado.mp3": 28, "noite-ze-01-abertura.mp3": 28, "lenda-11-encerramento.mp3": 28, "lenda-10-quarta-pescador-do-rio.mp3": 28, "lenda-09-terceira-porteira-fazenda.mp3": 27, "lenda-08-volta-intervalo.mp3": 26, "lenda-03-segunda-sino-capelinha.mp3": 26, "lenda-02-primeira-luz-na-curva.mp3": 25, "lenda-01-abertura.mp3": 24, "encerramento-proximo-receitas.mp3": 24, "encerramento-proximo-piadas.mp3": 24, "encerramento-proximo-piadas-tarde.mp3": 24, "encerramento-proximo-noite.mp3": 24, "encerramento-proximo-noite-ze.mp3": 24, "encerramento-proximo-manha.mp3": 24, "encerramento-proximo-manha-tonho.mp3": 23, "encerramento-proximo-lenda.mp3": 23, "encerramento-proximo-jornal-tarde.mp3": 23, "encerramento-proximo-jornal-manha.mp3": 23, "encerramento-proximo-jogo-perguntas.mp3": 23, "encerramento-proximo-historia.mp3": 23, "encerramento-proximo-frase-bonita.mp3": 23, "encerramento-proximo-dicas-saude.mp3": 23, "encerramento-proximo-dicas-dia.mp3": 23, "encerramento-proximo-dicas-casa.mp3": 22, "encerramento-proximo-chamada-emprego-noite.mp3": 22, "encerramento-proximo-chamada-emprego-manha.mp3": 22, "encerramento-proximo-causo.mp3": 22, "encerramento-proximo-boa-tarde.mp3": 22, "encerramento-proximo-boa-madrugada.mp3": 22, "encerramento-proximo-animais.mp3": 22, "encerramento-proximo-adivinhacao.mp3": 21, "oracao-bom-dia-viola-final-0606.mp3": 21, "oracao-bom-dia-viola-0603.mp3": 21, "oracao-bom-dia-viola-abertura-0600.mp3": 21, "oracao-1800-homem-encerramento.mp3": 21, "oracao-1800-homem-completa.mp3": 21, "oracao-1800-homem-abertura.mp3": 20, "tarde-chico-11-fechamento.mp3": 20, "tarde-chico-08-volta-intervalo.mp3": 20, "tarde-chico-04-pedido-de-recado.mp3": 20, "tarde-chico-01-abertura.mp3": 20, "boa-tarde-03-encerramento.mp3": 20, "boa-tarde-02-procurando-emprego.mp3": 20, "boa-tarde-01-fala-boa-tarde.mp3": 20, "frase-bonita-05-encerramento.mp3": 19, "frase-bonita-04-mais-uma-frase-paciencia.mp3": 19, "frase-bonita-02-frase-gratidao.mp3": 19, "frase-bonita-01-abertura.mp3": 18, "animais-11-encerramento-nao-abandonar.mp3": 18, "animais-10-quarta-parte-cuidados-no-calor.mp3": 17, "animais-09-terceira-parte-vacina-e-veterinario.mp3": 17, "animais-08-volta-intervalo.mp3": 16, "animais-03-segunda-parte-banho-e-higiene.mp3": 16, "animais-02-primeira-parte-agua-e-comida.mp3": 16, "animais-01-abertura.mp3": 15, "jogo-perguntas-15-fechamento.mp3": 15, "jogo-perguntas-14-quinta-pergunta-sete-vezes-oito.mp3": 15, "jogo-perguntas-12-quarta-pergunta-lados-do-triangulo.mp3": 15, "jogo-perguntas-10-terceira-pergunta-maior-estado.mp3": 14, "jogo-perguntas-09-volta-intervalo.mp3": 14, "jogo-perguntas-04-segunda-pergunta-estado-de-para-de-minas.mp3": 14, "jogo-perguntas-01-abertura.mp3": 14, "jogo-perguntas-02-primeira-pergunta-capital-de-minas.mp3": 14, "lojinha-radio-rs-homem.mp3": 3, "mart-minas-segunda-21-12-2026-homem.mp3": 13, "oracao-1800-homem-abertura.mp3": 20, "oracao-1800-homem-completa.mp3": 21, "oracao-1800-homem-encerramento.mp3": 21, "oracao-abertura.mp3": 1, "oracao-bom-dia-viola-1-homem.mp3": 11, "oracao-bom-dia-viola-2-homem.mp3": 11, "oracao-bom-dia-viola-3-homem.mp3": 11, "oracao-bom-dia-viola-4-homem.mp3": 11, "oracao-completa.mp3": 2, "oracao-encerramento.mp3": 3, "propaganda-inovacao-homem.mp3": 2, "receitas-01-abertura.mp3": 4, "receitas-02-receita-completa-1-arroz-de-forno.mp3": 1, "receitas-03-receita-completa-2-frango-com-quiabo.mp3": 2, "receitas-04-receita-completa-3-tutu-de-feijao.mp3": 3, "receitas-05-abertura-intervalo.mp3": 4, "receitas-06-anuncio-1-ingrediente-fresco.mp3": 1, "receitas-07-anuncio-2-conferir-a-lista.mp3": 2, "receitas-08-volta-intervalo.mp3": 3, "receitas-09-receita-completa-1-bolo-de-cenoura.mp3": 4, "receitas-10-receita-completa-2-salada-de-maionese.mp3": 1, "receitas-11-receita-completa-3-farofa-de-natal.mp3": 2, "receitas-12-encerramento.mp3": 3, "saude-01-abertura-4-dicas.mp3": 1, "saude-02-dica-completa-1-cuidar-dos-pes.mp3": 4, "saude-03-dica-completa-2-remedio-na-hora-certa.mp3": 1, "saude-05-abertura-intervalo.mp3": 2, "saude-06-anuncio-1-vacina-em-dia.mp3": 3, "saude-07-anuncio-2-beber-agua.mp3": 4, "saude-08-volta-intervalo.mp3": 1, "saude-09-terceira-dica-cuidar-dos-olhos.mp3": 2, "saude-10-quarta-dica-postura-ao-carregar-peso.mp3": 3, "saude-12-encerramento-4-dicas.mp3": 4, "saude-anuncio-3-procurar-posto.mp3": 1};
 
 DJCore.montarRoteiroOutroPrograma = function (dados) {
   var descVer = "só para ver e escolher depois: não mexe na "
@@ -4237,38 +4339,137 @@ DJCore.MODELOS_TELA23 = {
     ["04:16", "🎙️ Encerramento — Dicas do Dia", "encerramento", "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/dicas-dia-12-encerramento-6-dicas.mp3", "fala exata: E assim termina o Dicas do Dia de hoje, aqui na Rádio RS. Foram seis dicas para começar bem a semana: organizar a bolsa ou a mochila, conferir as contas da semana, ligar para alguém da família, preparar a marmita com antecedência, deixar a roupa separada na noite anterior e fazer a lista de compras da semana. Coisa simples, feita com calma, que deixa a semana mais leve. Obrigado pela companhia. Continue com a nossa programação."]],
   "piadas": [
     ["08:41","🎙️ Abertura — Piadas","abertura","","pode trocar, sem remover — sem áudio falso"],
-    ["08:43","😄 Primeira piada","","piadas/piada-01.mp3","Nilton Pinto e Tom Carvalho, chamada antes"],
-    ["08:50","😄 Segunda piada","","piadas/piada-02.mp3","Nilton Pinto e Tom Carvalho, chamada antes"],
+    ["08:43","😄 Primeira piada: Burrice é hereditária?","","piadas/piada-01.mp3","Nilton Pinto e Tom Carvalho, chamada antes"],
+    ["08:50","😄 Segunda piada: Questão de higiene","","piadas/piada-02.mp3","Nilton Pinto e Tom Carvalho, chamada antes"],
     ["08:57","⏸️ Abertura do intervalo — Piadas","intervalo","","pode trocar, sem remover — sem áudio falso"],
     ["08:58","📢 Propaganda","anuncio","","fácil de trocar"],
     ["09:00","📢 Propaganda","anuncio","","fácil de trocar"],
     ["09:02","📢 Propaganda","anuncio","","fácil de trocar"],
     ["09:04","▶️ Volta do intervalo — Piadas","volta","","pode trocar, sem remover — sem áudio falso"],
-    ["09:06","😄 Terceira piada","","piadas/piada-03.mp3","Nilton Pinto e Tom Carvalho, chamada antes"],
-    ["09:12","😄 Quarta piada","","piadas/piada-04.mp3","Nilton Pinto e Tom Carvalho, chamada antes"],
+    ["09:06","😄 Terceira piada: O boi funcionário público","","piadas/piada-03.mp3","Nilton Pinto e Tom Carvalho, chamada antes"],
+    ["09:12","😄 Quarta piada: Chifres, não foi asa","","piadas/piada-04.mp3","Nilton Pinto e Tom Carvalho, chamada antes"],
     ["09:18","🎙️ Encerramento — Piadas","encerramento","","pode trocar, sem remover — sem áudio falso"]],
   "piadas-tarde": [
     ["15:30","🎙️ Abertura — Piadas","abertura","","pode trocar, sem remover — sem áudio falso"],
-    ["15:31","😄 Primeira piada","","piadas/piada-05.mp3","Nilton Pinto e Tom Carvalho, chamada antes"],
-    ["15:34","😄 Segunda piada","","piadas/piada-06.mp3","Nilton Pinto e Tom Carvalho, chamada antes"],
+    ["15:31","😄 Primeira piada: Cinco litros e um chute no balde","","piadas/piada-05.mp3","Nilton Pinto e Tom Carvalho, chamada antes"],
+    ["15:34","😄 Segunda piada: Os portugueses e o táxi","","piadas/piada-06.mp3","Nilton Pinto e Tom Carvalho, chamada antes"],
     ["15:36","⏸️ Abertura do intervalo — Piadas","intervalo","","pode trocar, sem remover — sem áudio falso"],
     ["15:37","📢 Propaganda","anuncio","","fácil de trocar"],
     ["15:38","📢 Propaganda","anuncio","","fácil de trocar"],
     ["15:39","📢 Propaganda","anuncio","","fácil de trocar"],
     ["15:40","▶️ Volta do intervalo — Piadas","volta","","pode trocar, sem remover — sem áudio falso"],
-    ["15:41","😄 Terceira piada","","piadas/piada-07.mp3","Nilton Pinto e Tom Carvalho, chamada antes"],
-    ["15:42","😄 Quarta piada","","piadas/piada-08.mp3","Nilton Pinto e Tom Carvalho, chamada antes"],
-    ["15:43","🎙️ Encerramento — Piadas","encerramento","","pode trocar, sem remover — sem áudio falso"]]
+    ["15:41","😄 Terceira piada: O vendedor de camisinha","","piadas/piada-07.mp3","Nilton Pinto e Tom Carvalho, chamada antes"],
+    ["15:42","😄 Quarta piada: O SUS","","piadas/piada-08.mp3","Nilton Pinto e Tom Carvalho, chamada antes"],
+    ["15:43","🎙️ Encerramento — Piadas","encerramento","","pode trocar, sem remover — sem áudio falso"]],
+  "jogo-perguntas": [
+    ["12:08", "🎙️ Abertura — Jogo de Perguntas", "abertura", "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/jogo-perguntas-01-abertura.mp3", "fala exata: Boa tarde, ouvinte da Rádio RS! Começa agora o Jogo de Perguntas, o programa para você pensar, lembrar e aprender junto com a gente. Funciona assim, é bem simples: eu faço uma pergunta, depois toca uma música para você pensar com calma, conversar com quem estiver do seu lado e tentar acertar. Quando a música terminar, eu volto com a resposta e uma explicação rapidinha. São perguntas sobre a nossa cidade, sobre Minas Gerais, sobre o Brasil, sobre a escola e também sobre futebol. Nada de pergunta difícil demais, é para toda a família participar, criança, jovem e adulto. Então prepara a cabeça, chama o pessoal aí da sua casa e vem jogar com a Rádio RS. Daqui a pouquinho, a primeira pergunta!"],
+    ["12:10", "❓ Primeira pergunta: qual é a capital de Minas Gerais?", "", "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/jogo-perguntas-02-primeira-pergunta-capital-de-minas.mp3", "fala exata: Vamos para a primeira pergunta do nosso jogo, e ela é sobre o nosso estado, Minas Gerais. Todo estado brasileiro tem uma cidade capital, que é onde fica o governo do estado, o governador e as principais repartições. Muita gente de Pará de Minas já foi até lá para resolver documento, fazer tratamento de saúde, estudar ou passear. É uma cidade grande, cercada de montanhas, e por isso ganhou um apelido bem conhecido no Brasil inteiro. A pergunta é esta: qual é a capital de Minas Gerais? Pensa bem, conversa aí com quem estiver do seu lado, e guarda a sua resposta, porque agora toca uma música para você pensar."],
+    ["12:20", "🎻 Música sertaneja", "musica", "musicas/cidade-grande.m4a", "música pronta: toca a música no Ouvir, para pensar na resposta"],
+    ["12:35", "❓ Segunda pergunta: Pará de Minas fica em qual estado?", "", "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/jogo-perguntas-04-segunda-pergunta-estado-de-para-de-minas.mp3", "fala exata: Segunda pergunta, agora sobre a nossa querida cidade. Pará de Minas é a cidade da Rádio RS, cidade de gente trabalhadora, conhecida pela indústria, pelo comércio forte e pelas festas do povo. Mas olha só: no Brasil existe também um estado com nome parecido, o estado do Pará, lá no norte do país, onde fica a cidade de Belém. Muita gente de fora confunde os dois nomes. Então a pergunta é esta: Pará de Minas fica em qual estado brasileiro? Será que é no estado do Pará mesmo, ou será que é em outro estado? Pensa com calma durante a música que vai tocar agora, e daqui a pouco eu volto com a resposta."],
+    ["13:00", "⏸️ Início do intervalo — Jogo de Perguntas", "intervalo", "falas/208-intervalo-rapidinho.mp3", "início do intervalo: pode trocar, sem remover"],
+    ["13:01", "📢 Propaganda do intervalo", "anuncio", "", "propaganda do intervalo: aperta Trocar para escolher"],
+    ["13:02", "📢 Propaganda do intervalo", "anuncio", "", "propaganda do intervalo: aperta Trocar para escolher"],
+    ["13:03", "📢 Propaganda do intervalo", "anuncio", "", "propaganda do intervalo: aperta Trocar para escolher"],
+    ["13:05", "▶️ Volta do intervalo — Jogo de Perguntas", "volta", "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/jogo-perguntas-09-volta-intervalo.mp3", "fala exata: Estamos de volta com o Jogo de Perguntas, aqui na Rádio RS. Já fizemos a primeira e a segunda pergunta, e você já teve música para pensar nas respostas. Agora o jogo continua, com mais perguntas para toda a família. Fique agora com a terceira pergunta."],
+    ["13:08", "❓ Terceira pergunta: qual é o maior estado do Brasil?", "", "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/jogo-perguntas-10-terceira-pergunta-maior-estado.mp3", "fala exata: Terceira pergunta, agora de geografia, daquelas que a gente aprende na escola. O Brasil é um país enorme, um dos maiores do mundo, dividido em estados de tamanhos bem diferentes. Tem estado pequeno, como Sergipe, e tem estado tão grande que cabe vários países dentro dele. Lá no norte do Brasil fica a floresta Amazônica, a maior floresta tropical do planeta, com rios gigantes e muita mata verde. A pergunta é esta: qual é o maior estado do Brasil em tamanho de terra? Será que é Minas Gerais, será que é a Bahia, ou será que é um estado lá do norte? Pensa durante a música e guarda a resposta."],
+    ["13:30", "🎻 Música sertaneja", "musica", "musicas/cidade-grande.m4a", "música pronta: toca a música no Ouvir, para pensar na resposta"],
+    ["14:00", "❓ Quarta pergunta: quantos lados tem um triângulo?", "", "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/jogo-perguntas-12-quarta-pergunta-lados-do-triangulo.mp3", "fala exata: Quarta pergunta, agora de matemática, mas fica tranquilo que é das fáceis. Na escola a gente aprende as formas geométricas: o quadrado, o círculo, o retângulo e também o triângulo. O triângulo aparece em muita coisa do dia a dia: no telhado de uma casa, na placa de trânsito, numa fatia de pizza e até no instrumento musical que toca forró. O próprio nome da forma já dá uma dica boa para quem prestar atenção. A pergunta é esta: quantos lados tem um triângulo? Conta aí nos dedos, desenha no ar se precisar, e pensa durante a música que vai tocar agora. Daqui a pouco eu volto com a resposta."],
+    ["14:20", "🎻 Música sertaneja", "musica", "musicas/cidade-grande.m4a", "música pronta: toca a música no Ouvir, para pensar na resposta"],
+    ["14:45", "❓ Quinta pergunta: quanto é sete vezes oito?", "", "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/jogo-perguntas-14-quinta-pergunta-sete-vezes-oito.mp3", "fala exata: Quinta pergunta, de tabuada, para testar a memória de quem estudou e de quem ainda está na escola. A tabuada acompanha a gente a vida inteira: na hora de fazer a compra no mercado, de dividir a conta, de contar quantas cadeiras precisa para a festa. Tem conta que todo mundo sabe de cor, e tem conta que faz a gente parar e pensar um pouquinho. A pergunta de agora é esta: quanto é sete vezes oito? Não vale pegar a calculadora do celular, hein? Faz a conta de cabeça, ou soma sete várias vezes aí no papel, enquanto toca a música. Daqui a pouco eu volto e confiro com você."],
+    ["15:27", "🎙️ Fechamento — Jogo de Perguntas", "encerramento", "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/jogo-perguntas-15-fechamento.mp3", "fala exata: E assim termina o Jogo de Perguntas de hoje, aqui na Rádio RS. Obrigado a você que ouviu, pensou junto e chamou a família para responder. Aprender também pode ser diversão, e é isso que a gente quer trazer para você. Continue com a nossa programação, e até o próximo Jogo de Perguntas, se Deus quiser."]],
+  "animais": [
+    ["10:21", "🎙️ Abertura — Animais", "abertura", "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/animais-01-abertura.mp3", "fala exata: Bom dia, Pará de Minas e região! Começa agora, aqui na Rádio RS, o programa Animais de Estimação. Neste horário, vamos conversar com calma sobre o cuidado com o cachorro e com o gato que vivem aí na sua casa, fazendo parte da família. Quem tem um animal de estimação sabe bem: ele traz alegria, companhia e muito carinho, mas também precisa de atenção todos os dias. Precisa de água limpa, comida na hora certa, um cantinho seguro para descansar, passeio, higiene e visita ao veterinário quando for necessário. Ao longo do programa, entre uma música e outra, vamos falar de cada um desses cuidados, com dicas simples para o dia a dia. Vamos falar da água e da comida, do banho, do passeio, da vacina, do calor, das pulgas e dos carrapatos, do filhote que acabou de chegar e também do animal idoso, que merece ainda mais paciência e carinho. E vamos lembrar de uma coisa muito importante: animal não é brinquedo, é uma vida que depende da gente. Então fique com a gente, aumente o volume e chame quem cuida do cachorro e do gato aí na sua casa. O programa Animais de Estimação está no ar, aqui na Rádio RS, feito com carinho para você e para o seu melhor amigo."],
+    ["10:23", "🐶 Primeira parte animais do dia: água e comida", "", "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/animais-02-primeira-parte-agua-e-comida.mp3", "fala exata: Vamos começar falando de água e comida, que são a base da saúde do cachorro e do gato. A água precisa estar sempre limpa e fresca, em uma vasilha lavada todos os dias. Troque a água pelo menos uma ou duas vezes ao dia, e nos dias de calor, troque mais vezes, porque a água esquenta e o animal pode beber menos do que precisa. Deixe a vasilha em um lugar de sombra, longe do sol forte. Sobre a comida, o ideal é oferecer uma ração adequada para a idade e para o tamanho do animal: filhote come ração de filhote, adulto come ração de adulto e o animal idoso pode precisar de uma ração própria para a idade dele. Respeite a quantidade indicada na embalagem e divida a comida em horários certos, em vez de deixar comida o dia inteiro na vasilha, porque isso pode atrair formiga e estragar. Evite dar restos de comida da nossa mesa, principalmente comida com muito sal, gordura, cebola, alho, chocolate e ossos cozidos, que podem fazer mal. Se o seu animal parar de comer, beber pouca água ou mudar o comportamento de repente, não espere muitos dias: procure um veterinário para avaliar. Cuidar da água e da comida todos os dias é um gesto simples, mas faz uma diferença enorme na saúde e na alegria do seu cachorro e do seu gato."],
+    ["10:40", "🐶 Segunda parte animais do dia: banho e higiene", "", "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/animais-03-segunda-parte-banho-e-higiene.mp3", "fala exata: Agora vamos falar de banho e higiene. O cachorro não precisa de banho todos os dias; na maioria dos casos, um banho a cada semana ou a cada quinze dias já é suficiente, dependendo do pelo e da rotina dele. Banho demais pode ressecar a pele e causar coceira. Use sempre um xampu próprio para cachorro, nunca xampu de gente, porque a pele do animal é diferente da nossa. A água deve estar morna, nem fria demais e nem quente. Lave com calma, evite que entre água e espuma nos olhos e nos ouvidos, enxágue bem para não ficar produto no pelo e seque o animal com uma toalha limpa, principalmente nos dias frios. Já o gato, na maioria das vezes, se limpa sozinho e não precisa de banho com frequência; o banho só é indicado em situações especiais, e o melhor é perguntar ao veterinário antes. O que ajuda muito o gato e também o cachorro é a escovação do pelo, que tira os pelos soltos, evita nós e ainda é um momento de carinho. Não se esqueça de manter limpo o cantinho onde o animal dorme, lavar a caminha e os cobertores com frequência e recolher as fezes do quintal todos os dias. Higiene em dia protege o animal e protege também toda a família."],
+    ["11:00", "⏸️ Abertura do intervalo — Animais", "intervalo", "falas/208-intervalo-rapidinho.mp3", "abertura do intervalo: pode trocar, sem remover"],
+    ["11:01", "📢 Propaganda do intervalo", "anuncio", "", "propaganda do intervalo: aperta Trocar para escolher"],
+    ["11:02", "📢 Propaganda do intervalo", "anuncio", "", "propaganda do intervalo: aperta Trocar para escolher"],
+    ["11:03", "📢 Propaganda do intervalo", "anuncio", "", "propaganda do intervalo: aperta Trocar para escolher"],
+    ["11:05", "▶️ Volta do intervalo — Animais", "volta", "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/animais-08-volta-intervalo.mp3", "fala exata: Estamos de volta com o programa Animais, aqui na Rádio RS. Já falamos da primeira e da segunda parte dos animais do dia. Agora o programa continua, com mais cuidado e carinho com o seu cachorro e o seu gato. Fique agora com a terceira parte dos animais do dia."],
+    ["11:08", "🐶 Terceira parte dos animais: vacina e veterinário", "", "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/animais-09-terceira-parte-vacina-e-veterinario.mp3", "fala exata: Agora um assunto muito importante: vacina e visita ao veterinário. Assim como as crianças, o cachorro e o gato precisam de vacinas para se proteger de doenças graves. O filhote começa o esquema de vacinas ainda novinho, e depois o animal precisa de reforço todos os anos, conforme a orientação do veterinário. Guarde a carteirinha de vacinação em um lugar seguro e anote as datas, para não esquecer. Também faz parte do cuidado a prevenção contra vermes: o uso de vermífugo deve seguir sempre a orientação do veterinário, que vai indicar o produto certo e a frequência certa para cada animal, conforme a idade e o peso. Nunca dê remédio por conta própria, nunca use remédio de gente no animal e nunca siga dose indicada por vizinho ou pela internet, porque o que serve para um animal pode fazer mal para outro. Leve o seu cachorro e o seu gato para uma consulta de rotina pelo menos uma vez por ano, mesmo quando eles parecem estar bem, porque o veterinário pode perceber cedo qualquer problema. E se o animal ficar quieto demais, parar de comer, vomitar, tiver diarreia ou qualquer sinal diferente, procure atendimento o quanto antes. Prevenir é sempre mais fácil, mais barato e muito melhor para o seu melhor amigo."],
+    ["11:30", "🐶 Quarta parte dos animais: cuidados no calor", "", "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/animais-10-quarta-parte-cuidados-no-calor.mp3", "fala exata: Vamos falar agora dos cuidados com o cachorro e com o gato nos dias de calor, porque o calor forte pode fazer muito mal para os animais. Diferente da gente, o cachorro e o gato não suam pelo corpo todo; eles perdem calor principalmente pela respiração, com a língua para fora, e pelas patinhas. Por isso, em dia quente, eles sofrem bem mais do que a gente imagina. A primeira providência é garantir sombra e água fresca o dia inteiro. Se o animal fica no quintal, ele precisa de um lugar coberto, com sombra de verdade durante todo o dia, porque a sombra muda de lugar conforme o sol anda. Nunca deixe o animal preso em lugar sem sombra, sem água ou dentro de carro fechado, nem por poucos minutos, porque a temperatura dentro do carro sobe muito rápido e pode causar um mal grave. Evite passeios e brincadeiras pesadas no horário do sol forte, entre o fim da manhã e o meio da tarde. Prefira passear bem cedo ou no fim do dia, quando o chão já esfriou. Faça o teste com a mão: se o asfalto ou a calçada estiver quente para a sua mão, está quente demais para as patinhas do cachorro. Nos dias muito quentes, você pode molhar levemente o animal com água fresca, oferecer água mais vezes e deixar uma toalha úmida no chão para ele deitar, se ele quiser. Observe os sinais de alerta: respiração muito rápida, língua muito para fora, baba em excesso, fraqueza, vômito ou o animal muito quieto e sem reação. Se notar qualquer um desses sinais, leve o animal para um lugar fresco e procure um veterinário imediatamente, sem esperar melhorar sozinho. Animais de focinho curto, animais idosos, filhotes e animais gordinhos sofrem ainda mais com o calor e precisam de atenção redobrada. Com sombra, água fresca e passeio na hora certa, o seu cachorro e o seu gato passam pelo calor com segurança e conforto."],
+    ["11:57", "🎙️ Encerramento — Animais", "encerramento", "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/animais-11-encerramento-nao-abandonar.mp3", "fala exata: Para encerrar o programa de hoje, vamos falar de um assunto sério e muito importante: não abandonar os animais. Cachorro e gato não são objetos que a gente descarta quando dão trabalho, quando ficam velhos, quando adoecem ou quando a família se muda. Eles sentem fome, sede, medo, dor e saudade, e dependem totalmente da gente para viver. Abandonar um animal na rua é uma crueldade e também é crime, com punição prevista em lei. Antes de adotar ou comprar um animal, pense bem: ele vai viver muitos anos, vai precisar de comida, vacina, veterinário, tempo e carinho todos os dias. Se a família não tem condições de cuidar, o melhor é não pegar o animal agora e esperar o momento certo. Se você já tem um animal e está passando por dificuldade, procure ajuda: converse com o veterinário, com protetores de animais da cidade ou com pessoas de confiança, mas nunca abandone. Se encontrar um animal abandonado na rua, ofereça água e comida se puder, e procure uma entidade de proteção animal ou a prefeitura para saber como ajudar. E, se você quer um companheiro, considere adotar um animal que espera por uma família; adotar é um gesto de amor que muda duas vidas: a do animal e a sua. Assim termina o programa Animais de Estimação de hoje, aqui na Rádio RS. Obrigado pela companhia e pelo carinho com os animais de Pará de Minas e região. Continue com a nossa programação, com música e informação para toda a família. Cuide bem do seu cachorro e do seu gato, porque eles cuidam do nosso coração todos os dias. Até o próximo programa!"]],
+  "frase-bonita": [
+    ["15:45", "🎙️ Abertura — Frase Bonita", "abertura", "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/frase-bonita-01-abertura.mp3", "fala exata: Começa agora o Frase Bonita, aqui na Rádio RS. Um momento calmo da tarde, para você respirar fundo, descansar um pouquinho e pensar nas coisas boas da vida. No meio da correria do dia, sempre cabe uma palavra bonita para aquecer o coração. Então, onde você estiver, em casa, no trabalho ou na estrada, fique com a gente. Preparamos frases simples, daquelas que a gente guarda na memória e leva para a vida inteira. Ouça com calma, uma de cada vez, e deixe cada frase fazer o seu caminho dentro de você. O Frase Bonita está no ar, aqui na Rádio RS, a rádio feita com carinho para você e para a sua família."],
+    ["15:47", "🌷 Frase bonita: gratidão e simplicidade", "", "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/frase-bonita-02-frase-gratidao.mp3", "fala exata: Vamos começar falando de gratidão e de simplicidade. Quem agradece pelo que tem, descobre riqueza onde muita gente só enxerga pouco. A felicidade, muitas vezes, mora nas coisas pequenas: um café passado na hora, um abraço apertado, um fim de tarde tranquilo na porta de casa. Não é preciso ter muito para ser feliz; é preciso olhar com carinho para o que já se tem. Quem cuida bem do pouco, um dia recebe o muito com o coração preparado. A casa mais bonita não é a maior de todas, é aquela onde moram o amor, a paz e uma mesa com gente querida em volta. Agradecer logo de manhã muda o jeito de enxergar o dia inteiro. Antes de dormir, conte as coisas boas que aconteceram, e você vai perceber que foram muitas. A gratidão abre portas que a reclamação mantém fechadas. E quem vive com simplicidade, dorme com a consciência leve e acorda com o coração em paz.\n\nE quando a vida parecer apertada, olhe ao redor com calma: quase sempre existe uma bênção escondida bem pertinho da gente, esperando só um olhar de gratidão para aparecer."],
+    ["15:50", "🎻 Música sertaneja", "musica", "musicas/cidade-grande.m4a", "música pronta: toca a música no Ouvir"],
+    ["15:53", "🌷 Mais uma frase bonita: paciência e esperança", "", "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/frase-bonita-04-mais-uma-frase-paciencia.mp3", "fala exata: Agora, frases sobre paciência e esperança. Nem tudo acontece na hora que a gente quer, mas tudo chega na hora certa para quem sabe esperar. A semente não vira árvore de um dia para o outro, e mesmo assim ela nunca desiste de crescer. Quando o caminho parecer comprido demais, olhe para trás e veja o quanto você já andou. Dia difícil também passa, e passa mais rápido para quem não perde a esperança. Não tenha pressa de colher o que ainda está florescendo na sua vida. Quem espera com fé, recebe com alegria dobrada. Às vezes, a vida fecha uma porta só para mostrar uma janela que a gente ainda não tinha visto. Respire fundo, tenha paciência e continue: o seu momento está a caminho. E lembre sempre, com o coração tranquilo: depois da noite mais escura, o sol volta a nascer para todo mundo.\n\nTenha fé no seu caminho e não desanime com a demora, porque aquilo que vem com paciência costuma ficar para sempre na nossa vida."],
+    ["15:57", "🎙️ Encerramento — Frase Bonita", "encerramento", "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/frase-bonita-05-encerramento.mp3", "fala exata: E assim a gente encerra o Frase Bonita de hoje, aqui na Rádio RS. Esperamos que alguma dessas frases tenha tocado o seu coração e deixado a sua tarde mais leve. Guarde a frase que você mais gostou e repita para alguém que você ama, porque palavra boa a gente compartilha. Amanhã, neste mesmo horário, tem mais Frase Bonita para você. E fique com a gente, porque daqui a pouquinho, às quatro da tarde, começa a segunda edição do jornal, com as notícias de Pará de Minas e região. Um abraço carinhoso para você e para toda a sua família. Rádio RS, a rádio feita com carinho para você."]],
+  "boa-tarde": [
+    ["12:00", "☀️ Fala de boa tarde", "abertura", "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/boa-tarde-01-fala-boa-tarde.mp3", "fala exata: Boa tarde, ouvinte da Rádio RS! Boa tarde para você que está almoçando agora, para você que acabou de almoçar e já está se preparando para voltar ao trabalho, e para você que está em casa cuidando da família com tanto carinho. Boa tarde para quem está na estrada, para quem está no comércio, na oficina, na roça e em cada cantinho de Pará de Minas e de toda a nossa região. Que a sua tarde seja leve, abençoada e cheia de boas notícias. Que Deus abençoe o seu trabalho, a sua casa, a sua família e cada passo que você der nesta tarde. Fique com a gente, porque a Rádio RS é a sua companhia de todos os dias, feita com carinho para você e para a sua família. Boa tarde, Pará de Minas! Boa tarde, região!"],
+    ["12:03", "💼 Procurando emprego: novas vagas", "", "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/boa-tarde-02-procurando-emprego.mp3", "fala exata: E agora, um recado para você que está procurando emprego. Tem novas vagas esperando por você, então não desanime, meu amigo e minha amiga. Continue procurando com fé, porque uma hora a porta se abre para quem não desiste. Para ver as vagas, entre no Instagram da página Empregos Pará de Minas, arroba empregos underline para underline de underline minas. Lá você encontra as vagas novas que vão chegando. E tem também o grupo de vagas no WhatsApp: é só apertar no link que fica na bio do Instagram para entrar no grupo e receber as vagas todos os dias. Deixe o seu currículo pronto, com o seu nome, o seu telefone e o serviço que você sabe fazer. Quando aparecer uma vaga que combina com você, procure a empresa do jeito que estiver escrito no anúncio, com calma e atenção, sem pagar nada para ninguém. A gente torce por você, para que logo apareça um trabalho bom, perto da sua casa, para cuidar da sua família com dignidade. Não desista: a sua oportunidade vai chegar, se Deus quiser."],
+    ["12:06", "🎙️ Encerramento — Boa Tarde", "encerramento", "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/encerramento-proximo-boa-tarde.mp3", "fala exata: E assim termina o Boa Tarde de hoje, aqui na Rádio RS. Obrigado pela sua companhia neste comecinho de tarde. Continue com a nossa programação, que já vem o Jogo de Perguntas para toda a família pensar e se divertir junta. Um abraço carinhoso para você e para toda a sua família. Rádio RS, a rádio de Pará de Minas e região, feita com carinho para você. Continue com a nossa programação: o próximo programa é Jogo de Perguntas, às 12:08."]],
+  "tarde-chico": [
+    ["16:31", "🎙️ Abertura — Tarde com Chico", "abertura", "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/tarde-chico-01-abertura.mp3", "fala exata: Boa tarde, ouvinte da Rádio RS! Começa agora o Tarde com Chico, o programa da nossa tarde, com música boa, recado do povo e aquela companhia gostosa para o fim do dia. Fique com a gente, aumente o volume e aproveite. Tarde com Chico, aqui na Rádio RS, a rádio de Pará de Minas e região!"],
+    ["16:33", "🎻 Música sertaneja", "musica", "musicas/cidade-grande.m4a", "música pronta: toca a música no Ouvir"],
+    ["16:40", "🎻 Música sertaneja", "musica", "musicas/cidade-grande.m4a", "música pronta: toca a música no Ouvir"],
+    ["16:47", "💬 Pedido de recado: pode mandar recado", "", "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/tarde-chico-04-pedido-de-recado.mp3", "fala exata: E agora é a sua vez de participar do Tarde com Chico! Pode mandar o seu recado, sim. No aplicativo da Rádio RS, aperte em Pedir música, Mandar abraço ou Gravar áudio. Escreva o seu nome e o seu bairro, mande o seu recado com carinho, e participe com a gente. O seu recado pode aparecer aqui no programa. Manda aí, que a gente está esperando por você!"],
+    ["17:00", "⏸️ Início do intervalo — Tarde com Chico", "intervalo", "falas/207-intervalo-pequeno.mp3", "início do intervalo: pode trocar, sem remover"],
+    ["17:01", "📢 Propaganda do intervalo", "anuncio", "", "propaganda do intervalo: aperta Trocar para escolher"],
+    ["17:02", "📢 Propaganda do intervalo", "anuncio", "", "propaganda do intervalo: aperta Trocar para escolher"],
+    ["17:05", "▶️ Volta do intervalo — Tarde com Chico", "volta", "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/tarde-chico-08-volta-intervalo.mp3", "fala exata: Estamos de volta com o Tarde com Chico, aqui na Rádio RS. O intervalo acabou e a nossa tarde continua, com mais música boa para você. Fique com a gente!"],
+    ["17:08", "🎻 Música sertaneja", "musica", "musicas/cidade-grande.m4a", "música pronta: toca a música no Ouvir"],
+    ["17:30", "🎻 Música sertaneja", "musica", "musicas/cidade-grande.m4a", "música pronta: toca a música no Ouvir"],
+    ["17:57", "🎙️ Fechamento — Tarde com Chico", "encerramento", "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/tarde-chico-11-fechamento.mp3", "fala exata: E assim termina o Tarde com Chico de hoje, aqui na Rádio RS. Obrigado pela sua companhia nesta tarde. Continue com a nossa programação: o próximo programa é a Oração, às 18:00. Um abraço carinhoso para você e para toda a sua família, e até o próximo Tarde com Chico, se Deus quiser!"]],
+  "noite-ze": [
+    ["18:07", "🎙️ Abertura — Noite com Zé", "abertura", "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/noite-ze-01-abertura.mp3", "fala exata: Boa noite, ouvinte da Rádio RS! Começa agora o Noite com Zé, o programa da nossa noite, com música boa, recado do povo e aquela companhia gostosa para o começo da noite. Fique com a gente, aumente o volume e aproveite. Noite com Zé, aqui na Rádio RS, a rádio de Pará de Minas e região!"],
+    ["18:09", "🎻 Música sertaneja", "musica", "musicas/cidade-grande.m4a", "música pronta: toca a música no Ouvir"],
+    ["18:20", "🎻 Música sertaneja", "musica", "musicas/cidade-grande.m4a", "música pronta: toca a música no Ouvir"],
+    ["18:31", "💬 Pedido de recado: pode mandar recado", "", "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/noite-ze-04-pedido-de-recado.mp3", "fala exata: E agora é a sua vez de participar do Noite com Zé! Pode mandar o seu recado, sim. No aplicativo da Rádio RS, aperte em Pedir música, Mandar abraço ou Gravar áudio. Escreva o seu nome e o seu bairro, mande o seu recado com carinho, e participe com a gente. O seu recado pode aparecer aqui no programa. Manda aí, que a gente está esperando por você!"],
+    ["18:45", "⏸️ Início do intervalo — Noite com Zé", "intervalo", "falas/207-intervalo-pequeno.mp3", "início do intervalo: pode trocar, sem remover"],
+    ["18:46", "📢 Propaganda do intervalo", "anuncio", "", "propaganda do intervalo: aperta Trocar para escolher"],
+    ["18:47", "📢 Propaganda do intervalo", "anuncio", "", "propaganda do intervalo: aperta Trocar para escolher"],
+    ["18:50", "▶️ Volta do intervalo — Noite com Zé", "volta", "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/noite-ze-08-volta-intervalo.mp3", "fala exata: Estamos de volta com o Noite com Zé, aqui na Rádio RS. O intervalo acabou e a nossa noite continua, com mais música boa para você. Fique com a gente!"],
+    ["18:52", "🎻 Música sertaneja", "musica", "musicas/cidade-grande.m4a", "música pronta: toca a música no Ouvir"],
+    ["19:30", "🎻 Música sertaneja", "musica", "musicas/cidade-grande.m4a", "música pronta: toca a música no Ouvir"],
+    ["19:58", "🎙️ Encerramento — Noite com Zé", "encerramento", "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/noite-ze-11-encerramento.mp3", "fala exata: E assim termina o Noite com Zé de hoje, aqui na Rádio RS. Obrigado pela sua companhia nesta noite. Continue com a nossa programação: o próximo programa é Lenda da Cidade, às 20:01. Um abraço carinhoso para você e para toda a sua família, e até o próximo Noite com Zé, se Deus quiser!"]],
+  "lenda": [
+    ["20:01", "🎙️ Abertura — Lenda da Cidade", "abertura", "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/lenda-01-abertura.mp3", "fala exata: Começa agora o Lenda da Cidade, aqui na Rádio RS. Quando a noite chega e a cidade fica quietinha, é hora de ouvir aquelas histórias antigas que o povo conta de geração em geração. São histórias de estrada de terra, de sino de capelinha, de porteira, de rio e de casa antiga. Mas atenção, ouvinte: o que você vai ouvir aqui são lendas, histórias contadas pelo povo, de exemplo, para a gente imaginar e se divertir. Ninguém garante que aconteceram de verdade, e é justamente esse mistério que deixa tudo mais gostoso de ouvir. Então apague a luz da sala, se acomode bem, chame a família para perto e preste atenção. Prepare o coração, porque tem mistério leve, um pouquinho de risada e muita imaginação esperando por você nesta noite. O Lenda da Cidade está no ar, aqui na Rádio RS. E a primeira história da noite já vai começar."],
+    ["20:03", "🌙 Primeira lenda: a luz na curva da estrada", "", "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/lenda-02-primeira-luz-na-curva.mp3", "fala exata: A primeira lenda de hoje é a da luz na curva da estrada. Contam os mais antigos que, numa estrada de terra bem longe da cidade, existia uma curva fechada, cercada de mato alto dos dois lados. Dizem que, em noite sem lua, aparecia bem no meio da curva uma luzinha amarela, parada no ar, balançando devagar, como se alguém estivesse segurando uma lamparina. Quem passava de carro diminuía a velocidade, e quem passava a pé apertava o passo, com o coração batendo forte. Um rapaz corajoso resolveu parar e olhar de perto. Desceu, andou devagarinho em direção à luz, e quando chegou bem pertinho, a luzinha apagou de repente. No lugar dela, só tinha um vaga-lume grande pousado numa folha, e o vento balançando os galhos. Ele riu sozinho, voltou para o carro e foi embora. Mas o povo continua contando que, em certas noites, a luzinha ainda aparece naquela curva, esperando o próximo curioso. Depois daquela noite, o rapaz contou a história na venda da esquina, e cada pessoa que ouvia acrescentava um pedacinho: um dizia que a luz era azul, outro jurava que ouviu um assobio baixinho, e um terceiro garantia que o carro dele apagou bem no meio da curva. Foi assim, de boca em boca, que uma luzinha simples virou a lenda mais famosa daquela estrada. E até hoje, quem passa por ali à noite diminui a velocidade, olha para os lados e, sem perceber, segura o volante um pouquinho mais forte. E dizem os caminhoneiros mais velhos que, quem avista a luzinha e buzina duas vezes, em sinal de respeito, atravessa a curva em segurança e chega em casa sem nenhum problema. Por isso, naquela estrada, buzina de madrugada não é pressa: é costume, é cuidado, e um pouquinho de superstição também. Verdade ou imaginação? Ninguém sabe. É só uma história contada pelo povo, para a gente ouvir e pensar."],
+    ["20:15", "🌙 Segunda lenda: o sino da capelinha", "", "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/lenda-03-segunda-sino-capelinha.mp3", "fala exata: A segunda lenda da noite é a do sino da capelinha. Dizem que, num povoado bem pequeno, existia uma capelinha branca no alto de um morro, com um sininho que tocava chamando o povo para a missa. Com o passar dos anos, o povoado foi ficando vazio, as casas foram fechando, e a capelinha ficou sozinha, com a porta trancada e ninguém para tocar o sino. Mas contam os moradores mais antigos que, em noite de vento forte, dava para ouvir o sininho tocando baixinho lá do alto do morro: tim, tim, tim, bem devagar. Uma senhora curiosa subiu o morro numa manhã de domingo para ver de perto. Encontrou a porta fechada, a corda do sino quietinha, e um ninho de passarinho bem do lado do sino. Naquela noite, o vento soprou, o ninho balançou, e o sininho fez tim, tim, tim outra vez. Contam também que, numa noite de festa junina, o povoado inteiro ouviu o sininho tocando sem parar, bem na hora em que a fogueira foi acesa. As crianças correram para olhar o morro, os mais velhos fizeram o sinal da cruz, e alguém disse, rindo: a capelinha também quer participar da festa. No dia seguinte, subiram lá e encontraram só o ninho, as folhas secas e o sino quietinho, como sempre. Mas naquela noite, ninguém teve coragem de dizer que era só o vento. Os moradores contam ainda que, depois daquela festa, todo ano, na noite de São João, alguém sobe o morro para deixar flores na porta da capelinha, em agradecimento. E, curiosamente, é justamente nessa noite que o sininho costuma tocar mais uma vez, bem baixinho, como quem agradece a visita. Seria só o vento e o passarinho? Ou seria a capelinha chamando o povo de volta? O povo conta, e cada um acredita no que quiser. É lenda, é imaginação, é história boa de ouvir na Rádio RS."],
+    ["20:27", "⏸️ Início do intervalo", "intervalo", "falas/208-intervalo-rapidinho.mp3", "início do intervalo: pode trocar, sem remover"],
+    ["20:28", "📢 Propaganda do intervalo", "anuncio", "", "propaganda do intervalo: aperta Trocar para escolher"],
+    ["20:29", "📢 Propaganda do intervalo", "anuncio", "", "propaganda do intervalo: aperta Trocar para escolher"],
+    ["20:30", "📢 Propaganda do intervalo", "anuncio", "", "propaganda do intervalo: aperta Trocar para escolher"],
+    ["20:32", "▶️ Volta do intervalo — Lenda da Cidade", "volta", "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/lenda-08-volta-intervalo.mp3", "fala exata: Estamos de volta com o Lenda da Cidade, aqui na Rádio RS. Já ouvimos a primeira e a segunda lenda. Agora o programa continua, com mais duas lendas daquelas que o povo conta. Fique agora com a terceira lenda."],
+    ["20:34", "🌙 Terceira lenda: a porteira da fazenda antiga", "", "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/lenda-09-terceira-porteira-fazenda.mp3", "fala exata: Agora, a lenda da porteira da fazenda antiga. Contam que, numa fazenda velha, no fim de uma estrada de terra, tinha uma porteira de madeira que fazia um barulho engraçado quando abria: nhec, nhec, nhec. O dono da fazenda sempre fechava a porteira bem fechada antes de dormir, com uma tranca de ferro. Mas dizem que, em algumas madrugadas, ele acordava com o barulho da porteira abrindo sozinha, nhec, nhec, bem devagar. Ele levantava, pegava a lanterna e ia olhar. A porteira estava aberta, balançando no vento, e não tinha ninguém por perto. Só pegadas pequenas na terra, que iam até o curral e depois sumiam. Uma noite, ele resolveu ficar escondido atrás da árvore para descobrir o mistério. Esperou, esperou, e lá pelas tantas ouviu o nhec, nhec outra vez. Acendeu a lanterna e viu... um cavalinho esperto empurrando a porteira com o focinho, para ir comer a grama verdinha do outro lado. Ele deu uma boa risada e reforçou a tranca. O mais engraçado é que, mesmo depois de descobrir o cavalinho esperto, o dono da fazenda continuou acordando de madrugada com o barulho da porteira, só de costume. E os vizinhos, quando ouviam o nhec, nhec de longe, já diziam uns para os outros: lá vai o cavalo passear outra vez. A história foi passando de pai para filho, e cada vez que alguém contava, a porteira parecia abrir um pouquinho mais sozinha, e o mistério ficava um pouquinho maior. Conta a família que o cavalinho viveu muitos anos na fazenda, sempre esperto, sempre de olho na grama do outro lado. E quando ele já estava velhinho, descansando no curral, a porteira rangeu uma última vez numa madrugada silenciosa, como uma despedida. Ninguém soube explicar, e ninguém fez questão de explicar. Mas até hoje o povo conta a história da porteira que abria sozinha. Verdade ou imaginação? Fica o mistério, aqui no Lenda da Cidade."],
+    ["20:46", "🌙 Quarta lenda: o pescador do rio", "", "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/lenda-10-quarta-pescador-do-rio.mp3", "fala exata: A próxima lenda é a do pescador do rio. Dizem que, numa cidadezinha cortada por um rio calmo, os pescadores ouviam, em noite de lua cheia, um barulho de remo na água: chuá, chuá, chuá, bem longe, no meio da neblina. E junto com o barulho, vinha uma voz baixinha cantando uma cantiga antiga, daquelas que ninguém mais lembra a letra. Os pescadores mais velhos diziam: é o pescador antigo, que gostava tanto do rio que continua pescando até hoje. Um jovem pescador, curioso que só, resolveu ficar na beira do rio até tarde para ver de perto. Quando a neblina baixou, ele ouviu o chuá, chuá chegando, e a cantiga bem baixinha. O coração dele disparou. De repente, a neblina abriu um pouquinho, e ele viu uma canoa velha descendo o rio sozinha, sem ninguém dentro, levada pela correnteza. E a cantiga? Era o vento passando nas folhas das árvores da margem, fazendo um som parecido com voz. Naquela mesma noite, ele ainda ficou um bom tempo sentado na margem, ouvindo o rio passar e pensando na vida. Dizem que ele voltou para casa diferente, mais calmo, e que passou a respeitar ainda mais o rio e as histórias dos mais velhos. Porque, para ele, não importava se era vento, neblina ou imaginação: o que importava era aquela sensação boa de mistério, que faz a gente prestar atenção nas coisas simples da noite. Ele voltou para casa contando a história, e o povo até hoje repete: em noite de lua cheia, preste atenção no rio. Os pescadores mais antigos dizem também que, quem ouve a cantiga do rio e responde assobiando baixinho, volta para casa com o samburá cheio de peixe. Se é verdade, ninguém confirma, mas todo pescador daquela cidade assobia quando a neblina baixa, só por garantia. Verdade ou imaginação? Ninguém sabe, e é assim que a lenda continua viva."],
+    ["20:58", "🎙️ Encerramento — Lenda da Cidade", "encerramento", "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/lenda-11-encerramento.mp3", "fala exata: E assim termina o Lenda da Cidade de hoje, aqui na Rádio RS. Foram quatro lendas contadas pelo povo, metade mistério, metade imaginação, e um montão de saudade dos tempos antigos. Obrigado pela companhia. Continue com a nossa programação: o próximo programa é Adivinhação, às 21:00. Boa noite, e até o próximo Lenda da Cidade, se Deus quiser!"]],
+  "adivinhacao": [
+    ["21:00", "🎙️ Abertura — Adivinhação", "abertura", "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/adivinhacao-01-abertura.mp3", "fala exata: Boa noite, ouvintes da Rádio RS! Está começando o programa Adivinhação, aqui na sua Rádio RS, a rádio de Pará de Minas e de toda a região. Prepare a cabeça e chame a família para perto do rádio, porque hoje tem adivinhação para todo mundo pensar junto. Funciona assim: eu faço a pergunta, o famoso o que é, o que é, e depois toca uma música para você pensar com calma, conversar em casa e tentar acertar. Quando a música terminar, eu volto com a resposta certinha. São doze adivinhações, das mais conhecidas e mais gostosas de adivinhar. Então aumenta o volume, presta bem atenção nas pistas e boa sorte. Vamos para a primeira pergunta!"],
+    ["21:02", "❔ Primeira adivinhação: tem muitos dentes, mas não morde", "", "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/adivinhacao-02-primeira-pente.mp3", "fala exata: Adivinhação número um. O que é, o que é? Tem muitos dentes, mas não morde ninguém. Passa pela cabeça da gente todo dia, de manhã cedinho, antes de sair de casa, e deixa tudo arrumadinho. Tem de madeira, tem de plástico, tem grande e tem pequeno, e mora quase sempre perto do espelho do banheiro. Pense bem, converse com quem está aí do seu lado, que depois da música eu volto com a resposta. Valendo! E a resposta da adivinhação número um é: o pente! Isso mesmo, o pente tem muitos dentes, mas não morde ninguém, e passa pela nossa cabeça todo dia para deixar o cabelo arrumado. Quem acertou, parabéns! Quem não acertou, não tem problema, porque ainda tem muita adivinhação pela frente. Fique aí na Rádio RS, que depois da música vem a próxima pergunta."],
+    ["21:10", "❔ Segunda adivinhação: fica na parede e nunca sai do lugar", "", "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/adivinhacao-03-segunda-relogio.mp3", "fala exata: Adivinhação número dois. O que é, o que é? Fica pendurado na parede da sala ou da cozinha, tem ponteiros que giram o dia inteiro, mas nunca sai do lugar. Ele avisa a hora de acordar, a hora do almoço e a hora de dormir, e quem olha para ele sabe se está atrasado ou se ainda dá tempo. Pense bem durante a música, que logo depois eu conto a resposta. E a resposta da adivinhação número dois é: o relógio de parede! Os ponteiros dele giram o dia inteiro marcando as horas, mas o relógio mesmo nunca sai do lugar. Muito bem para quem acertou! E olhando para o relógio, eu já aviso: continua com a gente na Rádio RS, que depois da música tem mais uma pergunta para você pensar."],
+    ["21:18", "⏸️ Início do intervalo", "intervalo", "falas/208-intervalo-rapidinho.mp3", "início do intervalo: pode trocar, sem remover"],
+    ["21:19", "📢 Propaganda do intervalo", "anuncio", "", "propaganda do intervalo: aperta Trocar para escolher"],
+    ["21:20", "📢 Propaganda do intervalo", "anuncio", "", "propaganda do intervalo: aperta Trocar para escolher"],
+    ["21:21", "📢 Propaganda do intervalo", "anuncio", "", "propaganda do intervalo: aperta Trocar para escolher"],
+    ["21:23", "▶️ Volta do intervalo — Adivinhação", "volta", "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/adivinhacao-08-volta-intervalo.mp3", "fala exata: Estamos de volta com o programa Adivinhação, aqui na Rádio RS. Já fizemos a primeira e a segunda adivinhação. Agora a brincadeira continua, com mais duas adivinhações para toda a família. Fique agora com a terceira adivinhação."],
+    ["21:25", "❔ Terceira adivinhação: acompanha você o dia inteiro", "", "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/adivinhacao-09-terceira-sombra.mp3", "fala exata: Adivinhação número três. O que é, o que é? Ela acompanha você para todo lado durante o dia, imita cada movimento seu, anda quando você anda e para quando você para. Mas quando chega a noite e apaga a luz, ela some de uma vez, sem dizer adeus. E tem mais: por mais que você tente, nunca consegue pegar nela com a mão, nem guardar no bolso. Pense bem, chame a família para opinar, que depois da música eu volto com a resposta certinha. E a resposta da adivinhação número três é: a sombra! Ela segue a gente para todo lado, copia cada movimento, some quando apaga a luz e ninguém consegue pegar nela com a mão. Quem acertou pode comemorar aí em casa! E quem ainda está esquentando a cabeça, fica tranquilo, porque depois da música vem a próxima pergunta, aqui na Rádio RS."],
+    ["21:33", "❔ Quarta adivinhação: tem casca, clara e gema", "", "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/adivinhacao-10-quarta-ovo.mp3", "fala exata: Adivinhação número quatro. O que é, o que é? Tem casca por fora, clara no meio e gema bem no centro, amarelinha. A galinha põe no ninho, a dona de casa guarda na geladeira, e ele aparece na mesa cozido, frito ou mexido, no café da manhã e no almoço. Mas cuidado: se cair no chão, quebra na hora e faz aquela sujeira. Já sabe o que é? Pense durante a música, que a resposta vem logo depois. E a resposta da adivinhação número quatro é: o ovo! Casca por fora, clara no meio e aquela gema amarelinha bem no centro. É a galinha que põe, e a gente come cozido, frito ou mexido. Parabéns para quem acertou mais essa! Continua ligado na Rádio RS, que depois da música tem outra pergunta esperando por você."],
+    ["21:43", "🎙️ Encerramento — Adivinhação", "encerramento", "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/adivinhacao-11-encerramento.mp3", "fala exata: E assim termina o programa Adivinhação de hoje, aqui na Rádio RS. Foram quatro adivinhações para pensar, rir e brincar com a família toda. Obrigado a você que ficou com a gente. Continue com a nossa programação: o próximo programa é Causo da Roça, às 21:45. Boa noite, e até o próximo Adivinhação, se Deus quiser!"]],
+  "causo": [
+    ["21:45", "🎙️ Abertura — Causo da Roça", "abertura", "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/causo-01-abertura.mp3", "fala exata: Boa noite, ouvintes da Rádio RS! Está começando o Causo da Roça, aqui na sua Rádio RS, a rádio de Pará de Minas e de toda a região. Senta aí na varanda, pega um cafezinho e chama a família, porque hoje tem história engraçada do interior para todo mundo rir junto. São aqueles causos que o povo conta na beira do fogão de lenha, com o seu Zé, a dona Maria e outros personagens de exemplo, gente simples da roça, igual a tanta gente boa que a gente conhece. Entre um causo e outro, toca música boa para acompanhar. Então aumenta o volume e vem rir com a gente. Vamos para o primeiro causo da noite!"],
+    ["21:47", "🌾 Primeiro causo: seu Zé e as galinhas", "", "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/causo-02-primeiro-seu-ze-galinhas.mp3", "fala exata: Causo número um: o seu Zé e as galinhas. Contam que o seu Zé tinha um galinheiro com vinte galinhas, e toda tarde, antes de fechar a portinha, ele contava uma por uma, para conferir se não tinha fugido nenhuma. Um dia, ele contou e só achou dezenove. Contou de novo: dezenove. Contou a terceira vez, apontando o dedo para cada uma, e nada: dezenove. O seu Zé coçou a cabeça, preocupado, e chamou a dona Maria: mulher, sumiu uma galinha! A dona Maria veio, contou com calma e falou: tem vinte, Zé. Ele não acreditou e contou mais uma vez, bem devagar: uma, duas, três... quando chegou na última, ele parou, olhou para a mulher e falou baixinho: é, tem vinte mesmo. A dona Maria riu e perguntou: então por que você contou dezenove três vezes? E o seu Zé respondeu: porque a vigésima estava bem atrás de mim, me seguindo igual cachorrinho, esperando o milho. Moral do causo: quem conta galinha com o saco de milho na mão sempre acha que sumiu uma. E você, já perdeu a conta de alguma coisa aí na sua casa? Depois da música, tem mais causo aqui no Causo da Roça, na Rádio RS."],
+    ["21:55", "🌾 Segundo causo: dona Maria e o bolo de fubá", "", "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/causo-03-segundo-dona-maria-bolo.mp3", "fala exata: Causo número dois: a dona Maria e o bolo de fubá. Contam que a dona Maria fazia o melhor bolo de fubá da redondeza, e um domingo ela resolveu fazer um bolo bem grande, porque ia chegar visita da cidade. Ela misturou o fubá, os ovos, o leite, o açúcar e colocou o fermento. Só que, distraída conversando com a vizinha na janela, ela colocou fermento duas vezes, sem perceber. O bolo foi para o forno do fogão de lenha e começou a crescer, crescer, crescer... cresceu tanto que levantou a tampa da forma, escorreu pela grade e a dona Maria teve que chamar o seu Zé para ajudar a segurar a forma com o pano de prato. Quando a visita chegou, encontrou um bolo do tamanho de uma bacia no meio da mesa. A dona Maria, sem perder a pose, cortou uma fatia bem grossa e falou: aqui em casa é assim, visita não passa vontade. Todo mundo comeu, repetiu, e ainda levou um pedaço para casa. Dizem que até hoje, quando ela faz bolo, a família pergunta: vai ser bolo normal ou bolo de visita? Depois da música, a gente volta com mais um causo, aqui na Rádio RS."],
+    ["22:05", "⏸️ Início do intervalo — Causo da Roça", "intervalo", "falas/208-intervalo-rapidinho.mp3", "início do intervalo: pode trocar, sem remover"],
+    ["22:06", "📢 Propaganda do intervalo", "anuncio", "", "propaganda do intervalo: aperta Trocar para escolher"],
+    ["22:07", "📢 Propaganda do intervalo", "anuncio", "", "propaganda do intervalo: aperta Trocar para escolher"],
+    ["22:08", "📢 Propaganda do intervalo", "anuncio", "", "propaganda do intervalo: aperta Trocar para escolher"],
+    ["22:10", "▶️ Volta do intervalo — Causo da Roça", "volta", "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/causo-08-volta-intervalo.mp3", "fala exata: Estamos de volta com o Causo da Roça, aqui na Rádio RS. Já ouvimos o primeiro e o segundo causo. Agora o programa continua, com mais dois causos daqueles que o povo conta na varanda. Fique agora com o terceiro causo."],
+    ["22:12", "🌾 Terceiro causo: seu Joaquim e o burro teimoso", "", "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/causo-09-terceiro-joaquim-burro.mp3", "fala exata: Causo número três: o seu Joaquim e o burro teimoso. Contam que o seu Joaquim tinha um burro chamado Teimoso, e o nome não era à toa. Todo dia de manhã, o seu Joaquim colocava as cangalhas no burro para buscar milho na roça, e o Teimoso andava direitinho até a metade do caminho. Mas, quando chegava na sombra da mangueira grande, ele parava, baixava a cabeça e não tinha conversa que fizesse o bicho andar. O seu Joaquim empurrava, puxava a corda, prometia capim fresquinho, e nada. Um dia, o neto dele, um menino esperto, teve uma ideia: amarrou uma cenoura bem bonita na ponta de uma vara e segurou a vara na frente do focinho do burro. O Teimoso olhou para a cenoura, deu um passo, deu outro, e foi andando atrás da cenoura o caminho inteiro, sem parar nem na sombra da mangueira. Chegaram na roça rapidinho, carregaram o milho e voltaram do mesmo jeito, com o burro marchando atrás da cenoura. No fim do dia, o seu Joaquim deu a cenoura para o Teimoso comer e falou para o neto: meu filho, na vida é assim, quem quer fazer o teimoso andar não precisa empurrar; é só mostrar uma coisa boa na frente. E dizem que, depois disso, o Teimoso nunca mais parou na sombra da mangueira, porque ficava esperando a cenoura aparecer. Depois da música, tem mais causo aqui no Causo da Roça, na Rádio RS."],
+    ["22:20", "🌾 Quarto causo: dona Rosa e o papagaio", "", "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/causo-10-quarto-dona-rosa-papagaio.mp3", "fala exata: Causo número quatro: a dona Rosa e o papagaio falador. Contam que a dona Rosa tinha um papagaio chamado Louro, que aprendia tudo o que ouvia na casa. O marido dela, o seu Pedro, tinha uma mania: toda vez que saía para o quintal, ele gritava para as crianças: fecha a porteira, menino, senão o gado foge! O Louro ouviu aquilo tantas vezes que aprendeu direitinho. Um dia, chegou visita na casa da dona Rosa, uma comadre da cidade, toda arrumada, com chapéu e bolsa no braço. Quando a comadre entrou pelo portão, o Louro, lá da gaiola, soltou a voz bem alto: fecha a porteira, menino, senão o gado foge! A comadre levou um susto, olhou para um lado, olhou para o outro, procurando o menino e o gado, e a dona Rosa teve que sentar na cadeira de tanto rir. Depois, a comadre também caiu na risada e falou: Rosa, esse papagaio é o melhor vigia da roça, porque ele não deixa ninguém esquecer da porteira. E não é que era verdade? Depois disso, a porteira da dona Rosa nunca mais ficou aberta, porque o Louro gritava toda vez que alguém passava. Moral do causo: na roça, até o papagaio ajuda no serviço. Depois da música, a gente volta com mais um causo, aqui na Rádio RS."],
+    ["22:28", "🎙️ Encerramento — Causo da Roça", "encerramento", "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/causo-11-encerramento.mp3", "fala exata: E assim termina o Causo da Roça de hoje, aqui na Rádio RS. Foram quatro causos para rir e lembrar dos tempos da roça. Obrigado pela companhia. Continue com a nossa programação: o próximo programa é Reta Final da Noite, às 22:30. Boa noite, e até o próximo Causo da Roça, se Deus quiser!"]]
 };
 Object.keys(DJCore.MODELOS_TELA23).forEach(function (id) {
   if (!DJCore.ROTEIROS[id]) return;
   DJCore.ROTEIROS[id].blocos = DJCore.MODELOS_TELA23[id].map(function (b) {
-    var bloco = { hora: b[0], nome: b[1], tipo: !b[3] ? "assunto"
+    var bloco = { hora: b[0], nome: b[1], tipo: b[2] === "musica" ? "musica"
+        : !b[3] ? "assunto"
         : b[2] === "anuncio" ? "anuncio"
         : /piada/.test(b[1]) ? "piada-dupla" : "fala",
       desc: b[4] };
-    if (b[2] && b[2] !== "anuncio") bloco.fixo = b[2];
-    if (b[2] === "anuncio") { bloco.categoria = "anuncio"; bloco.livreAposIntervalo = id === "historia" ? "02:27" : id === "dicas-dia" ? "03:33" : id === "piadas" ? "08:57" : "15:36"; }
+    if (b[2] && b[2] !== "anuncio" && b[2] !== "musica") bloco.fixo = b[2];
+    if (b[2] === "anuncio") { bloco.categoria = "anuncio"; bloco.livreAposIntervalo = id === "historia" ? "02:27" : id === "dicas-dia" ? "03:33" : id === "piadas" ? "08:57" : id === "jogo-perguntas" ? "13:00" : id === "animais" ? "11:00" : id === "tarde-chico" ? "17:00" : id === "noite-ze" ? "18:45" : id === "lenda" ? "20:27" : id === "adivinhacao" ? "21:18" : id === "causo" ? "22:05" : "15:36"; }
     if (b[3]) bloco.url = b[3];
     return bloco;
   });
@@ -4783,6 +4984,22 @@ DJCore.anunciosDoPrograma = function (programa, diaSemana) {
    ainda nao tinham roteiro entram so para ver e escolher,
    sem mexer na programacao da radio. AO VIVO so nos dele:
    Bom Dia Viola e Reta Final da Noite. */
+
+/* AO VIVO só quando houver apresentador realmente ao vivo
+   naquele momento (correção do Railso 20/12/2026 22:43):
+   sem apresentador ao vivo, não fica ao vivo. Programa
+   gravado sem apresentador (Histórias do Dia e os outros)
+   não mostra AO VIVO, nem no D J nem para quem ouve.
+   Nada de AO VIVO fixo só pelo horário. */
+DJCore.PROGRAMAS_COM_APRESENTADOR = ["manha", "jornal-manha",
+  "manha-tonho", "jornal-tarde", "tarde-chico", "noite-ze",
+  "noite"];
+DJCore.seloAoVivoAgora = function (programa, apresentadorAoVivo,
+    programaAoVivoAgora) {
+  return !!(apresentadorAoVivo
+    && DJCore.PROGRAMAS_COM_APRESENTADOR.indexOf(programa) >= 0
+    && programa === programaAoVivoAgora);
+};
 DJCore.PROGRAMAS_ORDEM_DIA = [
   { id: "boa-madrugada", hora: "00:01", nome: "Oração" },
   { id: "receitas", hora: "00:07", nome: "Receitas Simples" },
@@ -4790,7 +5007,7 @@ DJCore.PROGRAMAS_ORDEM_DIA = [
   { id: "historia", hora: "02:01", nome: "Histórias do Dia" },
   { id: "dicas-dia", hora: "03:00", nome: "Dicas do Dia" },
   { id: "dicas-casa", hora: "04:21", nome: "Dicas para Casa" },
-  { id: "manha", hora: "05:00", nome: "Bom Dia Viola", aoVivo: true },
+  { id: "manha", hora: "05:00", nome: "Bom Dia Viola" },
   { id: "jornal-manha", hora: "07:51", nome: "Jornal da Manhã" },
   { id: "piadas", hora: "08:41", nome: "Piadas" },
   { id: "chamada-emprego-manha", hora: "09:21",
@@ -4805,13 +5022,11 @@ DJCore.PROGRAMAS_ORDEM_DIA = [
   { id: "tarde-chico", hora: "16:31", nome: "Tarde com Chico" },
   { id: "oracao", hora: "18:00", nome: "Oração" },
   { id: "noite-ze", hora: "18:07", nome: "Noite com Zé" },
-  { id: "chamada-emprego-noite", hora: "19:30",
-    nome: "Chamada de Emprego" },
   { id: "lenda", hora: "20:01", nome: "Lenda da Cidade" },
   { id: "adivinhacao", hora: "21:00", nome: "Adivinhação" },
   { id: "causo", hora: "21:45", nome: "Causo da Roça" },
   { id: "noite", hora: "22:30", nome: "Reta Final da Noite",
-    aoVivo: true }
+ }
 ];
 DJCore.ROTEIROS_ORDEM_FALTAVAM = [
   /* Tela 19 (pedido do Railso 20/12/2026): Boa Madrugada
@@ -4863,24 +5078,24 @@ DJCore.ROTEIROS_ORDEM_FALTAVAM = [
   { id: "oracao", nome: "Oração", icone: "🙏",
     inicio: "18:00", fim: "18:06", falasPrograma: "noite",
     conteudo: "🙏 Oração de final do dia e início da noite",
-    abertura: "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/oracao-1800-abertura.mp3",
-    encerramento: "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/oracao-1800-encerramento.mp3",
+    abertura: "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/oracao-1800-homem-abertura.mp3",
+    encerramento: "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/oracao-1800-homem-encerramento.mp3",
     blocosExatos: [
       { hora: "18:00", nome: "🎙️ Abertura — Oração",
         tipo: "fala", fixo: "abertura",
-        url: "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/oracao-1800-abertura.mp3",
+        url: "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/oracao-1800-homem-abertura.mp3",
         desc: "fala exata: Agora é hora da oração. O dia está terminando e a noite está começando. Acalme o coração e ore com a gente." },
       { hora: "18:03", nome: "🙏 Oração de final do dia e início da noite",
         tipo: "fala", fixo: "oracao",
-        url: "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/oracao-1800-completa.mp3",
+        url: "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/oracao-1800-homem-completa.mp3",
         desc: "fala exata: Senhor, abençoa o dia que foi vivido e obrigado por tudo o que vivemos hoje, agora que o dia está terminando. Obrigado pelo trabalho, pelo alimento, pela nossa casa e pela nossa família. Perdoa as nossas falhas de hoje e acalma o nosso coração neste começo de noite. Guarda quem ainda está voltando para casa, protege quem vai trabalhar durante a noite e dá descanso a quem está cansado. Que a nossa casa tenha paz, que a noite seja tranquila e que ninguém se sinta sozinho, porque o Senhor está perto. Entregamos esta noite em Tuas mãos, com gratidão e esperança. Amém." },
       { hora: "18:06", nome: "🎙️ Encerramento — Oração",
         tipo: "fala", fixo: "encerramento",
-        url: "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/oracao-1800-encerramento.mp3",
-        desc: "fala exata: Encerramos aqui a nossa oração. Que Deus guarde você e a sua família por toda esta noite. Amém." }
+        url: "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/oracao-1800-homem-encerramento.mp3",
+        desc: "fala exata: Encerramos aqui a nossa oração. Que Deus guarde você e a sua família por toda esta noite. Amém. Continue com a nossa programação: o próximo programa é o Noite com Zé, às 18:07." }
     ] },
   { id: "noite-ze", nome: "Noite com Zé", icone: "🎻",
-    inicio: "18:07", fim: "19:29", falasPrograma: "noite",
+    inicio: "18:07", fim: "20:00", falasPrograma: "noite",
     intervalo: "18:45",
     conteudo: "🎻 Música sertaneja",
     abertura: "falas/30-abrir-programa-no-ar.mp3",
@@ -4972,6 +5187,25 @@ DJCore.ROTEIROS_ORDEM_FALTAVAM.forEach(function (dados) {
   DJCore.ABERTURAS_PROGRAMA[dados.id] = [
     "Abertura: " + dados.nome,
     "Abertura: chamando o povo para o " + dados.nome];
+});
+/* Boa Tarde e Tarde com Chico ditados: o modelo vale por
+   cima do roteiro genérico dos programas extras. */
+["boa-tarde", "tarde-chico", "noite-ze"].forEach(function (id) {
+  if (!DJCore.ROTEIROS[id] || !DJCore.MODELOS_TELA23[id]) return;
+  DJCore.ROTEIROS[id].blocos = DJCore.MODELOS_TELA23[id]
+    .map(function (b) {
+      var bloco = { hora: b[0], nome: b[1],
+        tipo: b[2] === "musica" ? "musica"
+          : b[2] === "anuncio" ? "anuncio"
+          : !b[3] ? "assunto" : "fala",
+        desc: b[4] };
+      if (b[2] && b[2] !== "anuncio" && b[2] !== "musica")
+        bloco.fixo = b[2];
+      if (b[2] === "anuncio") { bloco.categoria = "anuncio";
+        bloco.livreAposIntervalo = id === "noite-ze" ? "18:45" : "17:00"; }
+      if (b[3]) bloco.url = b[3];
+      return bloco;
+    });
 });
 
 /* Piadas originais curtas (pedido do Railso: no Reta Final
@@ -5091,6 +5325,11 @@ DJCore.separarEscolhaPorPrograma = function (grupos, falados, hoje) {
    agora". Tela 23: abertura, intervalo, volta e
    encerramento também trocam, só com opções daquele tipo
    e daquele programa. */
+
+/* Opções completas para trocar em Lenda, Adivinhação e
+   Causo (pedido do Railso 20/12/2026): áudio exato e
+   texto igual, sem repetir a mesma fala como nova. */
+DJCore.OPCOES_EXATAS_PROGRAMA = {"lenda": [{"nome": "🌙 Lenda: a ponte de madeira", "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/lenda-opcao-ponte-madeira.mp3", "desc": "fala exata: Agora, a lenda da ponte de madeira. Contam os antigos que, para chegar a um bairro afastado, era preciso atravessar uma ponte velha de madeira sobre um córrego fundo. A ponte fazia barulho a cada passo: toc, toc, toc, nas tábuas gastas. Dizem que, quem atravessava a ponte sozinho depois da meia-noite, ouvia passos atrás de si: toc, toc, toc, acompanhando o ritmo. Se a pessoa parava, os passos paravam também. Se a pessoa andava mais rápido, os passos apertavam junto. Muita gente atravessava aquela ponte correndo, sem olhar para trás, com o coração na boca. Um dia, um carpinteiro da cidade foi consertar a ponte e descobriu o segredo: algumas tábuas estavam soltas, e quando a pessoa pisava, a tábua balançava e batia duas vezes, fazendo o barulho de um segundo passo. Ele apertou todas as tábuas, e a ponte ficou quietinha. Mesmo assim, dizem que o carpinteiro, ao terminar o conserto, olhou para a ponte, coçou a cabeça e falou baixinho: tábua solta explica o barulho, mas não explica o friozinho na barriga de quem atravessava. E ele tinha razão, porque lenda boa é assim mesmo: mesmo depois da explicação, ela continua morando na imaginação do povo. As crianças, então, adoravam atravessar a ponte contando os passos em voz alta, só para conferir se não vinha nenhum passo a mais atrás delas. Mas o povo continua contando que, em noite bem silenciosa, ainda dá para ouvir um toc, toc a mais naquela ponte. Os mais velhos da cidade dizem que a ponte guarda a memória de todos que passaram por ela: namorados voltando da festa, trabalhadores voltando para casa, crianças indo para a escola. E memória de ponte antiga, dizem eles, às vezes faz barulho só para não ser esquecida. Seria a tábua solta outra vez, ou seria a lenda se recusando a ir embora? Verdade ou imaginação? Você decide, ouvinte da Rádio RS.", "programa": "lenda"}, {"nome": "🌙 Lenda: a janela da casa antiga", "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/lenda-opcao-janela-casa-antiga.mp3", "desc": "fala exata: A última lenda de hoje é a da janela da casa antiga. Dizem que, numa rua quieta da cidade, existia uma casa velha, fechada há muitos anos, com o jardim cheio de mato e as janelas sempre escuras. Mas contam os vizinhos que, em algumas noites, uma luzinha fraca aparecia na janela do quarto da frente, como se fosse uma vela acesa lá dentro. A luz ficava um pouquinho, balançava, e depois apagava. As crianças da rua morriam de curiosidade, e os adultos fingiam que não viam, mas todo mundo olhava de rabo de olho quando passava por ali à noite. Um dia, a família dona da casa voltou para reformar o lugar, e o mistério foi descoberto: um gato esperto da vizinhança entrava por um buraquinho no telhado e dormia no quarto da frente. Quando a lua batia na janela, os olhinhos dele brilhavam no escuro, parecendo uma luzinha acesa. Todo mundo riu, a casa foi reformada, e o gato ganhou um cantinho só dele no quintal. Dizem que, no dia da descoberta, a rua inteira se juntou na calçada para ver o gato famoso sair pela janela, bem tranquilo, como se fosse o dono da casa. As crianças deram um nome para ele, os vizinhos passaram a deixar um potinho de leite no quintal, e a casa antiga, que antes dava um friozinho na barriga, virou o lugar mais querido da rua. Mesmo assim, quando a lua está cheia e a rua fica silenciosa, ainda tem gente que olha para aquela janela e sorri, lembrando da luzinha misteriosa. Mas a história da janela acesa continua sendo contada nas rodas de conversa. E o gato, que virou celebridade da rua, continuou dormindo na janela da casa reformada por muitos anos, agora com cortina nova e almofada macia. Quem passava à noite e via os olhinhos brilhando, já sabia: era só o guardião da casa antiga, cuidando do seu cantinho. Verdade ou imaginação? É lenda da cidade, contada pelo povo, aqui na Rádio RS.", "programa": "lenda"}, {"nome": "🌙 Lenda: o relógio da torre", "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/lenda-opcao-relogio-torre.mp3", "desc": "fala exata: A lenda do relógio da torre. Contam os mais antigos que, numa cidadezinha do interior, o relógio da torre da igreja parou bem na hora em que o povo mais precisava dele. Dizem que, numa noite de festa, quando a praça estava cheia, o relógio bateu treze badaladas em vez de doze. O povo olhou para cima, assustado, e o ponteiro voltou sozinho para o lugar certo. Ninguém soube explicar. Uns dizem que foi o vento, outros dizem que foi o sino velho com saudade de tocar. Até hoje, quando o relógio da torre bate, tem gente que conta as badaladas baixinho, só para conferir. Lenda é assim: ninguém prova, mas todo mundo conta.", "programa": "lenda"}, {"nome": "🌙 Lenda: o rio em noite de lua cheia", "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/lenda-opcao-rio-lua-cheia.mp3", "desc": "fala exata: A lenda do rio em noite de lua cheia. Dizem que, num rio calmo que corta a roça, em noite de lua cheia a água fica prateada e parece que alguém caminha sobre ela, bem devagarinho, de uma margem até a outra. Os pescadores antigos contavam que ouviam passos na água, mas nunca viam ninguém. Quem tentava chegar perto, só encontrava a lua refletida, tremendo na correnteza. Uns dizem que é só o reflexo da lua, outros juram que é a dona do rio passeando. Por via das dúvidas, pescador esperto não entra no rio em noite de lua cheia sem pedir licença em voz alta.", "programa": "lenda"}, {"nome": "🌙 Lenda: a casa amarela", "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/lenda-opcao-casa-amarela.mp3", "desc": "fala exata: A lenda da casa amarela. Contam que, no fim de uma rua quieta, existia uma casa amarela fechada há muitos anos, com o portão enferrujado e o quintal cheio de mato. Dizem que, em algumas noites, ouvia-se de dentro da casa um barulho de cadeira balançando, como se alguém estivesse sentado na varanda, descansando. Os vizinhos olhavam pela grade e não viam nada, só a cadeira vazia, balançando sozinha com o vento. Um dia, um morador novo pintou a casa, abriu as janelas e plantou flores no quintal. O barulho nunca mais voltou. Uns dizem que a casa só queria gente morando nela de novo.", "programa": "lenda"}, {"nome": "🌙 Lenda: a estrada de poeira", "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/lenda-opcao-estrada-poeira.mp3", "desc": "fala exata: A lenda da estrada de poeira. Dizem os mais antigos que, numa estrada de terra bem comprida, quem viajava de madrugada ouvia, atrás da carroça, um barulho de passos acompanhando o caminho, sempre na mesma distância. Quando o viajante parava, os passos paravam também. Quando ele olhava para trás, só via a poeira levantada e a estrada vazia. Os antigos ensinavam: não olhe para trás três vezes, siga cantando uma cantiga e chegue em casa em paz. Até hoje, quem passa por estrada de terra de madrugada lembra da história e aperta o passo, só por garantia.", "programa": "lenda"}], "adivinhacao": [{"nome": "❔ Adivinhação: corre sem ter pernas", "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/adivinhacao-opcao-rio.mp3", "desc": "fala exata: Adivinhação número cinco. O que é, o que é? Ele corre sem ter pernas, corre de dia e corre de noite, sem nunca parar para descansar. Tem margens dos dois lados, tem peixe nadando dentro dele e uma ponte por cima para o povo atravessar. Nasce bem pequenininho, numa nascente no meio do mato, vai crescendo pelo caminho e, no fim da viagem, deságua no mar. Pense bem durante a música, que depois eu volto com a resposta. E a resposta da adivinhação número cinco é: o rio! Ele corre sem ter pernas, não para nunca, tem margens, tem peixe e, no fim do caminho, deságua no mar. Muito bem para quem pensou certinho! E a nossa brincadeira continua aqui na Rádio RS: depois da música, vem a adivinhação número seis. Não sai daí!", "programa": "adivinhacao"}, {"nome": "❔ Adivinhação: cabe no bolso e abre a porta", "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/adivinhacao-opcao-chave.mp3", "desc": "fala exata: Adivinhação número seis. O que é, o que é? Ela é pequena, cabe no bolso e anda pendurada num chaveiro, fazendo aquele barulhinho quando a gente caminha. Sem empurrar e sem fazer força, ela abre a porta da casa e o cadeado do portão, é só enfiar, girar e pronto. Mas se a gente perde ela, fica do lado de fora, esperando alguém chegar. Já descobriu? Pense durante a música, que a resposta vem já já. E a resposta da adivinhação número seis é: a chave! Pequena, cabe no bolso, anda no chaveiro e abre porta e cadeado só com um giro, sem empurrar nada. Parabéns para quem acertou! Já passamos da metade do programa, e ainda tem muita pergunta boa pela frente. Depois da música, a gente continua aqui na Rádio RS.", "programa": "adivinhacao"}, {"nome": "❔ Adivinhação: ilumina quando falta luz", "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/adivinhacao-opcao-vela.mp3", "desc": "fala exata: Adivinhação número sete. O que é, o que é? Quando falta luz em casa, é ela que salva a noite, acesa em cima da mesa, iluminando o quarto todo. Tem um pavio bem no meio, uma chama que dança com o vento, e vai derretendo devagarinho, como se estivesse chorando, até acabar de vez. A vovó sempre tinha uma guardada na gaveta, junto com a caixa de fósforos. Pense bem durante a música, que logo depois eu conto a resposta. E a resposta da adivinhação número sete é: a vela! Ela ilumina a casa quando falta luz, tem pavio e chama, e vai derretendo devagarinho, como se estivesse chorando. Quem acertou, muito bem! E quem lembrou da vela guardada na gaveta da vovó, acertou em cheio também. Depois da música, tem mais pergunta aqui na Rádio RS.", "programa": "adivinhacao"}, {"nome": "❔ Adivinhação: mostra o rosto e não tem rosto", "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/adivinhacao-opcao-espelho.mp3", "desc": "fala exata: Adivinhação número oito. O que é, o que é? Ele fica na parede do banheiro e na porta do guarda-roupa, mostra o seu rosto todinho, mas não tem rosto nenhum. Copia tudo o que você faz: se você sorri, ele sorri; se você levanta a mão, ele levanta também. Mas não fala uma palavra, e se cair no chão, quebra em mil pedacinhos. Já sabe o que é? Pense durante a música, que a resposta vem logo em seguida. E a resposta da adivinhação número oito é: o espelho! Ele mostra o nosso rosto, copia cada movimento, mas não fala nada e quebra fácil se cair. Parabéns para quem acertou mais essa! A nossa noite de adivinhação continua aqui na Rádio RS, e depois da música vem a pergunta número nove. Fica com a gente!", "programa": "adivinhacao"}, {"nome": "❔ Adivinhação: cai do céu em gotinhas", "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/adivinhacao-opcao-chuva.mp3", "desc": "fala exata: Adivinhação número nove. O que é, o que é? Ela cai do céu em gotinhas, molha o telhado, molha a rua e molha quem esqueceu o guarda-chuva em casa. Faz barulho na telha, enche a caixa de água, ajuda a plantação a crescer e deixa aquele cheirinho bom de terra molhada. Mas, por mais alto que caia, nunca se machuca. Já descobriu o que é? Pense bem durante a música, que depois eu volto com a resposta. E a resposta da adivinhação número nove é: a chuva! Ela cai do céu em gotinhas, molha tudo, ajuda a plantação e nunca se machuca na queda. Muito bem para quem acertou! Faltam só três adivinhações para terminar o programa de hoje, então não desliga o rádio. Depois da música, a gente continua aqui na Rádio RS.", "programa": "adivinhacao"}, {"nome": "❔ Adivinhação: tem quatro pernas e não anda", "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/adivinhacao-opcao-cadeira.mp3", "desc": "fala exata: Adivinhação número dez. O que é, o que é? Ela tem quatro pernas, mas não anda nem um passo. Tem encosto para apoiar as costas, fica em volta da mesa da cozinha e na sala de visita, e sustenta a gente na hora do almoço, do café e da conversa com os amigos. Tem de madeira, tem de plástico e tem até de balanço, para descansar depois do almoço. Pense durante a música, que a resposta vem já já. E a resposta da adivinhação número dez é: a cadeira! Tem quatro pernas, mas não anda; tem encosto e sustenta a gente na mesa e na sala. Parabéns para quem acertou sentadinho aí em casa! Agora faltam só duas perguntas. Depois da música, a gente volta com a adivinhação número onze, aqui na Rádio RS.", "programa": "adivinhacao"}, {"nome": "❔ Adivinhação: tem capa e folhas e não é árvore", "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/adivinhacao-opcao-livro.mp3", "desc": "fala exata: Adivinhação número onze. O que é, o que é? Ele tem capa, tem muitas folhas, mas não é árvore. Conta histórias de reis, de princesas e de aventuras, ensina a lição da escola e guarda receitas gostosas, tudo sem falar uma palavra. A criança leva na mochila, o professor usa na sala de aula e quem gosta de ler não dorme sem abrir um pouquinho dele. Pense bem durante a música, que depois eu volto com a resposta. E a resposta da adivinhação número onze é: o livro! Tem capa e muitas folhas, mas não é árvore, e conta histórias e ensina lições sem falar uma palavra. Muito bem para quem acertou! Agora só falta a última adivinhação da noite. Depois da música, a gente volta com a pergunta número doze, aqui na Rádio RS.", "programa": "adivinhacao"}, {"nome": "❔ Adivinhação: aparece no céu à noite", "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/adivinhacao-opcao-lua.mp3", "desc": "fala exata: Adivinhação número doze, a última da noite. O que é, o que é? Ela aparece no céu quando o sol vai embora, ilumina a rua e o quintal sem acender lâmpada nenhuma. Tem noite que está redondinha e cheia, tem noite que está fininha, parecendo uma banana, e tem noite que quase some. Os namorados olham para ela, os poetas fazem versos para ela, e o lobo da história uiva para ela. Pense durante a música, que a última resposta vem logo depois. E a resposta da última adivinhação, a número doze, é: a lua! Ela aparece no céu à noite, ilumina a rua sem lâmpada nenhuma, tem noite que está cheia e redondinha e tem noite que está fininha. Parabéns para quem acertou, e parabéns também para quem brincou com a gente até o fim! Daqui a pouquinho tem o encerramento do programa, aqui na Rádio RS.", "programa": "adivinhacao"}], "causo": [{"nome": "🌾 Causo: seu Antônio e a pescaria", "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/causo-opcao-seu-antonio-pescaria.mp3", "desc": "fala exata: Causo número cinco: o seu Antônio e a pescaria. Contam que o seu Antônio adorava pescar no riozinho que passava atrás da casa dele, e vivia contando vantagem para os vizinhos. Ele falava que já tinha pegado peixe do tamanho de um braço, peixe que quase derrubou ele na água, e o povo ouvia rindo, porque todo mundo sabia que pescador aumenta um pouquinho a história. Um sábado de manhã, o seu Antônio pegou a vara, a latinha de minhoca e chamou o vizinho, o seu Zé, para pescar junto, só para provar que era verdade. Eles sentaram na beira do rio, jogaram o anzol e ficaram esperando, conversando baixinho para não espantar o peixe. De repente, a vara do seu Antônio envergou todinha. Ele levantou num pulo e gritou: peguei, Zé, peguei um dos grandes! Ele puxava, a linha esticava, o seu Zé segurava ele pela camisa para não cair no rio, e os dois fazendo força, suando, até que, com um puxão bem forte, saiu da água... uma bota velha, cheia de lama, com um sapinho dentro olhando para eles. O seu Antônio ficou olhando para a bota, o seu Zé caiu na risada, e o sapinho pulou de volta para o rio. Na volta para casa, o seu Antônio falou: pelo menos hoje eu não voltei de mão vazia. E a bota virou vaso de flor na varanda dele, para lembrar da pescaria mais famosa da redondeza. Depois da música, tem mais causo aqui no Causo da Roça, na Rádio RS.", "programa": "causo"}, {"nome": "🌾 Causo: dona Cida e o porquinho", "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/causo-opcao-dona-cida-porquinho.mp3", "desc": "fala exata: Causo número seis: a dona Cida e o porquinho. Contam que a dona Cida criava um porquinho chamado Bolinha, que era o xodó das crianças da casa. Um dia, a neta dela ia fazer aniversário, e a dona Cida resolveu deixar o quintal todo arrumado para a festa: varreu a terra, pendurou bandeirinha colorida e, para completar, resolveu dar um banho no Bolinha, para ele ficar limpinho igual aos convidados. Ela encheu a bacia grande com água, pegou o sabão e chamou o porquinho. O Bolinha olhou para a bacia, olhou para a dona Cida e saiu correndo pelo quintal, com ela atrás, de chinelo na mão. As crianças rindo, a dona Cida correndo, e o porquinho desviando das cadeiras da festa. Quando ela finalmente pegou o Bolinha e colocou na bacia, ele fez aquela festa na água, espirrando para todo lado, e molhou a dona Cida da cabeça aos pés. Ela ficou parecendo que tinha tomado banho junto. No fim, o Bolinha ficou limpinho, cheiroso, com uma fitinha vermelha no pescoço, e foi o convidado mais fotografado da festa. A dona Cida trocou de roupa, riu da situação e falou: da próxima vez, quem vai dar banho no porquinho são as crianças. Moral do causo: na roça, festa boa é festa com todo mundo junto, até o porquinho. Depois da música, a gente volta com mais um causo, aqui na Rádio RS.", "programa": "causo"}, {"nome": "🌾 Causo: seu Pedro e a bicicleta", "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/causo-opcao-seu-pedro-bicicleta.mp3", "desc": "fala exata: Causo número sete: o seu Pedro e a bicicleta. Contam que o seu Pedro tinha uma bicicleta antiga, daquelas bem fortes, que ele usava para tudo: ia para a feira, buscava pão na venda e visitava os compadres no domingo. Um dia, ele foi buscar um saco de milho na casa do vizinho e amarrou o saco bem firme na garupa da bicicleta. Só que o saco era grande, e o seu Pedro era teimoso: ele subiu na bicicleta, deu o primeiro pedal e a bicicleta foi andando devagarinho, balançando para um lado e para o outro, igual barquinho em rio cheio. Na descida da estrada de terra, a bicicleta pegou embalo, o chapéu do seu Pedro voou para trás, e ele foi descendo segurando firme no guidão, gritando para as galinhas saírem da frente. As galinhas saíram correndo, o cachorro do vizinho correu atrás latindo, e o seu Pedro só conseguiu parar bem na porta de casa, com o saco de milho inteirinho, sem derrubar nem um grão. A dona Rosa, mulher dele, olhou para ele, todo descabelado e sem chapéu, e perguntou: Pedro, você veio de bicicleta ou veio voando? Ele respirou fundo e respondeu: vim de bicicleta, mas a descida ajudou. No outro dia, ele voltou a pé para buscar o chapéu, e diz que, desde então, saco de milho ele busca em duas viagens. Depois da música, tem o último causo da noite, aqui no Causo da Roça, na Rádio RS.", "programa": "causo"}, {"nome": "🌾 Causo: seu Manuel e o galo", "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/causo-opcao-seu-manuel-galo.mp3", "desc": "fala exata: Causo número oito, o último da noite: o seu Manuel e o galo madrugador. Contam que o seu Manuel tinha um galo bonito, de crista bem vermelha, que cantava todo dia cedinho, antes do sol nascer, acordando a casa inteira para o trabalho. O seu Manuel tinha orgulho do galo e falava para todo mundo: meu galo é melhor que relógio, nunca atrasa. Só que um dia, o galo resolveu cantar no meio da noite, bem antes da hora. O seu Manuel acordou no escuro, levantou, fez café, colocou a botina e saiu para o quintal achando que já era de manhã. Quando ele olhou para o céu, estava tudo escuro, cheio de estrela, e a lua bem no alto. Ele voltou para dentro, coçando a cabeça, e a mulher dele perguntou: Manuel, o que você foi fazer lá fora a essa hora? E ele respondeu: fui trabalhar, mas a noite ainda não acabou. Os dois riram, voltaram para a cama e dormiram mais um pouco. No outro dia, o galo cantou na hora certinha, e o seu Manuel falou para ele: hoje sim, meu amigo, hoje você acertou. Moral do causo: até quem acorda todo mundo cedo merece descansar de vez em quando. E assim a gente vai chegando ao fim do Causo da Roça de hoje, aqui na Rádio RS.", "programa": "causo"}, {"nome": "🌾 Causo: seu João e a chuva", "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/causo-opcao-seu-joao-chuva.mp3", "desc": "fala exata: O causo do seu João e a chuva. Seu João era um homem da roça que jurava que sabia quando ia chover só olhando para o céu. Um dia, ele olhou para cima, coçou a cabeça e falou para a esposa: hoje não chove de jeito nenhum, pode estender a roupa no varal. A esposa estendeu lençol, camisa, toalha, tudo branquinho. Não deu meia hora e caiu uma chuva tão forte que encheu o terreiro. Seu João correu para recolher a roupa, todo molhado, e a esposa falou: uai, João, você não disse que não chovia? E ele respondeu, rindo: eu disse que não chovia, mas a chuva não me ouviu, não. Desde esse dia, quando seu João olha para o céu, a família inteira já corre para tirar a roupa do varal.", "programa": "causo"}, {"nome": "🌾 Causo: dona Rita e a galinha esperta", "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/causo-opcao-dona-rita-galinha.mp3", "desc": "fala exata: O causo da dona Rita e a galinha esperta. Dona Rita tinha uma galinha que botava ovo todo dia no mesmo cantinho do quintal. Um dia, a galinha sumiu e dona Rita procurou pela casa inteira, chamando: vem cá, minha filha, cadê você? Nada da galinha. No fim da tarde, ela ouviu um barulhinho vindo de dentro da caixa de lenha. Quando abriu, lá estava a galinha, sentada bem quietinha, chocando um ninho cheio de ovinhos. Dona Rita riu e falou: você me deu um susto, mas me deu também uma ninhada de pintinhos. E foi assim que o quintal da dona Rita encheu de pintinho amarelo, correndo atrás da mãe para todo lado.", "programa": "causo"}, {"nome": "🌾 Causo: seu Pedro e a porteira", "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/causo-opcao-seu-pedro-porteira.mp3", "desc": "fala exata: O causo do seu Pedro e a porteira. Seu Pedro morava no fim de uma estrada de terra e todo dia, antes de dormir, fechava a porteira bem fechada. Um vizinho brincalhão começou a abrir a porteira de madrugada, só para ver seu Pedro acordar cedo para fechar de novo. Seu Pedro desconfiou, amarrou um sininho na porteira e ficou esperando, escondido atrás da mangueira. Quando o vizinho abriu a porteira, o sininho fez trim, trim, trim, e seu Pedro saiu rindo: peguei você! O vizinho ficou sem graça, pediu desculpa e, daquele dia em diante, passou a ajudar seu Pedro a fechar a porteira toda noite. E os dois viraram compadres de verdade.", "programa": "causo"}, {"nome": "🌾 Causo: dona Luzia e o café", "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/causo-opcao-dona-luzia-cafe.mp3", "desc": "fala exata: O causo da dona Luzia e o café. Dona Luzia fazia o melhor café da redondeza, e todo mundo que passava pela casa dela parava para tomar um golinho. Um dia, chegou um viajante cansado, sentou na varanda e falou: dona Luzia, seu café é tão bom que eu ando quilômetros só para tomar. Ela serviu o café, serviu um pedaço de bolo de fubá e respondeu: então pode vir todo dia, que café aqui não falta, e conversa boa também não. O viajante voltou na semana seguinte, trouxe a família inteira, e a varanda da dona Luzia virou o ponto de encontro da vizinhança, com café passado na hora e causo contado sem pressa.", "programa": "causo"}]};
 DJCore.categoriaDaTroca = function (programa, bloco) {
   if (!bloco) return "assunto";
   /* Espaço livre depois do intervalo é a parte dos anúncios
@@ -5311,7 +5550,7 @@ DJCore.opcoesTrocaPosicao = function (programa, bloco, falas,
     itens = DJCore.itensDaCategoria(categoria, programa, falas,
       musicas, piadas, pedidosItens, mensagens);
     if (categoria === "piada")
-      itens = DJCore.opcoesPiadasOriginais().concat(itens);
+      /* sem piada original: so as 55 da dupla */
     if (!itens.length)
       itens = DJCore.opcoesAssuntoPrograma(programa, falas,
         musicas, piadas);
@@ -5723,9 +5962,8 @@ DJCore.ROTEIROS_GRAVADOS = [
   { numero: 4, id: "noite", nome: "Noite com Zé do Rádio",
     locutor: "Zé do Rádio", dias: [1, 2, 3, 4, 5, 6],
     diasTexto: "segunda a sábado",
-    horarioTexto: "18:07 às 19:29 e volta 19:37 às 20:00",
-    janelas: [{ inicio: "18:07", fim: "19:29" },
-      { inicio: "19:37", fim: "20:00" }],
+    horarioTexto: "18:07 às 20:00",
+    janelas: [{ inicio: "18:07", fim: "20:00" }],
     partes: [
       { hora: "18:07", tipo: "abertura", trocavel: true,
         nome: "Abertura com Zé do Rádio" },
@@ -6008,7 +6246,7 @@ DJCore.manterLigadoAposFalha = function (ligado, desligadoNaMao) {
    DJ_TELA_VERSAO sobe a cada tela publicada (publicar-tela-dj.sh).
    Correção só de tela entra sem APK; mudança nativa de verdade
    (permissão/serviço do aparelho) ainda pede arquivo novo. */
-var DJ_TELA_VERSAO = 27;
+var DJ_TELA_VERSAO = 28;
 var DJ_TELA_DATA = "20/12/2026";
 DJCore.TELA_VERSAO = DJ_TELA_VERSAO;
 DJCore.TELA_DATA = DJ_TELA_DATA;
@@ -6930,7 +7168,7 @@ DJCore.GRADE = [
   { inicio: "02:01", fim: "02:59", nome: "Histórias do Dia" },
   { inicio: "03:00", fim: "04:20", nome: "Dicas do Dia" },
   { inicio: "04:21", fim: "04:59", nome: "Dicas para Casa" },
-  { inicio: "05:00", fim: "07:50", nome: "Bom Dia Viola", aoVivo: true },
+  { inicio: "05:00", fim: "07:50", nome: "Bom Dia Viola" },
   { inicio: "07:51", fim: "08:40", nome: "Jornal da Manhã" },
   { inicio: "08:41", fim: "09:20", nome: "Piadas" },
   { inicio: "09:21", fim: "09:27", nome: "Chamada de emprego" },
@@ -6943,13 +7181,11 @@ DJCore.GRADE = [
   { inicio: "16:00", fim: "16:30", nome: "Jornal da Tarde" },
   { inicio: "16:31", fim: "17:59", nome: "Tarde com Chico" },
   { inicio: "18:00", fim: "18:06", nome: "Oração" },
-  { inicio: "18:07", fim: "19:29", nome: "Noite com Zé" },
-  { inicio: "19:30", fim: "19:36", nome: "Chamada de emprego" },
-  { inicio: "19:37", fim: "20:00", nome: "Noite com Zé" },
+  { inicio: "18:07", fim: "20:00", nome: "Noite com Zé" },
   { inicio: "20:01", fim: "20:59", nome: "Lenda da Cidade" },
   { inicio: "21:00", fim: "21:44", nome: "Adivinhação" },
   { inicio: "21:45", fim: "22:29", nome: "Causo da Roça" },
-  { inicio: "22:30", fim: "00:00", nome: "Reta Final da Noite", aoVivo: true }
+  { inicio: "22:30", fim: "00:00", nome: "Reta Final da Noite" }
 ];
 DJCore.minutosDoHorario = function (horario) {
   var partes = String(horario || "").split(":");
@@ -8730,14 +8966,16 @@ if (typeof document !== "undefined" && document.getElementById) {
   var ouvirEscolhaNome = "";
   var ouvirAguardandoNativo = null;
   function blocosAtuais(programa) {
-    var blocos = DJCore.atualizarMartMinasHistorias(programa,
+    var blocos = DJCore.anunciarProximoPrograma(programa,
+      DJCore.atualizarRoteirosDitados(programa,
+      DJCore.atualizarMartMinasHistorias(programa,
       DJCore.juntarOracaoBomDiaViola(programa,
       DJCore.atualizarAudiosHistoriasDicas(programa,
       DJCore.atualizarNomeHistoriasDoDia(programa,
       DJCore.limparDescFixadaRoteiro(
       DJCore.atualizarCampanhaRoteiro(
         roteirosEditados[programa]
-        || DJCore.roteiroPadrao(programa)))))));
+        || DJCore.roteiroPadrao(programa)))))))));
     /* Frase Bonita e Jornal da tarde não têm intervalo:
        a parte do anúncio entra no roteiro guardado também. */
     var dadosProg = DJCore.OUTROS_ROTEIROS.filter(function (o) {
@@ -9440,8 +9678,17 @@ if (typeof document !== "undefined" && document.getElementById) {
       + pontos + "</div>"
       + '<div class="grade-ordem-dia">'
       + pagina.map(function (dados, i) {
+          var agoraGrade = DJCore.gradeAgora(
+            DJCore.agoraBrasilia().diaSemana,
+            DJCore.agoraBrasilia().minutos);
+          var atual = DJCore.PROGRAMAS_ORDEM_DIA.filter(
+            function (o) {
+              return o.nome === agoraGrade.agora.nome
+                && o.hora === agoraGrade.agora.inicio; })[0];
+          var aoVivoAgora = DJCore.seloAoVivoAgora(dados.id,
+            enviandoAoVivo, atual ? atual.id : "");
           return '<button type="button" class="janelinha-programa'
-            + (dados.aoVivo ? " ao-vivo" : "")
+            + (aoVivoAgora ? " ao-vivo" : "")
             + '" data-roteiro-outro="' + dados.id + '">'
             + '<span class="linha-num-hora">'
             + '<span class="num-ordem">' + (inicio + i + 1)
@@ -9450,7 +9697,7 @@ if (typeof document !== "undefined" && document.getElementById) {
             + '<span class="nome-ordem">' + escapar(dados.nome)
             + "</span>"
             + '<span class="tipo-ordem">'
-            + (dados.aoVivo ? "AO VIVO" : "gravado") + "</span>"
+            + (aoVivoAgora ? "AO VIVO" : "gravado") + "</span>"
             + "</button>";
         }).join("")
       + "</div>"
@@ -12739,20 +12986,21 @@ if (typeof document !== "undefined" && document.getElementById) {
       ? " (" + grade.agora.inicio + "–" + grade.agora.fim + ")" : "";
     caixaAgora.textContent = grade.domingo
       ? "🎵 Hoje é domingo: música o dia inteiro, 00:01 às 00:00."
-      : (grade.agora.aoVivo ? "🔴 Agora na grade — SEU HORÁRIO AO VIVO: "
+      : (enviandoAoVivo ? "🔴 Agora na grade — AO VIVO: "
           : "📻 Agora na grade: ") + grade.agora.nome + faixa;
-    caixaAgora.classList.toggle("ao-vivo-grade", !!grade.agora.aoVivo);
+    caixaAgora.classList.toggle("ao-vivo-grade", !!enviandoAoVivo);
     caixaSeguir.textContent = "A seguir: " + grade.aSeguir.inicio + " — "
-      + grade.aSeguir.nome + (grade.aSeguir.aoVivo ? " 🔴 (seu horário ao vivo)" : "");
-    caixaSeguir.classList.toggle("ao-vivo-grade", !!grade.aSeguir.aoVivo);
+      + grade.aSeguir.nome;
+    caixaSeguir.classList.toggle("ao-vivo-grade", false);
     $("listaGrade").innerHTML = DJCore.GRADE.map(function (item) {
       var classes = [];
-      if (item.aoVivo) classes.push("ao-vivo-grade");
-      if (!grade.domingo && item.nome === grade.agora.nome
-          && item.inicio === grade.agora.inicio) classes.push("agora-grade");
+      var ehAgora = !grade.domingo && item.nome === grade.agora.nome
+        && item.inicio === grade.agora.inicio;
+      if (ehAgora && enviandoAoVivo) classes.push("ao-vivo-grade");
+      if (ehAgora) classes.push("agora-grade");
       return '<li class="' + classes.join(" ") + '">' + item.inicio + "–"
         + item.fim + " — " + escapar(item.nome)
-        + (item.aoVivo ? " 🔴 AO VIVO" : "") + "</li>";
+        + (ehAgora && enviandoAoVivo ? " 🔴 AO VIVO" : "") + "</li>";
     }).join("") + '<li>00:01–00:00 — Domingo: música o dia inteiro</li>';
   }
   desenharGrade();
