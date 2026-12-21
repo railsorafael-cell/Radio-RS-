@@ -849,18 +849,31 @@
   .titulo-falas-grade.lilas{color:#e9d5ff}
   .sub-falas-grade{color:#c6cffb;font-size:15px;font-weight:800;
     margin:4px 0 0;line-height:1.4}
-  .falas-grade4{display:grid;grid-template-columns:repeat(4,1fr);
-    gap:8px;margin-top:10px}
+  .falas-grade4{display:grid;
+    grid-template-columns:repeat(4,minmax(0,1fr));
+    gap:8px;margin-top:10px;width:100%;box-sizing:border-box}
   .janelinha-fala{min-height:150px;border:2px solid #2a3a8f;
-    border-radius:16px;background:#101a4d;color:#fff;padding:8px 5px;
+    border-radius:16px;background:#101a4d;color:#fff;padding:8px 4px;
     display:flex;flex-direction:column;align-items:center;gap:6px;
-    cursor:pointer;text-align:center}
+    cursor:pointer;text-align:center;min-width:0;width:100%;
+    box-sizing:border-box;overflow:hidden}
   .janelinha-fala .num-fala{flex:none;width:40px;height:40px;
     border-radius:50%;background:#05081a;color:#ffd60a;font-size:21px;
     font-weight:900;display:flex;align-items:center;justify-content:center}
   .janelinha-fala .hora-fala{color:#ffd60a;font-size:14px;font-weight:900}
-  .janelinha-fala .nome-fala{flex:1;font-size:15px;font-weight:900;
-    line-height:1.25;overflow-wrap:anywhere}
+  .janelinha-fala .nome-fala{flex:1;font-size:14px;font-weight:900;
+    line-height:1.3;max-width:100%;overflow-wrap:break-word;
+    word-break:normal;hyphens:auto}
+  .janelinha-fala .hora-fala,.janelinha-fala .estado-fala{
+    max-width:100%;overflow-wrap:break-word}
+  @media (max-width:480px){
+    .falas-grade4{gap:6px}
+    .janelinha-fala{min-height:138px;padding:7px 3px;gap:5px}
+    .janelinha-fala .num-fala{width:34px;height:34px;font-size:18px}
+    .janelinha-fala .hora-fala{font-size:13px}
+    .janelinha-fala .nome-fala{font-size:13px;line-height:1.3}
+    .janelinha-fala .estado-fala{font-size:11px}
+  }
   .janelinha-fala .estado-fala{color:#9fb3e8;font-size:12px;
     font-weight:900;line-height:1.3}
   .janelinha-fala.fixa{border-color:#ef4444}
@@ -2378,6 +2391,24 @@ var DJCore = {
      arrumado e guardado no celular, de antes desta versão,
      também é reconhecido pela hora e pelo áudio/livrePara
      do padrão, sem apagar a arrumação nem as marcas dele. */
+  /* Nome claro de cada lugar do intervalo e das pontas do
+     programa, para ele saber onde é e para qual programa
+     volta. Só o nome mostrado; horário e roteiro não mudam. */
+  nomeClaroBloco: function (programa, bloco) {
+    var nome = String((bloco && bloco.nome) || "");
+    var prog = ((DJCore.ROTEIROS[programa] || {}).nome || "")
+      .replace(/^[^A-Za-zÀ-ÿ0-9]+/, "");
+    var limpo = nome.replace(/^[^A-Za-zÀ-ÿ0-9]+/, "");
+    if (/^Intervalo(\b| —|:)/.test(limpo) && prog)
+      return "⏸️ Abertura do intervalo — " + prog;
+    if (/^Volta do intervalo\s*$/.test(limpo) && prog)
+      return "▶️ Volta do intervalo — " + prog;
+    if (/^Abertura\s*$/.test(limpo) && prog)
+      return "🎙️ Abertura — " + prog;
+    if (/^Encerramento\s*$/.test(limpo) && prog)
+      return "🎙️ Encerramento — " + prog;
+    return nome;
+  },
   blocoFixoRoteiro: function (programa, bloco) {
     if (!bloco) return "";
     if (bloco.fixo) return bloco.fixo;
@@ -5977,7 +6008,7 @@ DJCore.manterLigadoAposFalha = function (ligado, desligadoNaMao) {
    DJ_TELA_VERSAO sobe a cada tela publicada (publicar-tela-dj.sh).
    Correção só de tela entra sem APK; mudança nativa de verdade
    (permissão/serviço do aparelho) ainda pede arquivo novo. */
-var DJ_TELA_VERSAO = 26;
+var DJ_TELA_VERSAO = 27;
 var DJ_TELA_DATA = "20/12/2026";
 DJCore.TELA_VERSAO = DJ_TELA_VERSAO;
 DJCore.TELA_DATA = DJ_TELA_DATA;
@@ -9496,7 +9527,7 @@ if (typeof document !== "undefined" && document.getElementById) {
       var fixo = DJCore.blocoFixoRoteiro(roteiroAberto, bloco);
       var atual = roteiro.tocando && roteiro.programa === roteiroAberto
         && roteiro.indice === i;
-      var nomeCurto = String(bloco.nome || "")
+      var nomeCurto = DJCore.nomeClaroBloco(roteiroAberto, bloco)
         .replace(/^[^A-Za-zÀ-ÿ0-9]+/, "").split(" — ")[0];
       if (nomeCurto.length > 42)
         nomeCurto = nomeCurto.slice(0, 42) + "…";
@@ -9562,7 +9593,8 @@ if (typeof document !== "undefined" && document.getElementById) {
       + (blocoEscolhido
           ? '<div class="acoes-fala-escolhida"><h4>Fala '
             + (falaEscolhidaIndice + 1) + " escolhida: "
-            + escapar(blocoEscolhido.nome) + "</h4>"
+            + escapar(DJCore.nomeClaroBloco(roteiroAberto,
+                blocoEscolhido)) + "</h4>"
             + "<p>" + escapar(blocoEscolhido.hora) + " • "
             + escapar(blocoEscolhido.desc || "")
             + (fixoEscolhido
