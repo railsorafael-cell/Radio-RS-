@@ -358,6 +358,26 @@
 
   #btnArrumarRoteiro{width:100%;min-height:64px;border:3px solid #ffd60a;border-radius:16px;
     background:#5e35b1;color:#fff;font-size:21px;font-weight:900;margin-top:14px}
+  /* Tela 30: colocar intervalo no horário que ele montar */
+  .btn-colocar-intervalo{width:100%;min-height:72px;border:3px solid #ffd60a;
+    border-radius:16px;background:#12805c;color:#fff;font-size:24px;
+    font-weight:900;margin:12px 0 4px;cursor:pointer;line-height:1.25}
+  .painel-intervalo{background:#101a4d;border:3px solid #ffd60a;
+    border-radius:18px;padding:16px;margin:12px 0;color:#fff}
+  .painel-intervalo h4{margin:0 0 6px;color:#ffd60a;font-size:23px;line-height:1.3}
+  .painel-intervalo p{margin:0 0 12px;color:#c6cffb;font-size:17px;
+    font-weight:700;line-height:1.45}
+  .painel-intervalo label{display:block;font-size:20px;font-weight:900;
+    margin:12px 0 6px}
+  .painel-intervalo input[type="time"]{width:100%;min-height:72px;
+    font-size:36px;font-weight:900;text-align:center;border-radius:14px;
+    border:3px solid #ffd60a;background:#fff;color:#141414;padding:8px}
+  .painel-intervalo .confirmar-intervalo{width:100%;min-height:72px;
+    border:0;border-radius:14px;background:#12805c;color:#fff;
+    font-size:23px;font-weight:900;margin-top:16px;cursor:pointer}
+  .painel-intervalo .cancelar-intervalo{width:100%;min-height:56px;
+    border:2px solid #7fb3e8;border-radius:14px;background:#05081a;
+    color:#fff;font-size:19px;font-weight:900;margin-top:10px;cursor:pointer}
   #btnPadraoRoteiro{width:100%;min-height:56px;border:2px solid #7fb3e8;border-radius:16px;
     background:#101a4d;color:#fff;font-size:18px;font-weight:900;margin-top:10px}
   .acoes-bloco{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
@@ -2650,6 +2670,287 @@ var DJCore = {
     });
     return saida;
   },
+
+  /* Tela 30 (pedido do Railso em 20/12/2026 às 23:52):
+     "Quero poder colocar os intervalos nos horários eu
+     montar". No Bom Dia Viola (e no Reta Final da Noite)
+     ele aperta Colocar intervalo, escolhe a hora que o
+     intervalo começa e a hora da volta, e o intervalo
+     entra completo na posição certa pela hora: abertura
+     do intervalo, 3 propagandas para ele trocar/escolher
+     e volta do intervalo. Nunca intervalo colado direto
+     na volta sem propaganda no meio. Ele pode mudar o
+     horário e remover o intervalo inteiro; a escolha fica
+     guardada no celular e o roteiro guardado antigo não
+     apaga intervalo que ele colocou nem recria o que ele
+     removeu. Os intervalos que já existiam também ganham
+     grupo, para mudar o horário ou remover inteiro sem
+     duplicar. */
+  horaDeMinutosRoteiro: function (minutos) {
+    var total = ((minutos % 1440) + 1440) % 1440;
+    return ("0" + Math.floor(total / 60)).slice(-2) + ":"
+      + ("0" + total % 60).slice(-2);
+  },
+  identificarIntervalosRoteiro: function (programa, blocos) {
+    if (!Array.isArray(blocos)) return blocos;
+    var saida = blocos.map(function (b) {
+      if (!b) return b;
+      var c = {}; Object.keys(b).forEach(function (k) { c[k] = b[k]; });
+      return c;
+    });
+    var usados = {};
+    saida.forEach(function (b) {
+      if (b && b.intervaloGrupo) usados[b.intervaloGrupo] = true;
+    });
+    for (var i = 0; i < saida.length; i++) {
+      var bloco = saida[i];
+      if (!bloco || DJCore.blocoFixoRoteiro(programa, bloco)
+          !== "intervalo") continue;
+      var grupo = bloco.intervaloGrupo;
+      if (!grupo) {
+        grupo = "int-" + programa + "-"
+          + String(bloco.hora || "").replace(":", "");
+        var n = 2;
+        while (usados[grupo]) grupo = "int-" + programa + "-"
+          + String(bloco.hora || "").replace(":", "") + "-" + (n++);
+        usados[grupo] = true;
+        bloco.intervaloGrupo = grupo;
+      }
+      for (var j = i + 1; j < saida.length; j++) {
+        var dentro = saida[j];
+        if (!dentro) continue;
+        var fixoDentro = DJCore.blocoFixoRoteiro(programa, dentro);
+        if (fixoDentro === "volta") {
+          if (!dentro.intervaloGrupo)
+            dentro.intervaloGrupo = grupo;
+          break;
+        }
+        if (fixoDentro) break;
+        if (!dentro.intervaloGrupo
+            && (dentro.livreAposIntervalo === bloco.hora
+              || dentro.categoria === "anuncio"
+              || dentro.tipo === "anuncio"
+              || dentro.tipo === "livre"))
+          dentro.intervaloGrupo = grupo;
+        else if (dentro.intervaloGrupo !== grupo) break;
+      }
+    }
+    return saida;
+  },
+  horariosPropagandasIntervalo: function (inicioMin, voltaMin,
+      quantas) {
+    var duracao = voltaMin - inicioMin;
+    var horas = [];
+    for (var i = 1; i <= quantas; i++) {
+      var m = inicioMin + Math.max(i,
+        Math.round(duracao * i / (quantas + 1)));
+      if (horas.length && m <= horas[horas.length - 1])
+        m = horas[horas.length - 1] + 1;
+      if (m >= voltaMin) m = voltaMin - (quantas - i + 1);
+      horas.push(m);
+    }
+    return horas;
+  },
+  montarIntervaloRoteiro: function (programa, inicio, volta,
+      grupo) {
+    var inicioMin = DJCore.minutosBlocoRoteiro(inicio);
+    var voltaMin = DJCore.minutosBlocoRoteiro(volta);
+    if (inicioMin === null || voltaMin === null) return null;
+    if (voltaMin <= inicioMin) voltaMin += 1440;
+    var dados = DJCore.ROTEIROS[programa] || {};
+    var padrao = dados.blocos || [];
+    var aberturaPadrao = padrao.filter(function (b) {
+      return b.fixo === "intervalo" && b.url; })[0]
+      || { nome: "⏸️ Intervalo (abertura)",
+        url: "falas/248-roteiro-intervalo-bom-dia-viola-maior.mp3" };
+    var voltaPadrao = padrao.filter(function (b) {
+      return b.fixo === "volta" && b.url; })[0]
+      || { nome: "▶️ Volta do intervalo",
+        url: "falas/251-roteiro-volta-intervalo-maior.mp3" };
+    var nomeProg = String(dados.nome || "").replace(
+      /^[^A-Za-zÀ-ÿ0-9]+/, "");
+    var musicas = ["musicas/cidade-grande.m4a",
+      "musicas/cheirinho-de-mulher.m4a",
+      "musicas/campeao-do-milenio.m4a"];
+    var horas = DJCore.horariosPropagandasIntervalo(
+      inicioMin, voltaMin, 3);
+    var blocos = [{ hora: DJCore.horaDeMinutosRoteiro(inicioMin),
+      nome: aberturaPadrao.nome, tipo: "fala", fixo: "intervalo",
+      url: aberturaPadrao.url, intervaloGrupo: grupo,
+      intervaloDoRailso: true,
+      desc: "intervalo que você colocou às "
+        + DJCore.horaDeMinutosRoteiro(inicioMin)
+        + ": pode trocar a fala, mudar o horário ou remover "
+        + "o intervalo inteiro" }];
+    horas.forEach(function (m, i) {
+      blocos.push({ hora: DJCore.horaDeMinutosRoteiro(m),
+        nome: "📢 Propaganda do intervalo — aperta Trocar "
+          + "para escolher",
+        tipo: "anuncio", categoria: "anuncio",
+        livreAposIntervalo: DJCore.horaDeMinutosRoteiro(inicioMin),
+        url: musicas[i % musicas.length],
+        intervaloGrupo: grupo, intervaloDoRailso: true,
+        desc: "propaganda do intervalo que você colocou: "
+          + "aperta Trocar e escolhe a propaganda" });
+    });
+    blocos.push({ hora: DJCore.horaDeMinutosRoteiro(voltaMin),
+      nome: voltaPadrao.nome, tipo: "fala", fixo: "volta",
+      url: voltaPadrao.url, intervaloGrupo: grupo,
+      intervaloDoRailso: true,
+      desc: "volta do intervalo que você colocou, às "
+        + DJCore.horaDeMinutosRoteiro(voltaMin)
+        + (nomeProg ? " — " + nomeProg : "")
+        + ": pode trocar a fala, mudar o horário ou remover "
+        + "o intervalo inteiro" });
+    return blocos;
+  },
+  validarIntervaloRoteiro: function (programa, blocos, inicio,
+      volta, grupoIgnorar) {
+    var inicioMin = DJCore.minutosBlocoRoteiro(inicio);
+    var voltaMin = DJCore.minutosBlocoRoteiro(volta);
+    if (inicioMin === null || voltaMin === null)
+      return "Escolhe a hora que o intervalo começa e a hora "
+        + "da volta, nos dois campos de horário.";
+    if (voltaMin <= inicioMin) voltaMin += 1440;
+    if (voltaMin - inicioMin < 5)
+      return "A volta precisa ser pelo menos 5 minutos depois "
+        + "do começo, para caberem as 3 propagandas no meio.";
+    if (voltaMin - inicioMin > 60)
+      return "Esse intervalo ficou maior que 1 hora. "
+        + "Escolhe uma volta mais perto do começo.";
+    var dados = DJCore.ROTEIROS[programa] || {};
+    var faixa = /(\d{1,2}:\d{2})\s+às\s+(\d{1,2}:\d{2})/
+      .exec(String(dados.horario || ""));
+    if (faixa) {
+      var comeco = DJCore.minutosBlocoRoteiro(faixa[1]);
+      var fim = DJCore.minutosBlocoRoteiro(faixa[2]);
+      if (fim <= comeco) fim += 1440;
+      var iniAjustado = inicioMin < comeco
+        && comeco > 720 ? inicioMin + 1440 : inicioMin;
+      if (iniAjustado < comeco || iniAjustado >= fim
+          || voltaMin > fim
+            && !(voltaMin - 1440 >= comeco && voltaMin - 1440 <= fim))
+        return "O intervalo precisa ficar dentro do horário "
+          + "do programa (" + dados.horario + ").";
+    }
+    var encerramento = (blocos || []).filter(function (b) {
+      return b && DJCore.blocoFixoRoteiro(programa, b)
+        === "encerramento"; })[0];
+    if (encerramento) {
+      var encMin = DJCore.minutosBlocoRoteiro(encerramento.hora);
+      if (encMin !== null && inicioMin < encMin
+          && voltaMin > encMin)
+        return "A volta precisa ser antes do encerramento, às "
+          + encerramento.hora + ".";
+    }
+    var grupos = {};
+    (blocos || []).forEach(function (b) {
+      if (!b || !b.intervaloGrupo
+          || b.intervaloGrupo === grupoIgnorar) return;
+      var g = grupos[b.intervaloGrupo]
+        || (grupos[b.intervaloGrupo] = {});
+      var fixo = DJCore.blocoFixoRoteiro(programa, b);
+      if (fixo === "intervalo") g.inicio = b.hora;
+      if (fixo === "volta") g.volta = b.hora;
+    });
+    for (var chave in grupos) {
+      var g2 = grupos[chave];
+      if (!g2.inicio || !g2.volta) continue;
+      var gi = DJCore.minutosBlocoRoteiro(g2.inicio);
+      var gv = DJCore.minutosBlocoRoteiro(g2.volta);
+      if (gv <= gi) gv += 1440;
+      if (inicioMin < gv && gi < voltaMin)
+        return "Já tem um intervalo das " + g2.inicio
+          + " até às " + g2.volta + ". Escolhe outro horário, "
+          + "ou muda o horário daquele intervalo.";
+    }
+    return "";
+  },
+  posicaoIntervaloRoteiro: function (programa, blocos, inicio) {
+    var inicioMin = DJCore.minutosBlocoRoteiro(inicio);
+    for (var i = 0; i < blocos.length; i++) {
+      var b = blocos[i];
+      if (!b) continue;
+      if (DJCore.blocoFixoRoteiro(programa, b) === "encerramento")
+        return i;
+      var m = DJCore.minutosBlocoRoteiro(b.hora);
+      if (m !== null && m > inicioMin && i > 0) return i;
+    }
+    return blocos.length;
+  },
+  inserirIntervaloRoteiro: function (programa, blocos, inicio,
+      volta) {
+    var base = DJCore.identificarIntervalosRoteiro(programa,
+      blocos || []);
+    var erro = DJCore.validarIntervaloRoteiro(programa, base,
+      inicio, volta, null);
+    if (erro) return { blocos: base, erro: erro, grupo: null };
+    var grupo = "int-" + programa + "-railso-"
+      + String(inicio).replace(":", "") + "-"
+      + String(volta).replace(":", "");
+    var n = 2;
+    while (base.some(function (b) {
+      return b && b.intervaloGrupo === grupo; }))
+      grupo = grupo + "-" + (n++);
+    var novos = DJCore.montarIntervaloRoteiro(programa, inicio,
+      volta, grupo);
+    var pos = DJCore.posicaoIntervaloRoteiro(programa, base, inicio);
+    return { blocos: base.slice(0, pos).concat(novos)
+      .concat(base.slice(pos)), erro: "", grupo: grupo,
+      indice: pos };
+  },
+  removerIntervaloRoteiro: function (programa, blocos, grupo) {
+    var base = DJCore.identificarIntervalosRoteiro(programa,
+      blocos || []);
+    if (!grupo) return base;
+    return base.filter(function (b) {
+      return !b || b.intervaloGrupo !== grupo; });
+  },
+  mudarHorarioIntervaloRoteiro: function (programa, blocos,
+      grupo, inicio, volta) {
+    var base = DJCore.identificarIntervalosRoteiro(programa,
+      blocos || []);
+    var erro = DJCore.validarIntervaloRoteiro(programa, base,
+      inicio, volta, grupo);
+    if (erro) return { blocos: base, erro: erro, grupo: grupo };
+    var doGrupo = base.filter(function (b) {
+      return b && b.intervaloGrupo === grupo; });
+    if (!doGrupo.length)
+      return { blocos: base, erro: "Não achei esse intervalo.",
+        grupo: grupo };
+    var inicioMin = DJCore.minutosBlocoRoteiro(inicio);
+    var voltaMin = DJCore.minutosBlocoRoteiro(volta);
+    if (voltaMin <= inicioMin) voltaMin += 1440;
+    var propagandas = doGrupo.filter(function (b) {
+      var f = DJCore.blocoFixoRoteiro(programa, b);
+      return f !== "intervalo" && f !== "volta"; });
+    var horas = DJCore.horariosPropagandasIntervalo(inicioMin,
+      voltaMin, Math.max(propagandas.length, 1));
+    var indiceProp = 0;
+    var movidos = doGrupo.map(function (b) {
+      var c = {}; Object.keys(b).forEach(function (k) { c[k] = b[k]; });
+      var f = DJCore.blocoFixoRoteiro(programa, b);
+      if (f === "intervalo") {
+        c.hora = DJCore.horaDeMinutosRoteiro(inicioMin);
+        if (c.livreAposIntervalo) delete c.livreAposIntervalo;
+      } else if (f === "volta") {
+        c.hora = DJCore.horaDeMinutosRoteiro(voltaMin);
+      } else {
+        c.hora = DJCore.horaDeMinutosRoteiro(horas[indiceProp++]);
+        if (c.categoria === "anuncio" || c.tipo === "anuncio"
+            || c.tipo === "livre")
+          c.livreAposIntervalo
+            = DJCore.horaDeMinutosRoteiro(inicioMin);
+      }
+      return c;
+    });
+    var resto = base.filter(function (b) {
+      return !b || b.intervaloGrupo !== grupo; });
+    var pos = DJCore.posicaoIntervaloRoteiro(programa, resto, inicio);
+    return { blocos: resto.slice(0, pos).concat(movidos)
+      .concat(resto.slice(pos)), erro: "", grupo: grupo,
+      indice: pos };
+  },
   atualizarRoteirosDitados: function (programa, blocos) {
     var ditados = ["jogo-perguntas", "animais", "frase-bonita",
       "boa-tarde", "tarde-chico", "oracao", "noite-ze",
@@ -3966,6 +4267,9 @@ var DJCore = {
       if (antigo.livreAposIntervalo)
         novo.livreAposIntervalo = antigo.livreAposIntervalo;
       if (antigo.livreEscolha) novo.livreEscolha = true;
+      if (antigo.intervaloGrupo)
+        novo.intervaloGrupo = antigo.intervaloGrupo;
+      if (antigo.intervaloDoRailso) novo.intervaloDoRailso = true;
       saida[indice] = novo;
     }
     return saida;
@@ -6369,7 +6673,7 @@ DJCore.manterLigadoAposFalha = function (ligado, desligadoNaMao) {
    DJ_TELA_VERSAO sobe a cada tela publicada (publicar-tela-dj.sh).
    Correção só de tela entra sem APK; mudança nativa de verdade
    (permissão/serviço do aparelho) ainda pede arquivo novo. */
-var DJ_TELA_VERSAO = 29;
+var DJ_TELA_VERSAO = 30;
 var DJ_TELA_DATA = "20/12/2026";
 DJCore.TELA_VERSAO = DJ_TELA_VERSAO;
 DJCore.TELA_DATA = DJ_TELA_DATA;
@@ -9063,6 +9367,9 @@ if (typeof document !== "undefined" && document.getElementById) {
       JSON.stringify(roteirosEditados));
   } catch (e) {}
   var modoArrumar = false, trocandoIndice = -1, confirmarPadrao = false;
+  /* Tela 30: colocar/mudar intervalo no horário dele */
+  var painelIntervaloAberto = false, editandoIntervaloGrupo = null;
+  var confirmarRemoverIntervaloGrupo = null;
   var blocosFalados = {};
   try { blocosFalados = DJCore.interpretarBlocosFalados(JSON.parse(
     localStorage.getItem("dj-radio-rs-blocos-falados") || "{}"));
@@ -9089,7 +9396,8 @@ if (typeof document !== "undefined" && document.getElementById) {
   var ouvirEscolhaNome = "";
   var ouvirAguardandoNativo = null;
   function blocosAtuais(programa) {
-    var blocos = DJCore.anunciarProximoPrograma(programa,
+    var blocos = DJCore.identificarIntervalosRoteiro(programa,
+      DJCore.anunciarProximoPrograma(programa,
       DJCore.atualizarRoteirosDitados(programa,
       DJCore.atualizarMartMinasHistorias(programa,
       DJCore.atualizarNatalBomDiaViola(programa,
@@ -9100,7 +9408,7 @@ if (typeof document !== "undefined" && document.getElementById) {
       DJCore.atualizarBomDiaViolaDepoisIntervalo(programa,
       DJCore.atualizarCampanhaRoteiro(
         roteirosEditados[programa]
-        || DJCore.roteiroPadrao(programa)))))))))));
+        || DJCore.roteiroPadrao(programa))))))))))));
     /* Frase Bonita e Jornal da tarde não têm intervalo:
        a parte do anúncio entra no roteiro guardado também. */
     var dadosProg = DJCore.OUTROS_ROTEIROS.filter(function (o) {
@@ -9948,11 +10256,55 @@ if (typeof document !== "undefined" && document.getElementById) {
     var ouvindoEscolhido = itemOuvirEscolhido
       && ouvirEscolhaChave === DJCore.chaveOuvirItem(
         itemOuvirEscolhido, falaEscolhidaIndice);
-    $("listaRoteiro").innerHTML =
-      '<h4 class="titulo-falas-grade">Ainda vai tocar</h4>'
+    var podeColocarIntervalo = roteiroAberto === "manha"
+      || roteiroAberto === "noite";
+    var grupoEditando = editandoIntervaloGrupo
+      ? blocos.filter(function (b) {
+          return b && b.intervaloGrupo === editandoIntervaloGrupo; })
+      : [];
+    var inicioEditando = grupoEditando.filter(function (b) {
+      return DJCore.blocoFixoRoteiro(roteiroAberto, b)
+        === "intervalo"; })[0];
+    var voltaEditando = grupoEditando.filter(function (b) {
+      return DJCore.blocoFixoRoteiro(roteiroAberto, b)
+        === "volta"; })[0];
+    var htmlIntervalo = "";
+    if (podeColocarIntervalo && !painelIntervaloAberto)
+      htmlIntervalo = '<button type="button" '
+        + 'class="btn-colocar-intervalo" data-colocar-intervalo="1">'
+        + '➕ Colocar intervalo</button>'
+        + '<p class="sub-falas-grade">Você escolhe a hora que o '
+        + 'intervalo começa e a hora da volta. Entra com '
+        + '3 propagandas no meio.</p>';
+    if (podeColocarIntervalo && painelIntervaloAberto)
+      htmlIntervalo = '<div class="painel-intervalo">'
+        + '<h4>' + (editandoIntervaloGrupo
+            ? '🕐 Mudar o horário do intervalo'
+            : '➕ Colocar intervalo') + '</h4>'
+        + '<p>Escolhe os horários em números e aperta o botão '
+        + 'verde. O intervalo entra com abertura, '
+        + '3 propagandas para você trocar e volta do intervalo.</p>'
+        + '<label for="horaInicioIntervalo">Intervalo começa às</label>'
+        + '<input type="time" id="horaInicioIntervalo" value="'
+        + (inicioEditando ? inicioEditando.hora
+            : roteiroAberto === "manha" ? "05:10" : "22:58") + '">'
+        + '<label for="horaVoltaIntervalo">Volta do intervalo às</label>'
+        + '<input type="time" id="horaVoltaIntervalo" value="'
+        + (voltaEditando ? voltaEditando.hora
+            : roteiroAberto === "manha" ? "05:25" : "23:12") + '">'
+        + '<button type="button" class="confirmar-intervalo" '
+        + 'data-confirmar-intervalo="1">'
+        + (editandoIntervaloGrupo
+            ? '✅ Guardar novo horário'
+            : '✅ Colocar este intervalo') + '</button>'
+        + '<button type="button" class="cancelar-intervalo" '
+        + 'data-cancelar-intervalo="1">Cancelar</button></div>';
+    $("listaRoteiro").innerHTML = htmlIntervalo
+      + '<h4 class="titulo-falas-grade">Ainda vai tocar</h4>'
       + '<p class="sub-falas-grade">Toque numa fala numerada. '
-      + "Abertura, intervalo, volta e encerramento podem trocar. "
-      + "Ficam no mesmo lugar, sem remover.</p>"
+      + "Abertura e encerramento podem trocar no mesmo lugar. "
+      + "Intervalo você coloca, muda o horário e remove "
+      + "no botão verde aqui em cima.</p>"
       + (aindaVai.length
           ? '<div class="falas-grade4">'
             + aindaVai.map(janelinhaFala).join("") + "</div>"
@@ -10007,6 +10359,21 @@ if (typeof document !== "undefined" && document.getElementById) {
             + (jaEscolhido ? "↩️ Desmarcar: ainda não foi"
                            : "✅ Marcar: já tocou hoje")
             + "</button>"
+            + (podeColocarIntervalo && blocoEscolhido.intervaloGrupo
+                && (fixoEscolhido === "intervalo"
+                  || fixoEscolhido === "volta")
+                ? '<button type="button" class="trocar-fala" '
+                  + 'data-mudar-intervalo="'
+                  + escapar(blocoEscolhido.intervaloGrupo)
+                  + '">🕐 Mudar horário do intervalo</button>'
+                  + '<button type="button" class="remover-fala" '
+                  + 'data-remover-intervalo="'
+                  + escapar(blocoEscolhido.intervaloGrupo) + '">'
+                  + (confirmarRemoverIntervaloGrupo
+                      === blocoEscolhido.intervaloGrupo
+                      ? 'Aperta de novo para remover o intervalo inteiro'
+                      : '🗑️ Remover este intervalo')
+                  + '</button>' : "")
             + (DJCore.podeRemoverBlocoRoteiro(
                   roteiroAberto, blocoEscolhido)
                 ? '<button type="button" class="remover-fala" '
@@ -10099,6 +10466,8 @@ if (typeof document !== "undefined" && document.getElementById) {
     }
     roteiroAberto = programa;
     falaEscolhidaIndice = 0;
+    painelIntervaloAberto = false; editandoIntervaloGrupo = null;
+    confirmarRemoverIntervaloGrupo = null;
     modoArrumar = false; trocandoIndice = -1; confirmarPadrao = false;
     verSoAindaNaoFalados = false;
     categoriaTroca = null; categoriaLadoAberta = null;
@@ -10594,6 +10963,97 @@ if (typeof document !== "undefined" && document.getElementById) {
       });
     });
   $("listaRoteiro").addEventListener("click", function (ev) {
+    var btnColocarIntervalo = ev.target.closest(
+      "[data-colocar-intervalo]");
+    if (btnColocarIntervalo) {
+      painelIntervaloAberto = true;
+      editandoIntervaloGrupo = null;
+      confirmarRemoverIntervaloGrupo = null;
+      avisoRoteiro("Escolhe a hora que o intervalo começa e "
+        + "a hora da volta, depois aperta o botão verde "
+        + "Colocar este intervalo.");
+      desenharRoteiro();
+      return;
+    }
+    var btnCancelarIntervalo = ev.target.closest(
+      "[data-cancelar-intervalo]");
+    if (btnCancelarIntervalo) {
+      painelIntervaloAberto = false;
+      editandoIntervaloGrupo = null;
+      desenharRoteiro();
+      return;
+    }
+    var btnMudarIntervalo = ev.target.closest(
+      "[data-mudar-intervalo]");
+    if (btnMudarIntervalo) {
+      editandoIntervaloGrupo = btnMudarIntervalo.getAttribute(
+        "data-mudar-intervalo");
+      painelIntervaloAberto = true;
+      confirmarRemoverIntervaloGrupo = null;
+      avisoRoteiro("Muda os horários do intervalo e aperta "
+        + "o botão verde Guardar novo horário.");
+      desenharRoteiro();
+      window.scrollTo(0, 0);
+      return;
+    }
+    var btnRemoverIntervalo = ev.target.closest(
+      "[data-remover-intervalo]");
+    if (btnRemoverIntervalo) {
+      var grupoRemover = btnRemoverIntervalo.getAttribute(
+        "data-remover-intervalo");
+      if (confirmarRemoverIntervaloGrupo !== grupoRemover) {
+        confirmarRemoverIntervaloGrupo = grupoRemover;
+        avisoRoteiro("Vai remover o intervalo inteiro: abertura, "
+          + "propagandas e volta. Aperta de novo no botão "
+          + "para confirmar.");
+        desenharRoteiro();
+        return;
+      }
+      roteirosEditados[roteiroAberto]
+        = DJCore.removerIntervaloRoteiro(roteiroAberto,
+          blocosAtuais(roteiroAberto), grupoRemover);
+      guardarRoteirosEditados();
+      confirmarRemoverIntervaloGrupo = null;
+      painelIntervaloAberto = false;
+      editandoIntervaloGrupo = null;
+      falaEscolhidaIndice = 0;
+      avisoRoteiro("Intervalo removido inteiro e guardado "
+        + "neste celular. Ele não volta sozinho.");
+      desenharRoteiro();
+      return;
+    }
+    var btnConfirmarIntervalo = ev.target.closest(
+      "[data-confirmar-intervalo]");
+    if (btnConfirmarIntervalo) {
+      var campoInicio = $("horaInicioIntervalo");
+      var campoVolta = $("horaVoltaIntervalo");
+      var horaInicio = campoInicio ? campoInicio.value : "";
+      var horaVolta = campoVolta ? campoVolta.value : "";
+      var resultadoIntervalo = editandoIntervaloGrupo
+        ? DJCore.mudarHorarioIntervaloRoteiro(roteiroAberto,
+            blocosAtuais(roteiroAberto), editandoIntervaloGrupo,
+            horaInicio, horaVolta)
+        : DJCore.inserirIntervaloRoteiro(roteiroAberto,
+            blocosAtuais(roteiroAberto), horaInicio, horaVolta);
+      if (resultadoIntervalo.erro) {
+        avisoRoteiro(resultadoIntervalo.erro);
+        return;
+      }
+      roteirosEditados[roteiroAberto] = resultadoIntervalo.blocos;
+      guardarRoteirosEditados();
+      var eraEdicao = !!editandoIntervaloGrupo;
+      painelIntervaloAberto = false;
+      editandoIntervaloGrupo = null;
+      confirmarRemoverIntervaloGrupo = null;
+      falaEscolhidaIndice = resultadoIntervalo.indice || 0;
+      avisoRoteiro((eraEdicao
+          ? "Pronto: intervalo mudou para às " : "Pronto: intervalo colocado às ")
+        + horaInicio + ", com volta às " + horaVolta
+        + " e 3 propagandas no meio para você trocar. "
+        + "Ficou guardado neste celular.");
+      desenharRoteiro();
+      return;
+    }
     var btnEscolher = ev.target.closest("[data-escolher-fala]");
     if (btnEscolher) {
       var destino = parseInt(
