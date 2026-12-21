@@ -1,146 +1,129 @@
 {
-  "grade": [
-    [
-      "00:01",
-      "Oração",
-      "00:06"
-    ],
-    [
-      "00:07",
-      "Receitas Simples",
-      "01:00"
-    ],
-    [
-      "01:02",
-      "Dicas de Saúde",
-      "02:00"
-    ],
-    [
-      "02:01",
-      "Histórias do Dia",
-      "02:59",
-      "ao-vivo"
-    ],
-    [
-      "03:00",
-      "Dicas do Dia",
-      "04:20"
-    ],
-    [
-      "04:21",
-      "Dicas para Casa",
-      "04:59"
-    ],
-    [
-      "05:00",
-      "Bom Dia Viola",
-      "07:50",
-      "ao-vivo"
-    ],
-    [
-      "07:51",
-      "Jornal da Manhã",
-      "08:40"
-    ],
-    [
-      "08:41",
-      "Piadas",
-      "09:20"
-    ],
-    [
-      "09:21",
-      "Chamada de emprego",
-      "09:27"
-    ],
-    [
-      "09:28",
-      "Manhã com Tonho da Viola",
-      "10:20",
-      "ao-vivo"
-    ],
-    [
-      "10:21",
-      "Animais",
-      "11:59"
-    ],
-    [
-      "12:00",
-      "Boa Tarde",
-      "12:07"
-    ],
-    [
-      "12:08",
-      "Jogo de Perguntas",
-      "15:29"
-    ],
-    [
-      "15:30",
-      "Piadas",
-      "15:44"
-    ],
-    [
-      "15:45",
-      "Frase Bonita",
-      "15:59"
-    ],
-    [
-      "16:00",
-      "Jornal da Tarde",
-      "16:30"
-    ],
-    [
-      "16:31",
-      "Tarde com Chico",
-      "17:59",
-      "ao-vivo"
-    ],
-    [
-      "18:00",
-      "Oração",
-      "18:06"
-    ],
-    [
-      "18:07",
-      "Noite com Zé",
-      "19:29",
-      "ao-vivo"
-    ],
-    [
-      "19:30",
-      "Chamada de emprego",
-      "19:36"
-    ],
-    [
-      "19:37",
-      "Noite com Zé",
-      "20:00",
-      "ao-vivo"
-    ],
-    [
-      "20:01",
-      "Lenda da Cidade",
-      "20:59"
-    ],
-    [
-      "21:00",
-      "Adivinhação",
-      "21:44"
-    ],
-    [
-      "21:45",
-      "Causo da Roça",
-      "22:29"
-    ],
-    [
-      "22:30",
-      "Reta Final da Noite",
-      "00:00",
-      "ao-vivo"
-    ]
+ "grade": [
+  [
+   "00:01",
+   "Oração",
+   "00:06"
   ],
-  "domingo": [
-    "00:01",
-    "Domingo — música o dia inteiro",
-    "00:00"
+  [
+   "00:07",
+   "Receitas Simples",
+   "01:00"
+  ],
+  [
+   "01:02",
+   "Dicas de Saúde",
+   "02:00"
+  ],
+  [
+   "02:01",
+   "Histórias do Dia",
+   "02:59"
+  ],
+  [
+   "03:00",
+   "Dicas do Dia",
+   "04:20"
+  ],
+  [
+   "04:21",
+   "Dicas para Casa",
+   "04:59"
+  ],
+  [
+   "05:00",
+   "Bom Dia Viola",
+   "07:50"
+  ],
+  [
+   "07:51",
+   "Jornal da Manhã",
+   "08:40"
+  ],
+  [
+   "08:41",
+   "Piadas",
+   "09:20"
+  ],
+  [
+   "09:21",
+   "Chamada de emprego",
+   "09:27"
+  ],
+  [
+   "09:28",
+   "Manhã com Tonho da Viola",
+   "10:20"
+  ],
+  [
+   "10:21",
+   "Animais",
+   "11:59"
+  ],
+  [
+   "12:00",
+   "Boa Tarde",
+   "12:07"
+  ],
+  [
+   "12:08",
+   "Jogo de Perguntas",
+   "15:29"
+  ],
+  [
+   "15:30",
+   "Piadas",
+   "15:44"
+  ],
+  [
+   "15:45",
+   "Frase Bonita",
+   "15:59"
+  ],
+  [
+   "16:00",
+   "Jornal da Tarde",
+   "16:30"
+  ],
+  [
+   "16:31",
+   "Tarde com Chico",
+   "17:59"
+  ],
+  [
+   "18:00",
+   "Oração",
+   "18:06"
+  ],
+  [
+   "18:07",
+   "Noite com Zé",
+   "20:00"
+  ],
+  [
+   "20:01",
+   "Lenda da Cidade",
+   "20:59"
+  ],
+  [
+   "21:00",
+   "Adivinhação",
+   "21:44"
+  ],
+  [
+   "21:45",
+   "Causo da Roça",
+   "22:29"
+  ],
+  [
+   "22:30",
+   "Reta Final da Noite",
+   "00:00"
   ]
+ ],
+ "domingo": [
+  "00:01",
+  "Domingo — música o dia inteiro",
+  "00:00"
+ ]
 }
