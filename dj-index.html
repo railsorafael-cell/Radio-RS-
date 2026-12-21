@@ -905,6 +905,48 @@
   .janelinha-fala.livre .estado-fala{color:#7dffc4}
   .janelinha-fala.escolhida{border:4px solid #ffd60a;background:#2a2405}
   .janelinha-fala.atual{outline:3px solid #22c55e}
+  /* Tela 31: intervalo bem colorido para reconhecer de
+     relance (pedido do Railso: "colorido fica melhor pra
+     eu entender"). Laranja vivo = abertura do intervalo,
+     amarelo vivo = propaganda, vermelho vivo = volta.
+     Não usa azul claro (já selecionado), verde vivo (não
+     selecionado) nem lilás (já falado): quando já tocou,
+     o lilás de baixo continua vencendo. */
+  .janelinha-fala.intervalo-abertura{background:#ff7a00;
+    border:4px solid #ffd60a;color:#1a0e00}
+  .janelinha-fala.intervalo-propaganda{background:#ffd60a;
+    border:4px solid #ff7a00;color:#1a1400}
+  .janelinha-fala.intervalo-volta{background:#e53935;
+    border:4px solid #ffd60a;color:#fff}
+  .janelinha-fala.intervalo-abertura .num-fala,
+  .janelinha-fala.intervalo-propaganda .num-fala{
+    background:#1a0e00;color:#ffd60a}
+  .janelinha-fala.intervalo-volta .num-fala{
+    background:#fff;color:#b71c1c}
+  .janelinha-fala.intervalo-abertura .hora-fala,
+  .janelinha-fala.intervalo-propaganda .hora-fala{
+    color:#1a0e00;font-size:16px}
+  .janelinha-fala.intervalo-volta .hora-fala{
+    color:#fff;font-size:16px}
+  .janelinha-fala.intervalo-abertura .nome-fala,
+  .janelinha-fala.intervalo-propaganda .nome-fala,
+  .janelinha-fala.intervalo-volta .nome-fala{font-size:15px}
+  .janelinha-fala.intervalo-abertura .estado-fala,
+  .janelinha-fala.intervalo-propaganda .estado-fala{
+    color:#1a0e00;font-size:13px}
+  .janelinha-fala.intervalo-volta .estado-fala{
+    color:#fff;font-size:13px}
+  .janelinha-fala.intervalo-abertura.escolhida,
+  .janelinha-fala.intervalo-propaganda.escolhida,
+  .janelinha-fala.intervalo-volta.escolhida{
+    border:5px solid #fff;outline:3px solid #ffd60a}
+  .legenda-intervalo{display:flex;flex-wrap:wrap;gap:6px;
+    margin-top:8px}
+  .legenda-intervalo span{border-radius:999px;padding:5px 10px;
+    font-size:14px;font-weight:900}
+  .legenda-intervalo .lg-abertura{background:#ff7a00;color:#1a0e00}
+  .legenda-intervalo .lg-propaganda{background:#ffd60a;color:#1a1400}
+  .legenda-intervalo .lg-volta{background:#e53935;color:#fff}
   .janelinha-fala.ja-tocou{background:#a47dab;border-color:#e9d5ff;
     color:#2a1233}
   .janelinha-fala.ja-tocou .num-fala{background:#2a1233;color:#fff}
@@ -922,6 +964,9 @@
     cursor:pointer;padding:10px}
   .botoes-fala-escolhida .ouvir-fala{background:#12805c}
   .botoes-fala-escolhida .trocar-fala{background:#1565c0}
+  .botoes-fala-escolhida .mudar-lugar-intervalo{
+    background:#ff7a00;color:#1a0e00;grid-column:1/-1;
+    border:4px solid #ffd60a;font-size:24px;min-height:76px}
   .botoes-fala-escolhida .marcar-fala{background:#5e35b1;font-size:17px}
   .botoes-fala-escolhida .remover-fala{background:#b3261e;font-size:17px}
 </style>
@@ -2950,6 +2995,113 @@ var DJCore = {
     return { blocos: resto.slice(0, pos).concat(movidos)
       .concat(resto.slice(pos)), erro: "", grupo: grupo,
       indice: pos };
+  },
+  /* Tela 31 (esclarecimento do Railso em 21/12/2026 às
+     00:04): "Eu queria era apenas trocar de lugar o
+     quadrado do intervalo". O quadradinho do intervalo
+     ganha Mudar de lugar igual ao dos quadradinhos
+     comuns, e o intervalo inteiro anda junto na ordem
+     certa: abertura, propagandas e volta, sem separar,
+     sem apagar as escolhas dele dentro e sem embaralhar
+     o resto. Ele toca no número de destino e a abertura
+     do intervalo cai naquele número. Não cai antes da
+     abertura do programa, nem depois do encerramento,
+     nem no meio de outro intervalo (nesse caso entra
+     antes daquele intervalo inteiro). A posição nova
+     fica guardada com o grupo no roteiro editado:
+     reabrir/atualizar não desfaz nem duplica, e roteiro
+     guardado antigo (sem grupo) é identificado antes de
+     mover, então não recoloca no lugar velho. */
+  moverIntervaloRoteiro: function (programa, blocos, grupo,
+      destino) {
+    var base = DJCore.identificarIntervalosRoteiro(programa,
+      blocos || []);
+    var doGrupo = base.filter(function (b) {
+      return b && b.intervaloGrupo === grupo; });
+    if (!grupo || !doGrupo.length)
+      return { blocos: base, erro: "Não achei esse intervalo.",
+        grupo: grupo, indice: -1, movido: false };
+    var inicioAtual = base.indexOf(doGrupo[0]);
+    var fimAtual = base.indexOf(doGrupo[doGrupo.length - 1]);
+    destino = Math.round(Number(destino));
+    if (!isFinite(destino))
+      return { blocos: base, erro: "Toque no número para onde "
+        + "quer mudar o intervalo.", grupo: grupo,
+        indice: inicioAtual, movido: false };
+    var resto = base.filter(function (b) {
+      return !b || b.intervaloGrupo !== grupo; });
+    var pos = Math.max(0, Math.min(destino, resto.length));
+    if (pos === 0 && resto.length
+        && DJCore.blocoFixoRoteiro(programa, resto[0])
+          === "abertura")
+      pos = 1;
+    for (var i = 0; i < resto.length; i++) {
+      if (DJCore.blocoFixoRoteiro(programa, resto[i])
+          === "encerramento") {
+        if (pos > i) pos = i;
+        break;
+      }
+    }
+    if (pos < resto.length && resto[pos]
+        && resto[pos].intervaloGrupo) {
+      var outro = resto[pos].intervaloGrupo;
+      var comecoOutro = resto.findIndex(function (b) {
+        return b && b.intervaloGrupo === outro; });
+      if (comecoOutro >= 0 && comecoOutro < pos)
+        pos = comecoOutro;
+    }
+    if (pos === inicioAtual)
+      return { blocos: base, erro: "", grupo: grupo,
+        indice: inicioAtual, movido: false };
+    var movidos = doGrupo.map(function (b) {
+      var c = {}; Object.keys(b).forEach(function (k) {
+        c[k] = b[k]; });
+      c.intervaloMovidoPeloRailso = true;
+      return c;
+    });
+    return { blocos: resto.slice(0, pos).concat(movidos)
+      .concat(resto.slice(pos)), erro: "", grupo: grupo,
+      indice: pos, movido: true };
+  },
+  /* Subir/Descer do intervalo: anda um quadradinho, ou
+     pula o intervalo vizinho inteiro, sem partir nenhum
+     dos dois. */
+  moverIntervaloUmPassoRoteiro: function (programa, blocos,
+      grupo, direcao) {
+    var base = DJCore.identificarIntervalosRoteiro(programa,
+      blocos || []);
+    var doGrupo = base.filter(function (b) {
+      return b && b.intervaloGrupo === grupo; });
+    if (!grupo || !doGrupo.length)
+      return { blocos: base, erro: "Não achei esse intervalo.",
+        grupo: grupo, indice: -1, movido: false };
+    var inicioAtual = base.indexOf(doGrupo[0]);
+    var fimAtual = base.indexOf(doGrupo[doGrupo.length - 1]);
+    var destino;
+    if (direcao < 0) {
+      if (inicioAtual <= 0)
+        return { blocos: base, erro: "", grupo: grupo,
+          indice: inicioAtual, movido: false };
+      var anterior = base[inicioAtual - 1];
+      destino = anterior && anterior.intervaloGrupo
+        ? base.findIndex(function (b) {
+            return b && b.intervaloGrupo
+              === anterior.intervaloGrupo; })
+        : inicioAtual - 1;
+    } else {
+      if (fimAtual >= base.length - 1)
+        return { blocos: base, erro: "", grupo: grupo,
+          indice: inicioAtual, movido: false };
+      var seguinte = base[fimAtual + 1];
+      if (seguinte && seguinte.intervaloGrupo) {
+        var quantosOutro = base.filter(function (b) {
+          return b && b.intervaloGrupo
+            === seguinte.intervaloGrupo; }).length;
+        destino = inicioAtual + quantosOutro;
+      } else destino = inicioAtual + 1;
+    }
+    return DJCore.moverIntervaloRoteiro(programa, base, grupo,
+      destino);
   },
   atualizarRoteirosDitados: function (programa, blocos) {
     var ditados = ["jogo-perguntas", "animais", "frase-bonita",
@@ -6673,8 +6825,8 @@ DJCore.manterLigadoAposFalha = function (ligado, desligadoNaMao) {
    DJ_TELA_VERSAO sobe a cada tela publicada (publicar-tela-dj.sh).
    Correção só de tela entra sem APK; mudança nativa de verdade
    (permissão/serviço do aparelho) ainda pede arquivo novo. */
-var DJ_TELA_VERSAO = 30;
-var DJ_TELA_DATA = "20/12/2026";
+var DJ_TELA_VERSAO = 31;
+var DJ_TELA_DATA = "21/12/2026";
 DJCore.TELA_VERSAO = DJ_TELA_VERSAO;
 DJCore.TELA_DATA = DJ_TELA_DATA;
 DJCore.TELA_URL = "https://railsorafael-cell.github.io/Radio-RS-/dj-tela.json";
@@ -9172,6 +9324,7 @@ if (typeof document !== "undefined" && document.getElementById) {
   var roteiroAberto = null; /* id do programa em ordem do dia */
   var parteOrdemDia = 0; /* parte da grade 4 por fileira */
   var falaEscolhidaIndice = 0; var moverIndice = -1; /* fala numerada escolhida */
+  var moverIntervaloGrupo = null; /* intervalo mudando de lugar */
   var roteiro = { programa: null, indice: -1, tocando: false,
     pausado: false, urlAtual: "", depois: null,
     jeito: "seguido", esperando: false, proximoIndice: -1,
@@ -10219,16 +10372,25 @@ if (typeof document !== "undefined" && document.getElementById) {
         nomeCurto = nomeCurto.slice(0, 42) + "…";
       var podeTrocar = DJCore.podeTrocarBlocoRoteiro(
         roteiroAberto, bloco);
+      /* Tela 31: cores vivas do intervalo, sem confundir
+         com azul claro/verde vivo/lilás dele. */
+      var corIntervalo = fixo === "intervalo"
+          ? " intervalo-abertura"
+        : fixo === "volta" ? " intervalo-volta"
+        : (bloco.intervaloGrupo || bloco.livreAposIntervalo)
+          ? " intervalo-propaganda" : "";
       var estado = jaFalado ? "já foi / já passou"
         : travado ? "🔒 aguardando permissão"
         : fixo === "abertura" ? "Abertura: pode trocar"
-        : fixo === "intervalo" ? "Intervalo: pode trocar"
-        : fixo === "volta" ? "Volta: pode trocar"
+        : fixo === "intervalo" ? "⏸️ INTERVALO: pode trocar"
+        : fixo === "volta" ? "▶️ VOLTA DO INTERVALO"
+        : corIntervalo ? "📢 PROPAGANDA DO INTERVALO"
         : fixo === "encerramento" ? "Encerramento: pode trocar"
         : fixo === "oracao" ? "Oração: pode trocar"
         : bloco.tipo === "livre" ? "Livre"
         : "ainda vai tocar";
       return '<button type="button" class="janelinha-fala'
+        + corIntervalo
         + (fixo && !podeTrocar ? " fixa" : "") + (bloco.tipo === "livre" ? " livre" : "")
         + (jaFalado ? " ja-tocou" : "")
         + (i === falaEscolhidaIndice ? " escolhida" : "")
@@ -10303,8 +10465,13 @@ if (typeof document !== "undefined" && document.getElementById) {
       + '<h4 class="titulo-falas-grade">Ainda vai tocar</h4>'
       + '<p class="sub-falas-grade">Toque numa fala numerada. '
       + "Abertura e encerramento podem trocar no mesmo lugar. "
-      + "Intervalo você coloca, muda o horário e remove "
-      + "no botão verde aqui em cima.</p>"
+      + "No quadradinho do intervalo, aperte Mudar de lugar "
+      + "e toque no número de destino: o intervalo inteiro "
+      + "anda junto, com as propagandas e a volta.</p>"
+      + '<div class="legenda-intervalo">'
+      + '<span class="lg-abertura">⏸️ Laranja: intervalo</span>'
+      + '<span class="lg-propaganda">📢 Amarelo: propaganda</span>'
+      + '<span class="lg-volta">▶️ Vermelho: volta</span></div>'
       + (aindaVai.length
           ? '<div class="falas-grade4">'
             + aindaVai.map(janelinhaFala).join("") + "</div>"
@@ -10362,7 +10529,20 @@ if (typeof document !== "undefined" && document.getElementById) {
             + (podeColocarIntervalo && blocoEscolhido.intervaloGrupo
                 && (fixoEscolhido === "intervalo"
                   || fixoEscolhido === "volta")
-                ? '<button type="button" class="trocar-fala" '
+                ? '<button type="button" '
+                  + 'class="mudar-lugar-intervalo" '
+                  + 'data-mudar-lugar-intervalo="'
+                  + escapar(blocoEscolhido.intervaloGrupo)
+                  + '">↕️ Mudar de lugar</button>'
+                  + '<button type="button" class="trocar-fala" '
+                  + 'data-mover-intervalo-passo="'
+                  + escapar(blocoEscolhido.intervaloGrupo)
+                  + ':-1">⬆️ Subir</button>'
+                  + '<button type="button" class="trocar-fala" '
+                  + 'data-mover-intervalo-passo="'
+                  + escapar(blocoEscolhido.intervaloGrupo)
+                  + ':1">⬇️ Descer</button>'
+                  + '<button type="button" class="trocar-fala" '
                   + 'data-mudar-intervalo="'
                   + escapar(blocoEscolhido.intervaloGrupo)
                   + '">🕐 Mudar horário do intervalo</button>'
@@ -10468,6 +10648,7 @@ if (typeof document !== "undefined" && document.getElementById) {
     falaEscolhidaIndice = 0;
     painelIntervaloAberto = false; editandoIntervaloGrupo = null;
     confirmarRemoverIntervaloGrupo = null;
+    moverIntervaloGrupo = null; moverIndice = -1;
     modoArrumar = false; trocandoIndice = -1; confirmarPadrao = false;
     verSoAindaNaoFalados = false;
     categoriaTroca = null; categoriaLadoAberta = null;
@@ -11058,6 +11239,28 @@ if (typeof document !== "undefined" && document.getElementById) {
     if (btnEscolher) {
       var destino = parseInt(
         btnEscolher.getAttribute("data-escolher-fala"), 10) || 0;
+      if (moverIntervaloGrupo) {
+        var resultadoMoverIntervalo
+          = DJCore.moverIntervaloRoteiro(roteiroAberto,
+            blocosAtuais(roteiroAberto), moverIntervaloGrupo,
+            destino);
+        moverIntervaloGrupo = null;
+        if (resultadoMoverIntervalo.erro) {
+          avisoRoteiro(resultadoMoverIntervalo.erro);
+        } else if (resultadoMoverIntervalo.movido) {
+          roteirosEditados[roteiroAberto]
+            = resultadoMoverIntervalo.blocos;
+          guardarRoteirosEditados();
+          falaEscolhidaIndice = resultadoMoverIntervalo.indice;
+          avisoRoteiro("Intervalo mudou de lugar inteiro: "
+            + "agora começa no número "
+            + (resultadoMoverIntervalo.indice + 1)
+            + ", com as propagandas e a volta junto. "
+            + "Ficou guardado neste celular.");
+          desenharRoteiro();
+          return;
+        } else avisoRoteiro("O intervalo já está nesse lugar.");
+      }
       if (moverIndice >= 0 && destino !== moverIndice) {
         var antesMover = blocosAtuais(roteiroAberto);
         var depoisMover = DJCore.moverBlocoRoteiro(
@@ -11087,8 +11290,43 @@ if (typeof document !== "undefined" && document.getElementById) {
       }
       return;
     }
+    var btnMudarLugarIntervalo = ev.target.closest(
+      "[data-mudar-lugar-intervalo]");
+    if (btnMudarLugarIntervalo) {
+      moverIntervaloGrupo = btnMudarLugarIntervalo.getAttribute(
+        "data-mudar-lugar-intervalo");
+      moverIndice = -1;
+      avisoRoteiro("Agora toque no número para onde quer "
+        + "mudar o intervalo. Ele anda inteiro: abertura, "
+        + "propagandas e volta, tudo junto.");
+      return;
+    }
+    var btnMoverIntervaloPasso = ev.target.closest(
+      "[data-mover-intervalo-passo]");
+    if (btnMoverIntervaloPasso) {
+      var partesPasso = btnMoverIntervaloPasso.getAttribute(
+        "data-mover-intervalo-passo").split(":");
+      var resultadoPasso = DJCore.moverIntervaloUmPassoRoteiro(
+        roteiroAberto, blocosAtuais(roteiroAberto),
+        partesPasso[0], parseInt(partesPasso[1], 10));
+      if (resultadoPasso.erro) {
+        avisoRoteiro(resultadoPasso.erro);
+      } else if (resultadoPasso.movido) {
+        roteirosEditados[roteiroAberto] = resultadoPasso.blocos;
+        guardarRoteirosEditados();
+        falaEscolhidaIndice = resultadoPasso.indice;
+        avisoRoteiro("Intervalo mudou de lugar inteiro: "
+          + "agora começa no número "
+          + (resultadoPasso.indice + 1)
+          + ". Ficou guardado neste celular.");
+      } else avisoRoteiro("O intervalo já está na ponta: "
+        + "não dá para passar da abertura nem do encerramento.");
+      desenharRoteiro();
+      return;
+    }
     var btnMudar = ev.target.closest("[data-mudar-lugar]");
     if (btnMudar) {
+      moverIntervaloGrupo = null;
       moverIndice = parseInt(
         btnMudar.getAttribute("data-mudar-lugar"), 10);
       avisoRoteiro("Agora toque no número para onde quer "
