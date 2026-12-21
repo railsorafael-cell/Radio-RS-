@@ -974,6 +974,9 @@
   .botoes-fala-escolhida .mudar-lugar-intervalo{
     background:#ff7a00;color:#1a0e00;grid-column:1/-1;
     border:4px solid #ffd60a;font-size:24px;min-height:76px}
+  .botoes-fala-escolhida .tirar-intervalo{
+    background:#d32f2f;color:#fff;grid-column:1/-1;
+    border:4px solid #ffd60a;font-size:24px;min-height:76px}
   .botoes-fala-escolhida .marcar-fala{background:#5e35b1;font-size:17px}
   .botoes-fala-escolhida .remover-fala{background:#b3261e;font-size:17px}
 </style>
@@ -6909,7 +6912,7 @@ DJCore.manterLigadoAposFalha = function (ligado, desligadoNaMao) {
    DJ_TELA_VERSAO sobe a cada tela publicada (publicar-tela-dj.sh).
    Correção só de tela entra sem APK; mudança nativa de verdade
    (permissão/serviço do aparelho) ainda pede arquivo novo. */
-var DJ_TELA_VERSAO = 32;
+var DJ_TELA_VERSAO = 33;
 var DJ_TELA_DATA = "21/12/2026";
 DJCore.TELA_VERSAO = DJ_TELA_VERSAO;
 DJCore.TELA_DATA = DJ_TELA_DATA;
@@ -10601,7 +10604,9 @@ if (typeof document !== "undefined" && document.getElementById) {
           ? '<p class="sub-falas-grade">Quadradinhos vazios, '
             + "para você colocar do seu jeito. Toca num vazio "
             + "e escolhe: fala, música, propaganda, piada, "
-            + "abraço ou oração. Tem busca pelo nome.</p>"
+            + "abraço ou oração. Tem busca pelo nome. "
+            + "No intervalo laranja, você escolhe onde ele "
+            + "fica ou tira ele.</p>"
           : '<p class="sub-falas-grade">Toque numa fala numerada. '
       + "Abertura e encerramento podem trocar no mesmo lugar. "
       + "No quadradinho do intervalo, aperte Mudar de lugar "
@@ -10633,7 +10638,10 @@ if (typeof document !== "undefined" && document.getElementById) {
                 blocoEscolhido)) + "</h4>"
             + "<p>" + escapar(blocoEscolhido.hora) + " • "
             + escapar(blocoEscolhido.desc || "")
-            + (fixoEscolhido
+            + (fixoEscolhido === "intervalo"
+                || fixoEscolhido === "volta"
+                ? " • você escolhe onde fica, ou tira"
+                : fixoEscolhido
                 ? " • pode trocar, sem remover" : "")
             + (jaEscolhido ? " • já tocou hoje, em lilás" : "")
             + "</p>"
@@ -10675,8 +10683,23 @@ if (typeof document !== "undefined" && document.getElementById) {
                   + 'class="mudar-lugar-intervalo" '
                   + 'data-mudar-lugar-intervalo="'
                   + escapar(blocoEscolhido.intervaloGrupo)
-                  + '">↕️ Mudar de lugar</button>' : "")
+                  + '">↕️ Mudar de lugar</button>'
+                  /* Tela 33: ele escolhe onde o intervalo
+                     fica ou não ter o intervalo, só do Bom
+                     Dia Viola até o Reta Final. */
+                  + (DJCore.programaVazioTela32(roteiroAberto)
+                    ? '<button type="button" '
+                    + 'class="tirar-intervalo" '
+                    + 'data-remover-intervalo="'
+                    + escapar(blocoEscolhido.intervaloGrupo)
+                    + '">' + (confirmarRemoverIntervaloGrupo
+                        === blocoEscolhido.intervaloGrupo
+                      ? "🗑️ Aperta de novo para tirar este intervalo"
+                      : "🗑️ Tirar este intervalo")
+                    + '</button>' : "") : "")
             + (progVazio && !blocoEscolhido.vazio
+                && fixoEscolhido !== "intervalo"
+                && fixoEscolhido !== "volta"
                 ? '<button type="button" class="remover-fala" '
                   + 'data-esvaziar-bloco="' + falaEscolhidaIndice
                   + '">Tirar — deixar vazio</button>'
@@ -11317,7 +11340,7 @@ if (typeof document !== "undefined" && document.getElementById) {
         "data-remover-intervalo");
       if (confirmarRemoverIntervaloGrupo !== grupoRemover) {
         confirmarRemoverIntervaloGrupo = grupoRemover;
-        avisoRoteiro("Vai remover o intervalo inteiro: abertura, "
+        avisoRoteiro("Vai tirar o intervalo inteiro: abertura, "
           + "propagandas e volta. Aperta de novo no botão "
           + "para confirmar.");
         desenharRoteiro();
@@ -11331,7 +11354,7 @@ if (typeof document !== "undefined" && document.getElementById) {
       painelIntervaloAberto = false;
       editandoIntervaloGrupo = null;
       falaEscolhidaIndice = 0;
-      avisoRoteiro("Intervalo removido inteiro e guardado "
+      avisoRoteiro("Intervalo tirado inteiro e guardado "
         + "neste celular. Ele não volta sozinho.");
       desenharRoteiro();
       return;
@@ -11370,6 +11393,7 @@ if (typeof document !== "undefined" && document.getElementById) {
     }
     var btnEscolher = ev.target.closest("[data-escolher-fala]");
     if (btnEscolher) {
+      confirmarRemoverIntervaloGrupo = null;
       var destino = parseInt(
         btnEscolher.getAttribute("data-escolher-fala"), 10) || 0;
       if (moverIntervaloGrupo) {
