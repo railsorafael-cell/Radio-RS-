@@ -2308,7 +2308,8 @@ var DJCore = {
       { hora: "05:35", nome: "📢 Propaganda ou música curtinha", tipo: "anuncio", categoria: "anuncio", livreAposIntervalo: "05:30", url: "musicas/cidade-grande.m4a", desc: "propaganda que você pode arrumar/trocar" },
       { hora: "05:40", nome: "📢 Propaganda ou música curtinha", tipo: "anuncio", categoria: "anuncio", livreAposIntervalo: "05:30", url: "musicas/cheirinho-de-mulher.m4a", desc: "propaganda que você pode arrumar/trocar" },
       { hora: "05:45", nome: "▶️ Volta do intervalo do Bom Dia Viola", tipo: "fala", fixo: "volta", url: "falas/251-roteiro-volta-intervalo-maior.mp3", desc: "pode trocar, sem remover" },
-      { hora: "05:52", nome: "❓ Verdade ou mentira", tipo: "verdade", programa: "manha", desc: "quadro" },
+      { hora: "05:48", nome: "🎻 Música sertaneja", tipo: "musica", url: "musicas/afogar-o-ganso.m4a", desc: "música pronta" },
+      { hora: "05:55", nome: "➕ ESPAÇO LIVRE — você coloca o que quiser", tipo: "livre", livreEscolha: true, desc: "espaço livre depois da música: aperta Trocar e coloca o que quiser — fala, música, abraço, recado, anúncio; se deixar vazio, pula sozinho sem travar" },
       { hora: "06:00", nome: "🙏 Abertura da oração 06:00", tipo: "fala", fixo: "oracao", url: "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/oracao-bom-dia-viola-abertura-0600.mp3", desc: "fala exata: Agora é hora da oração aqui no Bom Dia Viola, no começo de um novo dia. Acalme o coração e ore com a gente." },
       { hora: "06:03", nome: "🙏 Oração 06:03", tipo: "fala", fixo: "oracao", url: "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/oracao-bom-dia-viola-0603.mp3", desc: "fala exata: Senhor, obrigado por estarmos vivendo mais um dia. Obrigado pela vida, pela nossa casa e pela nossa família. Abençoa este novo dia que está começando: protege quem a gente ama, traz paz para o nosso coração, abençoa o nosso trabalho e dá saúde e força para vencer as lutas de hoje. Que nenhuma tristeza fique maior que a nossa fé, e que este dia seja cheio de luz. Amém!" },
       { hora: "06:06", nome: "🙏 Final da oração 06:06", tipo: "fala", fixo: "oracao", url: "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/oracao-bom-dia-viola-final-0606.mp3", desc: "fala exata: Encerramos aqui a nossa oração. Que Deus abençoe este novo dia e guarde você e a sua família. Amém." },
@@ -2555,6 +2556,97 @@ var DJCore = {
         url: "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/oracao-bom-dia-viola-final-0606.mp3",
         desc: "fala exata: Encerramos aqui a nossa oração. Que Deus abençoe este novo dia e guarde você e a sua família. Amém.",
         jaTocouHoje: marca || undefined });
+    });
+    return saida;
+  },
+  /* Tela 29 (pedido do Railso em 20/12/2026 às 23:22–23:24):
+     depois da volta do intervalo das 05:45 no Bom Dia Viola
+     vem uma música e depois ele coloca o que quiser; não é
+     Verdade ou mentira. Roteiro guardado no celular que ainda
+     traz o Verdade ou mentira padrão das 05:52 troca só esse
+     pedaço por música + espaço livre, preservando a arrumação
+     e as marcas dos outros quadradinhos. Se ele já escolheu
+     outra coisa naquele lugar, a escolha dele fica. */
+  atualizarBomDiaViolaDepoisIntervalo: function (programa, blocos) {
+    if (programa !== "manha" || !Array.isArray(blocos))
+      return blocos;
+    var indice = -1;
+    for (var i = 0; i < blocos.length; i++) {
+      var b = blocos[i];
+      if (b && b.tipo === "verdade" && b.hora === "05:52"
+          && /Verdade ou mentira/.test(String(b.nome || ""))) {
+        indice = i; break;
+      }
+    }
+    if (indice < 0) return blocos;
+    var marca = !!blocos[indice].jaTocouHoje;
+    var novos = [
+      { hora: "05:48", nome: "🎻 Música sertaneja",
+        tipo: "musica", url: "musicas/afogar-o-ganso.m4a",
+        desc: "música pronta",
+        jaTocouHoje: marca || undefined },
+      { hora: "05:55",
+        nome: "➕ ESPAÇO LIVRE — você coloca o que quiser",
+        tipo: "livre", livreEscolha: true,
+        desc: "espaço livre depois da música: aperta Trocar "
+          + "e coloca o que quiser — fala, música, abraço, "
+          + "recado, anúncio; se deixar vazio, pula sozinho "
+          + "sem travar" }
+    ];
+    return blocos.slice(0, indice).concat(novos)
+      .concat(blocos.slice(indice + 1));
+  },
+  /* Tela 29 (pedido do Railso em 20/12/2026 às 23:25–23:26):
+     a Campanha Natal Solidário perto das 06:05 no Bom Dia
+     Viola não pode ficar presa: ele quer tirar/trocar a hora
+     que quiser. No roteiro guardado ela pode ter caído no
+     lugar da oração e herdado o fixo "oracao", sem Remover e
+     só trocando por oração. Aqui ela volta a ser propaganda
+     comum, que pode trocar e remover, sem apagar a oração
+     06:00/06:03/06:06: se algum pedaço da oração faltar
+     porque a campanha estava no lugar dele, o pedaço volta
+     e a campanha fica do lado, removível. Escolha dele
+     depois disso fica guardada e não volta sozinha. */
+  atualizarNatalBomDiaViola: function (programa, blocos) {
+    if (programa !== "manha" || !Array.isArray(blocos))
+      return blocos;
+    var saida = blocos.map(function (bloco) {
+      if (!bloco) return bloco;
+      var ehNatal = /campanha-natal-solidario/.test(
+            String(bloco.url || ""))
+        || /Campanha Natal Solidário/.test(String(bloco.nome || ""));
+      var pertoOracao = bloco.hora >= "05:55"
+        && bloco.hora <= "06:15";
+      if (!ehNatal || (!bloco.fixo && !pertoOracao)) return bloco;
+      if (!bloco.fixo && bloco.tipo === "anuncio"
+          && bloco.categoria === "anuncio") return bloco;
+      var copia = {};
+      Object.keys(bloco).forEach(function (k) {
+        copia[k] = bloco[k]; });
+      delete copia.fixo;
+      delete copia.livrePara;
+      copia.tipo = "anuncio";
+      copia.categoria = "anuncio";
+      copia.desc = "propaganda: pode trocar ou remover "
+        + "quando quiser";
+      return copia;
+    });
+    var padrao = DJCore.ROTEIROS.manha.blocos;
+    ["06:00", "06:03", "06:06"].forEach(function (hora) {
+      var tem = saida.some(function (b) {
+        return b && b.hora === hora && b.fixo === "oracao"
+          && /oração/i.test(String(b.nome || "")); });
+      if (tem) return;
+      var modelo = padrao.filter(function (b) {
+        return b.hora === hora && b.fixo === "oracao"; })[0];
+      if (!modelo) return;
+      var copia = {};
+      Object.keys(modelo).forEach(function (k) {
+        copia[k] = modelo[k]; });
+      var pos = saida.findIndex(function (b) {
+        return b && b.hora > hora; });
+      if (pos < 0) saida.push(copia);
+      else saida.splice(pos, 0, copia);
     });
     return saida;
   },
@@ -3239,6 +3331,8 @@ var DJCore = {
     { id: "fala", nome: "🎙️ Outras falas" }
   ],
   nomeCategoriaRoteiro: function (categoria) {
+    if (categoria === "livre-escolha")
+      return "➕ Você coloca o que quiser";
     var achada = DJCore.CATEGORIAS_ROTEIRO.filter(function (c) {
       return c.id === categoria;
     })[0];
@@ -3871,6 +3965,7 @@ var DJCore = {
       if (antigo.livrePara) novo.livrePara = antigo.livrePara;
       if (antigo.livreAposIntervalo)
         novo.livreAposIntervalo = antigo.livreAposIntervalo;
+      if (antigo.livreEscolha) novo.livreEscolha = true;
       saida[indice] = novo;
     }
     return saida;
@@ -5332,6 +5427,9 @@ DJCore.separarEscolhaPorPrograma = function (grupos, falados, hoje) {
 DJCore.OPCOES_EXATAS_PROGRAMA = {"lenda": [{"nome": "🌙 Lenda: a ponte de madeira", "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/lenda-opcao-ponte-madeira.mp3", "desc": "fala exata: Agora, a lenda da ponte de madeira. Contam os antigos que, para chegar a um bairro afastado, era preciso atravessar uma ponte velha de madeira sobre um córrego fundo. A ponte fazia barulho a cada passo: toc, toc, toc, nas tábuas gastas. Dizem que, quem atravessava a ponte sozinho depois da meia-noite, ouvia passos atrás de si: toc, toc, toc, acompanhando o ritmo. Se a pessoa parava, os passos paravam também. Se a pessoa andava mais rápido, os passos apertavam junto. Muita gente atravessava aquela ponte correndo, sem olhar para trás, com o coração na boca. Um dia, um carpinteiro da cidade foi consertar a ponte e descobriu o segredo: algumas tábuas estavam soltas, e quando a pessoa pisava, a tábua balançava e batia duas vezes, fazendo o barulho de um segundo passo. Ele apertou todas as tábuas, e a ponte ficou quietinha. Mesmo assim, dizem que o carpinteiro, ao terminar o conserto, olhou para a ponte, coçou a cabeça e falou baixinho: tábua solta explica o barulho, mas não explica o friozinho na barriga de quem atravessava. E ele tinha razão, porque lenda boa é assim mesmo: mesmo depois da explicação, ela continua morando na imaginação do povo. As crianças, então, adoravam atravessar a ponte contando os passos em voz alta, só para conferir se não vinha nenhum passo a mais atrás delas. Mas o povo continua contando que, em noite bem silenciosa, ainda dá para ouvir um toc, toc a mais naquela ponte. Os mais velhos da cidade dizem que a ponte guarda a memória de todos que passaram por ela: namorados voltando da festa, trabalhadores voltando para casa, crianças indo para a escola. E memória de ponte antiga, dizem eles, às vezes faz barulho só para não ser esquecida. Seria a tábua solta outra vez, ou seria a lenda se recusando a ir embora? Verdade ou imaginação? Você decide, ouvinte da Rádio RS.", "programa": "lenda"}, {"nome": "🌙 Lenda: a janela da casa antiga", "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/lenda-opcao-janela-casa-antiga.mp3", "desc": "fala exata: A última lenda de hoje é a da janela da casa antiga. Dizem que, numa rua quieta da cidade, existia uma casa velha, fechada há muitos anos, com o jardim cheio de mato e as janelas sempre escuras. Mas contam os vizinhos que, em algumas noites, uma luzinha fraca aparecia na janela do quarto da frente, como se fosse uma vela acesa lá dentro. A luz ficava um pouquinho, balançava, e depois apagava. As crianças da rua morriam de curiosidade, e os adultos fingiam que não viam, mas todo mundo olhava de rabo de olho quando passava por ali à noite. Um dia, a família dona da casa voltou para reformar o lugar, e o mistério foi descoberto: um gato esperto da vizinhança entrava por um buraquinho no telhado e dormia no quarto da frente. Quando a lua batia na janela, os olhinhos dele brilhavam no escuro, parecendo uma luzinha acesa. Todo mundo riu, a casa foi reformada, e o gato ganhou um cantinho só dele no quintal. Dizem que, no dia da descoberta, a rua inteira se juntou na calçada para ver o gato famoso sair pela janela, bem tranquilo, como se fosse o dono da casa. As crianças deram um nome para ele, os vizinhos passaram a deixar um potinho de leite no quintal, e a casa antiga, que antes dava um friozinho na barriga, virou o lugar mais querido da rua. Mesmo assim, quando a lua está cheia e a rua fica silenciosa, ainda tem gente que olha para aquela janela e sorri, lembrando da luzinha misteriosa. Mas a história da janela acesa continua sendo contada nas rodas de conversa. E o gato, que virou celebridade da rua, continuou dormindo na janela da casa reformada por muitos anos, agora com cortina nova e almofada macia. Quem passava à noite e via os olhinhos brilhando, já sabia: era só o guardião da casa antiga, cuidando do seu cantinho. Verdade ou imaginação? É lenda da cidade, contada pelo povo, aqui na Rádio RS.", "programa": "lenda"}, {"nome": "🌙 Lenda: o relógio da torre", "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/lenda-opcao-relogio-torre.mp3", "desc": "fala exata: A lenda do relógio da torre. Contam os mais antigos que, numa cidadezinha do interior, o relógio da torre da igreja parou bem na hora em que o povo mais precisava dele. Dizem que, numa noite de festa, quando a praça estava cheia, o relógio bateu treze badaladas em vez de doze. O povo olhou para cima, assustado, e o ponteiro voltou sozinho para o lugar certo. Ninguém soube explicar. Uns dizem que foi o vento, outros dizem que foi o sino velho com saudade de tocar. Até hoje, quando o relógio da torre bate, tem gente que conta as badaladas baixinho, só para conferir. Lenda é assim: ninguém prova, mas todo mundo conta.", "programa": "lenda"}, {"nome": "🌙 Lenda: o rio em noite de lua cheia", "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/lenda-opcao-rio-lua-cheia.mp3", "desc": "fala exata: A lenda do rio em noite de lua cheia. Dizem que, num rio calmo que corta a roça, em noite de lua cheia a água fica prateada e parece que alguém caminha sobre ela, bem devagarinho, de uma margem até a outra. Os pescadores antigos contavam que ouviam passos na água, mas nunca viam ninguém. Quem tentava chegar perto, só encontrava a lua refletida, tremendo na correnteza. Uns dizem que é só o reflexo da lua, outros juram que é a dona do rio passeando. Por via das dúvidas, pescador esperto não entra no rio em noite de lua cheia sem pedir licença em voz alta.", "programa": "lenda"}, {"nome": "🌙 Lenda: a casa amarela", "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/lenda-opcao-casa-amarela.mp3", "desc": "fala exata: A lenda da casa amarela. Contam que, no fim de uma rua quieta, existia uma casa amarela fechada há muitos anos, com o portão enferrujado e o quintal cheio de mato. Dizem que, em algumas noites, ouvia-se de dentro da casa um barulho de cadeira balançando, como se alguém estivesse sentado na varanda, descansando. Os vizinhos olhavam pela grade e não viam nada, só a cadeira vazia, balançando sozinha com o vento. Um dia, um morador novo pintou a casa, abriu as janelas e plantou flores no quintal. O barulho nunca mais voltou. Uns dizem que a casa só queria gente morando nela de novo.", "programa": "lenda"}, {"nome": "🌙 Lenda: a estrada de poeira", "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/lenda-opcao-estrada-poeira.mp3", "desc": "fala exata: A lenda da estrada de poeira. Dizem os mais antigos que, numa estrada de terra bem comprida, quem viajava de madrugada ouvia, atrás da carroça, um barulho de passos acompanhando o caminho, sempre na mesma distância. Quando o viajante parava, os passos paravam também. Quando ele olhava para trás, só via a poeira levantada e a estrada vazia. Os antigos ensinavam: não olhe para trás três vezes, siga cantando uma cantiga e chegue em casa em paz. Até hoje, quem passa por estrada de terra de madrugada lembra da história e aperta o passo, só por garantia.", "programa": "lenda"}], "adivinhacao": [{"nome": "❔ Adivinhação: corre sem ter pernas", "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/adivinhacao-opcao-rio.mp3", "desc": "fala exata: Adivinhação número cinco. O que é, o que é? Ele corre sem ter pernas, corre de dia e corre de noite, sem nunca parar para descansar. Tem margens dos dois lados, tem peixe nadando dentro dele e uma ponte por cima para o povo atravessar. Nasce bem pequenininho, numa nascente no meio do mato, vai crescendo pelo caminho e, no fim da viagem, deságua no mar. Pense bem durante a música, que depois eu volto com a resposta. E a resposta da adivinhação número cinco é: o rio! Ele corre sem ter pernas, não para nunca, tem margens, tem peixe e, no fim do caminho, deságua no mar. Muito bem para quem pensou certinho! E a nossa brincadeira continua aqui na Rádio RS: depois da música, vem a adivinhação número seis. Não sai daí!", "programa": "adivinhacao"}, {"nome": "❔ Adivinhação: cabe no bolso e abre a porta", "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/adivinhacao-opcao-chave.mp3", "desc": "fala exata: Adivinhação número seis. O que é, o que é? Ela é pequena, cabe no bolso e anda pendurada num chaveiro, fazendo aquele barulhinho quando a gente caminha. Sem empurrar e sem fazer força, ela abre a porta da casa e o cadeado do portão, é só enfiar, girar e pronto. Mas se a gente perde ela, fica do lado de fora, esperando alguém chegar. Já descobriu? Pense durante a música, que a resposta vem já já. E a resposta da adivinhação número seis é: a chave! Pequena, cabe no bolso, anda no chaveiro e abre porta e cadeado só com um giro, sem empurrar nada. Parabéns para quem acertou! Já passamos da metade do programa, e ainda tem muita pergunta boa pela frente. Depois da música, a gente continua aqui na Rádio RS.", "programa": "adivinhacao"}, {"nome": "❔ Adivinhação: ilumina quando falta luz", "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/adivinhacao-opcao-vela.mp3", "desc": "fala exata: Adivinhação número sete. O que é, o que é? Quando falta luz em casa, é ela que salva a noite, acesa em cima da mesa, iluminando o quarto todo. Tem um pavio bem no meio, uma chama que dança com o vento, e vai derretendo devagarinho, como se estivesse chorando, até acabar de vez. A vovó sempre tinha uma guardada na gaveta, junto com a caixa de fósforos. Pense bem durante a música, que logo depois eu conto a resposta. E a resposta da adivinhação número sete é: a vela! Ela ilumina a casa quando falta luz, tem pavio e chama, e vai derretendo devagarinho, como se estivesse chorando. Quem acertou, muito bem! E quem lembrou da vela guardada na gaveta da vovó, acertou em cheio também. Depois da música, tem mais pergunta aqui na Rádio RS.", "programa": "adivinhacao"}, {"nome": "❔ Adivinhação: mostra o rosto e não tem rosto", "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/adivinhacao-opcao-espelho.mp3", "desc": "fala exata: Adivinhação número oito. O que é, o que é? Ele fica na parede do banheiro e na porta do guarda-roupa, mostra o seu rosto todinho, mas não tem rosto nenhum. Copia tudo o que você faz: se você sorri, ele sorri; se você levanta a mão, ele levanta também. Mas não fala uma palavra, e se cair no chão, quebra em mil pedacinhos. Já sabe o que é? Pense durante a música, que a resposta vem logo em seguida. E a resposta da adivinhação número oito é: o espelho! Ele mostra o nosso rosto, copia cada movimento, mas não fala nada e quebra fácil se cair. Parabéns para quem acertou mais essa! A nossa noite de adivinhação continua aqui na Rádio RS, e depois da música vem a pergunta número nove. Fica com a gente!", "programa": "adivinhacao"}, {"nome": "❔ Adivinhação: cai do céu em gotinhas", "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/adivinhacao-opcao-chuva.mp3", "desc": "fala exata: Adivinhação número nove. O que é, o que é? Ela cai do céu em gotinhas, molha o telhado, molha a rua e molha quem esqueceu o guarda-chuva em casa. Faz barulho na telha, enche a caixa de água, ajuda a plantação a crescer e deixa aquele cheirinho bom de terra molhada. Mas, por mais alto que caia, nunca se machuca. Já descobriu o que é? Pense bem durante a música, que depois eu volto com a resposta. E a resposta da adivinhação número nove é: a chuva! Ela cai do céu em gotinhas, molha tudo, ajuda a plantação e nunca se machuca na queda. Muito bem para quem acertou! Faltam só três adivinhações para terminar o programa de hoje, então não desliga o rádio. Depois da música, a gente continua aqui na Rádio RS.", "programa": "adivinhacao"}, {"nome": "❔ Adivinhação: tem quatro pernas e não anda", "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/adivinhacao-opcao-cadeira.mp3", "desc": "fala exata: Adivinhação número dez. O que é, o que é? Ela tem quatro pernas, mas não anda nem um passo. Tem encosto para apoiar as costas, fica em volta da mesa da cozinha e na sala de visita, e sustenta a gente na hora do almoço, do café e da conversa com os amigos. Tem de madeira, tem de plástico e tem até de balanço, para descansar depois do almoço. Pense durante a música, que a resposta vem já já. E a resposta da adivinhação número dez é: a cadeira! Tem quatro pernas, mas não anda; tem encosto e sustenta a gente na mesa e na sala. Parabéns para quem acertou sentadinho aí em casa! Agora faltam só duas perguntas. Depois da música, a gente volta com a adivinhação número onze, aqui na Rádio RS.", "programa": "adivinhacao"}, {"nome": "❔ Adivinhação: tem capa e folhas e não é árvore", "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/adivinhacao-opcao-livro.mp3", "desc": "fala exata: Adivinhação número onze. O que é, o que é? Ele tem capa, tem muitas folhas, mas não é árvore. Conta histórias de reis, de princesas e de aventuras, ensina a lição da escola e guarda receitas gostosas, tudo sem falar uma palavra. A criança leva na mochila, o professor usa na sala de aula e quem gosta de ler não dorme sem abrir um pouquinho dele. Pense bem durante a música, que depois eu volto com a resposta. E a resposta da adivinhação número onze é: o livro! Tem capa e muitas folhas, mas não é árvore, e conta histórias e ensina lições sem falar uma palavra. Muito bem para quem acertou! Agora só falta a última adivinhação da noite. Depois da música, a gente volta com a pergunta número doze, aqui na Rádio RS.", "programa": "adivinhacao"}, {"nome": "❔ Adivinhação: aparece no céu à noite", "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/adivinhacao-opcao-lua.mp3", "desc": "fala exata: Adivinhação número doze, a última da noite. O que é, o que é? Ela aparece no céu quando o sol vai embora, ilumina a rua e o quintal sem acender lâmpada nenhuma. Tem noite que está redondinha e cheia, tem noite que está fininha, parecendo uma banana, e tem noite que quase some. Os namorados olham para ela, os poetas fazem versos para ela, e o lobo da história uiva para ela. Pense durante a música, que a última resposta vem logo depois. E a resposta da última adivinhação, a número doze, é: a lua! Ela aparece no céu à noite, ilumina a rua sem lâmpada nenhuma, tem noite que está cheia e redondinha e tem noite que está fininha. Parabéns para quem acertou, e parabéns também para quem brincou com a gente até o fim! Daqui a pouquinho tem o encerramento do programa, aqui na Rádio RS.", "programa": "adivinhacao"}], "causo": [{"nome": "🌾 Causo: seu Antônio e a pescaria", "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/causo-opcao-seu-antonio-pescaria.mp3", "desc": "fala exata: Causo número cinco: o seu Antônio e a pescaria. Contam que o seu Antônio adorava pescar no riozinho que passava atrás da casa dele, e vivia contando vantagem para os vizinhos. Ele falava que já tinha pegado peixe do tamanho de um braço, peixe que quase derrubou ele na água, e o povo ouvia rindo, porque todo mundo sabia que pescador aumenta um pouquinho a história. Um sábado de manhã, o seu Antônio pegou a vara, a latinha de minhoca e chamou o vizinho, o seu Zé, para pescar junto, só para provar que era verdade. Eles sentaram na beira do rio, jogaram o anzol e ficaram esperando, conversando baixinho para não espantar o peixe. De repente, a vara do seu Antônio envergou todinha. Ele levantou num pulo e gritou: peguei, Zé, peguei um dos grandes! Ele puxava, a linha esticava, o seu Zé segurava ele pela camisa para não cair no rio, e os dois fazendo força, suando, até que, com um puxão bem forte, saiu da água... uma bota velha, cheia de lama, com um sapinho dentro olhando para eles. O seu Antônio ficou olhando para a bota, o seu Zé caiu na risada, e o sapinho pulou de volta para o rio. Na volta para casa, o seu Antônio falou: pelo menos hoje eu não voltei de mão vazia. E a bota virou vaso de flor na varanda dele, para lembrar da pescaria mais famosa da redondeza. Depois da música, tem mais causo aqui no Causo da Roça, na Rádio RS.", "programa": "causo"}, {"nome": "🌾 Causo: dona Cida e o porquinho", "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/causo-opcao-dona-cida-porquinho.mp3", "desc": "fala exata: Causo número seis: a dona Cida e o porquinho. Contam que a dona Cida criava um porquinho chamado Bolinha, que era o xodó das crianças da casa. Um dia, a neta dela ia fazer aniversário, e a dona Cida resolveu deixar o quintal todo arrumado para a festa: varreu a terra, pendurou bandeirinha colorida e, para completar, resolveu dar um banho no Bolinha, para ele ficar limpinho igual aos convidados. Ela encheu a bacia grande com água, pegou o sabão e chamou o porquinho. O Bolinha olhou para a bacia, olhou para a dona Cida e saiu correndo pelo quintal, com ela atrás, de chinelo na mão. As crianças rindo, a dona Cida correndo, e o porquinho desviando das cadeiras da festa. Quando ela finalmente pegou o Bolinha e colocou na bacia, ele fez aquela festa na água, espirrando para todo lado, e molhou a dona Cida da cabeça aos pés. Ela ficou parecendo que tinha tomado banho junto. No fim, o Bolinha ficou limpinho, cheiroso, com uma fitinha vermelha no pescoço, e foi o convidado mais fotografado da festa. A dona Cida trocou de roupa, riu da situação e falou: da próxima vez, quem vai dar banho no porquinho são as crianças. Moral do causo: na roça, festa boa é festa com todo mundo junto, até o porquinho. Depois da música, a gente volta com mais um causo, aqui na Rádio RS.", "programa": "causo"}, {"nome": "🌾 Causo: seu Pedro e a bicicleta", "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/causo-opcao-seu-pedro-bicicleta.mp3", "desc": "fala exata: Causo número sete: o seu Pedro e a bicicleta. Contam que o seu Pedro tinha uma bicicleta antiga, daquelas bem fortes, que ele usava para tudo: ia para a feira, buscava pão na venda e visitava os compadres no domingo. Um dia, ele foi buscar um saco de milho na casa do vizinho e amarrou o saco bem firme na garupa da bicicleta. Só que o saco era grande, e o seu Pedro era teimoso: ele subiu na bicicleta, deu o primeiro pedal e a bicicleta foi andando devagarinho, balançando para um lado e para o outro, igual barquinho em rio cheio. Na descida da estrada de terra, a bicicleta pegou embalo, o chapéu do seu Pedro voou para trás, e ele foi descendo segurando firme no guidão, gritando para as galinhas saírem da frente. As galinhas saíram correndo, o cachorro do vizinho correu atrás latindo, e o seu Pedro só conseguiu parar bem na porta de casa, com o saco de milho inteirinho, sem derrubar nem um grão. A dona Rosa, mulher dele, olhou para ele, todo descabelado e sem chapéu, e perguntou: Pedro, você veio de bicicleta ou veio voando? Ele respirou fundo e respondeu: vim de bicicleta, mas a descida ajudou. No outro dia, ele voltou a pé para buscar o chapéu, e diz que, desde então, saco de milho ele busca em duas viagens. Depois da música, tem o último causo da noite, aqui no Causo da Roça, na Rádio RS.", "programa": "causo"}, {"nome": "🌾 Causo: seu Manuel e o galo", "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/causo-opcao-seu-manuel-galo.mp3", "desc": "fala exata: Causo número oito, o último da noite: o seu Manuel e o galo madrugador. Contam que o seu Manuel tinha um galo bonito, de crista bem vermelha, que cantava todo dia cedinho, antes do sol nascer, acordando a casa inteira para o trabalho. O seu Manuel tinha orgulho do galo e falava para todo mundo: meu galo é melhor que relógio, nunca atrasa. Só que um dia, o galo resolveu cantar no meio da noite, bem antes da hora. O seu Manuel acordou no escuro, levantou, fez café, colocou a botina e saiu para o quintal achando que já era de manhã. Quando ele olhou para o céu, estava tudo escuro, cheio de estrela, e a lua bem no alto. Ele voltou para dentro, coçando a cabeça, e a mulher dele perguntou: Manuel, o que você foi fazer lá fora a essa hora? E ele respondeu: fui trabalhar, mas a noite ainda não acabou. Os dois riram, voltaram para a cama e dormiram mais um pouco. No outro dia, o galo cantou na hora certinha, e o seu Manuel falou para ele: hoje sim, meu amigo, hoje você acertou. Moral do causo: até quem acorda todo mundo cedo merece descansar de vez em quando. E assim a gente vai chegando ao fim do Causo da Roça de hoje, aqui na Rádio RS.", "programa": "causo"}, {"nome": "🌾 Causo: seu João e a chuva", "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/causo-opcao-seu-joao-chuva.mp3", "desc": "fala exata: O causo do seu João e a chuva. Seu João era um homem da roça que jurava que sabia quando ia chover só olhando para o céu. Um dia, ele olhou para cima, coçou a cabeça e falou para a esposa: hoje não chove de jeito nenhum, pode estender a roupa no varal. A esposa estendeu lençol, camisa, toalha, tudo branquinho. Não deu meia hora e caiu uma chuva tão forte que encheu o terreiro. Seu João correu para recolher a roupa, todo molhado, e a esposa falou: uai, João, você não disse que não chovia? E ele respondeu, rindo: eu disse que não chovia, mas a chuva não me ouviu, não. Desde esse dia, quando seu João olha para o céu, a família inteira já corre para tirar a roupa do varal.", "programa": "causo"}, {"nome": "🌾 Causo: dona Rita e a galinha esperta", "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/causo-opcao-dona-rita-galinha.mp3", "desc": "fala exata: O causo da dona Rita e a galinha esperta. Dona Rita tinha uma galinha que botava ovo todo dia no mesmo cantinho do quintal. Um dia, a galinha sumiu e dona Rita procurou pela casa inteira, chamando: vem cá, minha filha, cadê você? Nada da galinha. No fim da tarde, ela ouviu um barulhinho vindo de dentro da caixa de lenha. Quando abriu, lá estava a galinha, sentada bem quietinha, chocando um ninho cheio de ovinhos. Dona Rita riu e falou: você me deu um susto, mas me deu também uma ninhada de pintinhos. E foi assim que o quintal da dona Rita encheu de pintinho amarelo, correndo atrás da mãe para todo lado.", "programa": "causo"}, {"nome": "🌾 Causo: seu Pedro e a porteira", "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/causo-opcao-seu-pedro-porteira.mp3", "desc": "fala exata: O causo do seu Pedro e a porteira. Seu Pedro morava no fim de uma estrada de terra e todo dia, antes de dormir, fechava a porteira bem fechada. Um vizinho brincalhão começou a abrir a porteira de madrugada, só para ver seu Pedro acordar cedo para fechar de novo. Seu Pedro desconfiou, amarrou um sininho na porteira e ficou esperando, escondido atrás da mangueira. Quando o vizinho abriu a porteira, o sininho fez trim, trim, trim, e seu Pedro saiu rindo: peguei você! O vizinho ficou sem graça, pediu desculpa e, daquele dia em diante, passou a ajudar seu Pedro a fechar a porteira toda noite. E os dois viraram compadres de verdade.", "programa": "causo"}, {"nome": "🌾 Causo: dona Luzia e o café", "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/causo-opcao-dona-luzia-cafe.mp3", "desc": "fala exata: O causo da dona Luzia e o café. Dona Luzia fazia o melhor café da redondeza, e todo mundo que passava pela casa dela parava para tomar um golinho. Um dia, chegou um viajante cansado, sentou na varanda e falou: dona Luzia, seu café é tão bom que eu ando quilômetros só para tomar. Ela serviu o café, serviu um pedaço de bolo de fubá e respondeu: então pode vir todo dia, que café aqui não falta, e conversa boa também não. O viajante voltou na semana seguinte, trouxe a família inteira, e a varanda da dona Luzia virou o ponto de encontro da vizinhança, com café passado na hora e causo contado sem pressa.", "programa": "causo"}]};
 DJCore.categoriaDaTroca = function (programa, bloco) {
   if (!bloco) return "assunto";
+  /* Espaço livre de escolha do Railso: ele coloca o que
+     quiser, sem ficar preso só ao mesmo tipo. */
+  if (bloco.livreEscolha) return "livre-escolha";
   /* Espaço livre depois do intervalo é a parte dos anúncios
      daquele programa: abre só anúncio do tema dele, para
      ver, ouvir e trocar. */
@@ -5518,6 +5616,30 @@ DJCore.opcoesTrocaPosicao = function (programa, bloco, falas,
             urlsSaude[item.url] = true; itens.push(item); }
         });
     }
+  } else if (categoria === "livre-escolha") {
+    /* Ele coloca o que quiser: fala, música, abraço, recado,
+       anúncio, piada, mensagem pronta e os outros tipos,
+       sem misturar abertura/intervalo/volta/encerramento. */
+    itens = [];
+    var vistosLivre = {};
+    ["mensagem", "musica", "anuncio", "recado", "noticia",
+     "abraco", "aniversario", "pedido", "ganhador", "oracao",
+     "piada", "fala"].forEach(function (cat) {
+      DJCore.itensDaCategoria(cat, programa, falas, musicas,
+        piadas, pedidosItens, mensagens)
+        .forEach(function (item) {
+          var chave = (item.url || "") + "|" + item.nome;
+          if (vistosLivre[chave]) return;
+          vistosLivre[chave] = true;
+          itens.push(item);
+        });
+    });
+    DJCore.anunciosDoPrograma(programa).forEach(function (item) {
+      var chave = (item.url || "") + "|" + item.nome;
+      if (vistosLivre[chave]) return;
+      vistosLivre[chave] = true;
+      itens.push(item);
+    });
   } else if (categoria === "oracao" && programa === "manha") {
     /* Bom Dia Viola: trocar só por outra oração inteira com
        abertura e final, voz de homem locutor. */
@@ -5566,7 +5688,8 @@ DJCore.opcoesTrocaPosicao = function (programa, bloco, falas,
      prender a troca so ao mesmo tipo. Posicoes de
      abertura/intervalo/volta/encerramento nao recebem. */
   if (!DJCore.blocoFixoRoteiro(programa, bloco)
-      && (categoria === "fala" || categoria === "recado")
+      && (categoria === "fala" || categoria === "recado"
+        || categoria === "livre-escolha")
       && ["receitas","dicas-saude","historia","dicas-dia",
         "piadas","piadas-tarde"].indexOf(programa) < 0) {
     var extras = [DJCore.OPCAO_RECADO,
@@ -6246,7 +6369,7 @@ DJCore.manterLigadoAposFalha = function (ligado, desligadoNaMao) {
    DJ_TELA_VERSAO sobe a cada tela publicada (publicar-tela-dj.sh).
    Correção só de tela entra sem APK; mudança nativa de verdade
    (permissão/serviço do aparelho) ainda pede arquivo novo. */
-var DJ_TELA_VERSAO = 28;
+var DJ_TELA_VERSAO = 29;
 var DJ_TELA_DATA = "20/12/2026";
 DJCore.TELA_VERSAO = DJ_TELA_VERSAO;
 DJCore.TELA_DATA = DJ_TELA_DATA;
@@ -8969,13 +9092,15 @@ if (typeof document !== "undefined" && document.getElementById) {
     var blocos = DJCore.anunciarProximoPrograma(programa,
       DJCore.atualizarRoteirosDitados(programa,
       DJCore.atualizarMartMinasHistorias(programa,
+      DJCore.atualizarNatalBomDiaViola(programa,
       DJCore.juntarOracaoBomDiaViola(programa,
       DJCore.atualizarAudiosHistoriasDicas(programa,
       DJCore.atualizarNomeHistoriasDoDia(programa,
       DJCore.limparDescFixadaRoteiro(
+      DJCore.atualizarBomDiaViolaDepoisIntervalo(programa,
       DJCore.atualizarCampanhaRoteiro(
         roteirosEditados[programa]
-        || DJCore.roteiroPadrao(programa)))))))));
+        || DJCore.roteiroPadrao(programa)))))))))));
     /* Frase Bonita e Jornal da tarde não têm intervalo:
        a parte do anúncio entra no roteiro guardado também. */
     var dadosProg = DJCore.OUTROS_ROTEIROS.filter(function (o) {
@@ -9316,7 +9441,13 @@ if (typeof document !== "undefined" && document.getElementById) {
     /* Tela 8 simples: explicação curta, pouca coisa por tela.
        Cada programa só com as frases dele, sem misturar. */
     $("descTroca").textContent = bloco
-      ? (categoria === "anuncio"
+      ? (categoria === "livre-escolha"
+          ? "Aqui você coloca o que quiser: fala, música, "
+            + "abraço, recado, anúncio ou piada. Busca pelo "
+            + "nome, aperta Ouvir para escutar só neste "
+            + "celular e COLOCAR AQUI para entrar neste lugar. "
+            + "Se deixar vazio, pula sozinho sem travar."
+          : categoria === "anuncio"
           ? "Anúncios do tema deste programa primeiro, "
             + "poucos por vez. 🎧 Ouvir toca só neste celular, "
             + "não vai para o ar. Anúncio já tocado hoje vai "
@@ -9876,7 +10007,7 @@ if (typeof document !== "undefined" && document.getElementById) {
             + (jaEscolhido ? "↩️ Desmarcar: ainda não foi"
                            : "✅ Marcar: já tocou hoje")
             + "</button>"
-            + (modoArrumar && DJCore.podeRemoverBlocoRoteiro(
+            + (DJCore.podeRemoverBlocoRoteiro(
                   roteiroAberto, blocoEscolhido)
                 ? '<button type="button" class="remover-fala" '
                   + 'data-remover-bloco="' + falaEscolhidaIndice
