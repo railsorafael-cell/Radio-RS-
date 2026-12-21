@@ -2280,8 +2280,7 @@ var DJCore = {
       { hora: "05:40", nome: "📢 Propaganda ou música curtinha", tipo: "anuncio", categoria: "anuncio", livreAposIntervalo: "05:30", url: "musicas/cheirinho-de-mulher.m4a", desc: "propaganda que você pode arrumar/trocar" },
       { hora: "05:45", nome: "▶️ Volta do intervalo do Bom Dia Viola", tipo: "fala", fixo: "volta", url: "falas/251-roteiro-volta-intervalo-maior.mp3", desc: "pode trocar, sem remover" },
       { hora: "05:52", nome: "❓ Verdade ou mentira", tipo: "verdade", programa: "manha", desc: "quadro" },
-      { hora: "06:00", nome: "🙏 Oração: começo", tipo: "fala", fixo: "oracao", oracaoPar: "comeco", url: "falas/250-roteiro-oracao-manha-maior.mp3", desc: "começo da oração: troca junto com o final" },
-      { hora: "06:05", nome: "🙏 Oração: final", tipo: "fala", fixo: "oracao", oracaoPar: "final", url: "falas/250-roteiro-oracao-manha-maior.mp3", desc: "final da mesma oração: troca junto com o começo" },
+      { hora: "06:00", nome: "🙏 Oração 06:00–06:05", tipo: "fala", fixo: "oracao", url: "falas/250-roteiro-oracao-manha-maior.mp3", desc: "oração inteira, um quadradinho só: pode trocar por outra oração inteira e usar em cima da música" },
       { hora: "06:15", nome: "⏸️ Intervalo do Bom Dia Viola (abertura)", tipo: "fala", fixo: "intervalo", url: "falas/248-roteiro-intervalo-bom-dia-viola-maior.mp3", desc: "pode trocar, sem remover" },
       { hora: "06:17", nome: "📢 Propaganda ou música curtinha", tipo: "anuncio", categoria: "anuncio", livreAposIntervalo: "06:15", url: "musicas/campeao-do-milenio.m4a", desc: "propaganda que você pode arrumar/trocar" },
       { hora: "06:20", nome: "📢 Propaganda ou música curtinha", tipo: "anuncio", categoria: "anuncio", livreAposIntervalo: "06:15", url: "musicas/barquinha-de-ouro.m4a", desc: "propaganda que você pode arrumar/trocar" },
@@ -2457,6 +2456,106 @@ var DJCore = {
         copia.nome = nome.replace(/— Histórias$/,
           "— Histórias do Dia");
       }
+      return copia;
+    });
+  },
+
+
+  /* Tela 24: a oração do Bom Dia Viola vira um quadradinho
+     só, Oração 06:00–06:05, com a oração inteira. Roteiro
+     guardado com começo e final separados junta os dois no
+     lugar do começo, mantendo a oração escolhida e as
+     marcas dele, sem mexer nos intervalos. */
+  juntarOracaoBomDiaViola: function (programa, blocos) {
+    if (programa !== "manha" || !Array.isArray(blocos))
+      return blocos;
+    var ehComeco = function (b) {
+      return b && (b.oracaoPar === "comeco"
+        || (b.hora === "06:00"
+          && /Oração: começo/.test(String(b.nome || "")))); };
+    var ehFinal = function (b) {
+      return b && (b.oracaoPar === "final"
+        || (b.hora === "06:05"
+          && /Oração: final/.test(String(b.nome || "")))); };
+    if (!blocos.some(ehComeco) && !blocos.some(ehFinal))
+      return blocos;
+    var saida = [], juntado = false;
+    blocos.forEach(function (bloco) {
+      if (ehFinal(bloco)) {
+        if (!juntado) {
+          var copiaF = {};
+          Object.keys(bloco).forEach(function (k) {
+            copiaF[k] = bloco[k]; });
+          copiaF.hora = "06:00";
+          copiaF.nome = "🙏 Oração 06:00–06:05";
+          copiaF.tipo = "fala";
+          copiaF.fixo = "oracao";
+          delete copiaF.oracaoPar;
+          copiaF.desc = "oração inteira, um quadradinho só: "
+            + "pode trocar por outra oração inteira e usar "
+            + "em cima da música";
+          saida.push(copiaF);
+          juntado = true;
+        }
+        return;
+      }
+      if (ehComeco(bloco)) {
+        if (juntado) return;
+        var copia = {};
+        Object.keys(bloco).forEach(function (k) {
+          copia[k] = bloco[k]; });
+        copia.hora = "06:00";
+        copia.nome = "🙏 Oração 06:00–06:05";
+        copia.tipo = "fala";
+        copia.fixo = "oracao";
+        delete copia.oracaoPar;
+        copia.desc = "oração inteira, um quadradinho só: "
+          + "pode trocar por outra oração inteira e usar "
+          + "em cima da música";
+        var final = blocos.filter(ehFinal)[0];
+        if (final && final.jaTocouHoje)
+          copia.jaTocouHoje = final.jaTocouHoje;
+        saida.push(copia);
+        juntado = true;
+        return;
+      }
+      saida.push(bloco);
+    });
+    return saida;
+  },
+  /* Tela 24: quadradinho guardado da tela 23 que ainda
+     estava sem áudio (história/dica/abertura/intervalo/
+     volta/encerramento marcados falta gravar) ganha o
+     áudio exato gravado, no mesmo lugar e horário, com as
+     marcas dele. O que ele já trocou de verdade fica. */
+  atualizarAudiosHistoriasDicas: function (programa, blocos) {
+    if (programa !== "historia" && programa !== "dicas-dia")
+      return blocos;
+    var padrao = (DJCore.ROTEIROS[programa] || {}).blocos || [];
+    return (blocos || []).map(function (bloco) {
+      if (!bloco || bloco.url) return bloco;
+      var nome = String(bloco.nome || "");
+      var desc = String(bloco.desc || "");
+      if (!/falta gravar|sem áudio falso/.test(desc)
+          && !/história completa|dica completa/i.test(nome))
+        return bloco;
+      var novo = null;
+      for (var i = 0; i < padrao.length; i++) {
+        var p = padrao[i];
+        if (!p.url) continue;
+        var mesmoTipo = (p.fixo || "") === (bloco.fixo || "");
+        var mesmoNome = String(p.nome).split(":")[0]
+          === nome.split(":")[0];
+        if (mesmoTipo && mesmoNome) { novo = p; break; }
+      }
+      if (!novo) return bloco;
+      var copia = {};
+      Object.keys(bloco).forEach(function (k) {
+        copia[k] = bloco[k]; });
+      copia.nome = novo.nome;
+      copia.url = novo.url;
+      copia.tipo = "fala";
+      copia.desc = novo.desc;
       return copia;
     });
   },
@@ -3936,6 +4035,10 @@ DJCore.AUDIOS_EXATOS = {
   "dicas-saude": ["https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/saude-01-abertura-4-dicas.mp3", "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/saude-02-dica-completa-1-cuidar-dos-pes.mp3", "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/saude-03-dica-completa-2-remedio-na-hora-certa.mp3", "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/saude-05-abertura-intervalo.mp3", "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/saude-06-anuncio-1-vacina-em-dia.mp3", "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/saude-07-anuncio-2-beber-agua.mp3", "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/saude-anuncio-3-procurar-posto.mp3", "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/saude-08-volta-intervalo.mp3", "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/saude-09-terceira-dica-cuidar-dos-olhos.mp3", "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/saude-10-quarta-dica-postura-ao-carregar-peso.mp3", "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/saude-12-encerramento-4-dicas.mp3"]
 };
 DJCore.AUDIOS_EXATOS_DADOS = {};
+/* Em qual arquivo dj-exatas-N.json fica cada audio exato,
+   para baixar so o pedaco do audio apertado no Ouvir. */
+DJCore.AUDIOS_EXATOS_PARTE = {"como-mandar-recado-homem.mp3": 1, "dicas-dia-01-abertura-6-dicas.mp3": 6, "dicas-dia-02-primeira-dica-bolsa-mochila.mp3": 10, "dicas-dia-03-segunda-dica-contas-da-semana.mp3": 9, "dicas-dia-04-terceira-dica-ligar-para-familia.mp3": 9, "dicas-dia-05-abertura-intervalo.mp3": 5, "dicas-dia-08-volta-intervalo.mp3": 8, "dicas-dia-09-quarta-dica-marmita.mp3": 10, "dicas-dia-10-quinta-dica-roupa-separada.mp3": 7, "dicas-dia-11-sexta-dica-lista-de-compras.mp3": 8, "dicas-dia-12-encerramento-6-dicas.mp3": 10, "festa-pronta-homem.mp3": 4, "historias-02-primeira-historia-pouso-paciencia.mp3": 5, "historias-03-segunda-historia-manoel-batista-capela.mp3": 6, "historias-04-abertura-intervalo.mp3": 7, "historias-08-volta-intervalo.mp3": 5, "historias-09-terceira-historia-distrito-vila-cidade.mp3": 7, "historias-10-quarta-historia-nome-para-de-minas.mp3": 8, "historias-11-encerramento.mp3": 9, "historias-do-dia-abertura.mp3": 1, "lojinha-radio-rs-homem.mp3": 3, "oracao-abertura.mp3": 1, "oracao-completa.mp3": 2, "oracao-encerramento.mp3": 3, "propaganda-inovacao-homem.mp3": 2, "receitas-01-abertura.mp3": 4, "receitas-02-receita-completa-1-arroz-de-forno.mp3": 1, "receitas-03-receita-completa-2-frango-com-quiabo.mp3": 2, "receitas-04-receita-completa-3-tutu-de-feijao.mp3": 3, "receitas-05-abertura-intervalo.mp3": 4, "receitas-06-anuncio-1-ingrediente-fresco.mp3": 1, "receitas-07-anuncio-2-conferir-a-lista.mp3": 2, "receitas-08-volta-intervalo.mp3": 3, "receitas-09-receita-completa-1-bolo-de-cenoura.mp3": 4, "receitas-10-receita-completa-2-salada-de-maionese.mp3": 1, "receitas-11-receita-completa-3-farofa-de-natal.mp3": 2, "receitas-12-encerramento.mp3": 3, "saude-01-abertura-4-dicas.mp3": 1, "saude-02-dica-completa-1-cuidar-dos-pes.mp3": 4, "saude-03-dica-completa-2-remedio-na-hora-certa.mp3": 1, "saude-05-abertura-intervalo.mp3": 2, "saude-06-anuncio-1-vacina-em-dia.mp3": 3, "saude-07-anuncio-2-beber-agua.mp3": 4, "saude-08-volta-intervalo.mp3": 1, "saude-09-terceira-dica-cuidar-dos-olhos.mp3": 2, "saude-10-quarta-dica-postura-ao-carregar-peso.mp3": 3, "saude-12-encerramento-4-dicas.mp3": 4, "saude-anuncio-3-procurar-posto.mp3": 1};
+
 DJCore.montarRoteiroOutroPrograma = function (dados) {
   var descVer = "só para ver e escolher depois: não mexe na "
     + "programação da rádio";
@@ -4026,33 +4129,33 @@ DJCore.montarRoteiroOutroPrograma = function (dados) {
 DJCore.OUTROS_ROTEIROS.forEach(function (dados) {
   DJCore.ROTEIROS[dados.id] = DJCore.montarRoteiroOutroPrograma(dados);
 });
-/* Tela 23: modelos ditados pelo Railso. */
+/* Tela 23: modelos ditados pelo Railso. Tela 24: Histórias do Dia e Dicas do Dia com os áudios exatos gravados (4 histórias e 6 dicas), texto escrito igual à fala em cada quadradinho. */
 DJCore.MODELOS_TELA23 = {
   "historia": [
     ["02:01","🎙️ Abertura — Histórias do Dia: histórias da cidade de Pará de Minas","abertura","https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/historias-do-dia-abertura.mp3","Agora é Histórias do Dia, com quatro histórias da cidade de Pará de Minas, aqui na Rádio RS. Fique com a primeira história."],
-    ["02:03","📖 Primeira história completa de Pará de Minas","","","história completa, início, meio e fim — sem áudio falso, falta gravar"],
-    ["02:15","📖 Segunda história completa de Pará de Minas","","","história completa, início, meio e fim — sem áudio falso, falta gravar"],
-    ["02:27","⏸️ Abertura do intervalo — Histórias do Dia","intervalo","","pode trocar, sem remover — sem áudio falso"],
+    ["02:03", "📖 Primeira história completa de Pará de Minas: o pouso dos viajantes à beira do ribeirão do Paciência", "", "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/historias-02-primeira-historia-pouso-paciencia.mp3", "fala exata: Primeira história: o pouso dos viajantes à beira do ribeirão do Paciência. A origem de Pará de Minas vem do fim do século dezessete, quer dizer, de mais de trezentos anos atrás. Naquele tempo, as bandeiras paulistas viajavam pelo interior do Brasil em busca das minas, e um dos caminhos levava para as minas de Pitangui. Era uma viagem longa e difícil, feita a pé e a cavalo, por mata fechada, sem estrada como a gente conhece hoje. No meio desse caminho, entre os rios Paraopeba e São João, às margens do ribeirão do Paciência, ficava um ponto de pouso, um lugar de parada para descansar. Foi nesse ponto de pouso que a nossa cidade começou a nascer. A gente pode imaginar como era esse pouso. Imaginar, ouvinte, não é afirmar: é só fechar os olhos e pensar. A fila de viajantes cansados chegando no fim da tarde, os animais procurando água no ribeirão, o fogo aceso para fazer a comida e a conversa baixa em volta da fogueira, com o céu cheio de estrelas. Para quem viajava, água era tudo: era para beber, para cozinhar e para dar aos animais. E foi às margens desse ribeirão que as primeiras pessoas resolveram ficar, em vez de só passar. Assim termina a primeira história: Pará de Minas nasceu de um pouso de viajantes, à beira do ribeirão do Paciência."],
+    ["02:15", "📖 Segunda história completa de Pará de Minas: Manoel Batista, o Pato-Fôfo, e a primeira capela", "", "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/historias-03-segunda-historia-manoel-batista-capela.mp3", "fala exata: Segunda história: Manoel Batista, o Pato-Fôfo, e a primeira capela. Conta a tradição que um dos primeiros moradores do povoado foi um mercador português chamado Manoel Batista, apelidado de Pato-Fôfo. Mercador é quem compra e vende mercadoria, e num ponto de pouso sempre havia viajante precisando de alguma coisa: comida, ferramenta, tecido, sal. Conta a tradição também que Manoel Batista esteve ligado à construção da primeira capela do lugar, a capela de Nossa Senhora da Piedade do Patafufo. Repare, ouvinte: a gente diz conta a tradição, porque é assim que essa parte da história chegou até nós, passada de boca em boca pelas gerações. Naquele tempo, a capela era o coração do povoado que nascia: era o lugar de rezar, de se reunir e de marcar a vida da comunidade, nos batizados, nos casamentos e nas festas. Em volta da capela, as casas foram aparecendo e o pouso de viajantes foi virando povoado de verdade, com gente morando de vez. Assim termina a segunda história: da tradição de Manoel Batista, o Pato-Fôfo, nasceu a primeira capela de Pará de Minas."],
+    ["02:27", "⏸️ Abertura do intervalo — Histórias do Dia", "intervalo", "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/historias-04-abertura-intervalo.mp3", "fala exata: Vamos fazer um pequeno intervalo no Histórias do Dia. Não saia daí, que daqui a pouco a gente volta com mais histórias da cidade de Pará de Minas, aqui na Rádio RS."],
     ["02:28","📢 Anúncio: Propaganda da Inovação","anuncio","https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/propaganda-inovacao-homem.mp3","voz de homem locutor"],
     ["02:30","📢 Anúncio: Campanha Natal Solidário curta","anuncio","falas/261-campanha-natal-solidario-curta.mp3","campanha curta"],
     ["02:32","📢 Anúncio: Propaganda de supermercado do dia","anuncio","","preços só frescos, conferidos no dia e aprovados"],
-    ["02:34","▶️ Volta do intervalo — Histórias do Dia","volta","","pode trocar, sem remover — sem áudio falso"],
-    ["02:36","📖 Terceira história completa de Pará de Minas","","","história completa, início, meio e fim — sem áudio falso, falta gravar"],
-    ["02:47","📖 Quarta história completa de Pará de Minas","","","história completa, início, meio e fim — sem áudio falso, falta gravar"],
-    ["02:57","🎙️ Encerramento — Histórias do Dia","encerramento","","pode trocar, sem remover — sem áudio falso"]],
+    ["02:34", "▶️ Volta do intervalo — Histórias do Dia", "volta", "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/historias-08-volta-intervalo.mp3", "fala exata: Estamos de volta com o Histórias do Dia, aqui na Rádio RS. Já ouvimos o pouso dos viajantes à beira do ribeirão do Paciência e a tradição de Manoel Batista e da primeira capela. Fique agora com a terceira história."],
+    ["02:36", "📖 Terceira história completa de Pará de Minas: de povoado a cidade, o distrito, a vila e a cidade", "", "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/historias-09-terceira-historia-distrito-vila-cidade.mp3", "fala exata: Terceira história: de povoado a cidade, o distrito, a vila e a cidade. O tempo foi passando, o povoado foi crescendo, e a história oficial foi registrando as datas. O distrito foi criado no dia oito de abril de mil oitocentos e quarenta e seis. Depois, a Vila do Pará foi instalada no dia vinte de setembro de mil oitocentos e cinquenta e nove. E o lugar foi elevado a cidade no dia cinco de novembro de mil oitocentos e setenta e sete. Repare no caminho, ouvinte: primeiro um ponto de pouso de viajantes, depois um povoado com capela, depois distrito, depois vila, e por fim cidade. Cada passo levou anos, porque naquela época tudo andava devagar, no ritmo da paciência, como o ribeirão que viu tudo começar. Quem morava aqui foi construindo a cidade aos pouquinhos, com trabalho, fé e família. Assim termina a terceira história: Pará de Minas cresceu passo a passo, do povoado até virar cidade."],
+    ["02:47", "📖 Quarta história completa de Pará de Minas: o nome Pará de Minas e a cidade de hoje", "", "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/historias-10-quarta-historia-nome-para-de-minas.mp3", "fala exata: Quarta história: o nome Pará de Minas e a cidade de hoje. O nome da nossa cidade também tem história. A palavra Pará, no nome, significa rio volumoso, rio de muita água. Faz sentido para um lugar que nasceu entre rios, entre o Paraopeba e o São João, à beira do ribeirão do Paciência. Depois, no dia vinte e dois de setembro de mil novecentos e vinte e um, foi acrescentado o de Minas ao nome, para distinguir a nossa cidade do estado do Pará, que fica lá no norte do Brasil. Assim nasceu o nome completo que a gente fala com orgulho até hoje: Pará de Minas. A gente pode imaginar o que aqueles primeiros moradores pensariam se vissem a cidade de hoje: as ruas, as casas, o comércio e os bairros novos. Talvez ficassem espantados, mas reconhecendo a mesma terra e o mesmo céu. Conhecer essa história ajuda a gente a valorizar o lugar onde vive. Assim termina a quarta história: um nome que carrega a água dos rios e a terra de Minas Gerais."],
+    ["02:57", "🎙️ Encerramento — Histórias do Dia", "encerramento", "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/historias-11-encerramento.mp3", "fala exata: E assim termina o Histórias do Dia de hoje, aqui na Rádio RS. Ouvimos quatro histórias da cidade de Pará de Minas: o pouso dos viajantes à beira do ribeirão do Paciência, Manoel Batista e a primeira capela, o caminho do distrito e da vila até virar cidade, e a história do nome Pará de Minas. Obrigado pela companhia. Continue com a nossa programação, e até o próximo Histórias do Dia, se Deus quiser."]],
   "dicas-dia": [
-    ["03:00","🎙️ Abertura — Dicas do Dia","abertura","","falando o nome das 6 dicas do dia — sem áudio falso, falta gravar"],
-    ["03:03","💡 Primeira dica completa","","","sem áudio falso, falta gravar"],
-    ["03:13","💡 Segunda dica completa","","","sem áudio falso, falta gravar"],
-    ["03:23","💡 Terceira dica completa","","","sem áudio falso, falta gravar"],
-    ["03:33","⏸️ Abertura do intervalo — Dicas do Dia","intervalo","","pode trocar, sem remover — sem áudio falso"],
+    ["03:00", "🎙️ Abertura — Dicas do Dia: as 6 dicas do dia", "abertura", "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/dicas-dia-01-abertura-6-dicas.mp3", "fala exata: Bom dia, ouvinte da Rádio RS. Começa agora o programa Dicas do Dia. Hoje são seis dicas simples e práticas para começar bem a semana: primeira, organizar a bolsa ou a mochila; segunda, conferir as contas da semana; terceira, ligar para alguém da família; quarta, preparar a marmita com antecedência; quinta, deixar a roupa separada na noite anterior; e sexta, fazer a lista de compras da semana. Escute com calma e escolha pelo menos uma para fazer ainda hoje. Fique com a primeira dica."],
+    ["03:03", "💡 Primeira dica completa: organizar a bolsa ou a mochila", "", "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/dicas-dia-02-primeira-dica-bolsa-mochila.mp3", "fala exata: A primeira dica é começar a semana organizando a bolsa ou a mochila. Durante a semana, a gente vai jogando papel, moeda, chave e documento dentro da bolsa, e depois já não acha mais nada. Tire tudo de dentro, jogue fora o papel que não serve mais, guarde o documento no lugar certo e confira se a chave, a carteira e o celular estão ali. Se você usa mochila para o trabalho ou para a escola, deixe nela só o que vai usar na semana. Bolsa organizada economiza tempo, evita esquecimento e dá uma sensação boa de começo de semana arrumado. São cinco minutinhos que fazem diferença no dia inteiro."],
+    ["03:13", "💡 Segunda dica completa: conferir as contas da semana", "", "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/dicas-dia-03-segunda-dica-contas-da-semana.mp3", "fala exata: A segunda dica é conferir as contas da semana logo no começo da semana. Pegue os boletos, as contas de água e de luz e anote num papel o que vence nesta semana, com o dia de cada uma. Com tanta coisa para resolver, é fácil esquecer um vencimento e pagar juros à toa. Conferindo logo, você se organiza, separa o dinheiro com calma e não passa aperto na véspera. Se alguma conta estiver apertada demais, ligue antes para a empresa e pergunte se dá para parcelar ou mudar a data. Conta conferida no começo da semana é dor de cabeça a menos no fim dela."],
+    ["03:23", "💡 Terceira dica completa: ligar para alguém da família", "", "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/dicas-dia-04-terceira-dica-ligar-para-familia.mp3", "fala exata: A terceira dica é ligar para alguém da família nesta semana. Na correria do dia a dia, a gente vai adiando aquela ligação para a mãe, para o pai, para um irmão ou para um filho que mora longe. Não precisa ser ligação longa: um bom dia, um como você está, um estou pensando em você já aquece o coração de quem recebe. Se a pessoa estiver perto, talvez dê para combinar uma visita ou um café durante a semana. Família é o maior presente, e começar a semana cuidando de quem a gente ama deixa o coração mais leve."],
+    ["03:33", "⏸️ Abertura do intervalo — Dicas do Dia", "intervalo", "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/dicas-dia-05-abertura-intervalo.mp3", "fala exata: Vamos fazer um pequeno intervalo no Dicas do Dia. Não saia daí, que daqui a pouco a gente volta com a quarta, a quinta e a sexta dica, aqui na Rádio RS."],
     ["03:34","📢 Anúncio 1 de Dicas do Dia","anuncio","","anúncio do tema, fácil de trocar"],
     ["03:36","📢 Anúncio 2 de Dicas do Dia","anuncio","","anúncio do tema, fácil de trocar"],
-    ["03:38","▶️ Volta do intervalo — Dicas do Dia","volta","","pode trocar, sem remover — sem áudio falso"],
-    ["03:40","💡 Quarta dica completa","","","sem áudio falso, falta gravar"],
-    ["03:52","💡 Quinta dica completa","","","sem áudio falso, falta gravar"],
-    ["04:04","💡 Sexta dica completa","","","sem áudio falso, falta gravar"],
-    ["04:16","🎙️ Encerramento — Dicas do Dia","encerramento","","pode trocar, sem remover — sem áudio falso"]],
+    ["03:38", "▶️ Volta do intervalo — Dicas do Dia", "volta", "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/dicas-dia-08-volta-intervalo.mp3", "fala exata: Estamos de volta com o Dicas do Dia, aqui na Rádio RS. Já ouvimos organizar a bolsa ou a mochila, conferir as contas da semana e ligar para alguém da família. Fique agora com a quarta dica."],
+    ["03:40", "💡 Quarta dica completa: preparar a marmita com antecedência", "", "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/dicas-dia-09-quarta-dica-marmita.mp3", "fala exata: A quarta dica é preparar a marmita com antecedência, pensando na semana. Quem trabalha fora e leva marmita sabe que decidir o cardápio na correria da manhã cansa e faz gastar mais. Dê uma olhada no que tem na geladeira e já pense nas marmitas dos próximos dias: um arroz com feijão e ovo, um frango desfiado com legumes, uma macarronada simples. Cozinhe um pouco a mais no jantar e já deixe a marmita do dia seguinte pronta na geladeira. Marmita preparada economiza dinheiro, evita comida de rua todo dia e ajuda a comer melhor, com comida caseira e tempero conhecido."],
+    ["03:52", "💡 Quinta dica completa: deixar a roupa separada na noite anterior", "", "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/dicas-dia-10-quinta-dica-roupa-separada.mp3", "fala exata: A quinta dica é deixar a roupa separada na noite anterior. Parece bobagem, mas acordar e já saber o que vestir economiza tempo e evita aquela correria procurando camisa limpa e meia que combine. Separe a roupa do trabalho ou do compromisso do dia seguinte, confira se está limpa e passada, e deixe tudo num cabide ou numa cadeira. Se tiver criança em casa, separe a roupa dela também, que a manhã fica bem mais tranquila para todo mundo. Quem acorda organizado começa o dia com a cabeça leve, sem estresse logo cedo."],
+    ["04:04", "💡 Sexta dica completa: fazer a lista de compras da semana", "", "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/dicas-dia-11-sexta-dica-lista-de-compras.mp3", "fala exata: A sexta dica é fazer a lista de compras da semana antes de sair de casa. Abra a geladeira e o armário, veja o que está faltando de verdade e anote num papel ou no celular, na ordem das coisas mais importantes. Com a lista na mão, você compra só o que precisa, não esquece o principal e não gasta dinheiro à toa com o que já tem em casa. Se der, escolha um dia certo da semana para as compras, para não ir ao mercado todo dia. Lista feita com calma é dinheiro economizado e semana mais organizada."],
+    ["04:16", "🎙️ Encerramento — Dicas do Dia", "encerramento", "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/dicas-dia-12-encerramento-6-dicas.mp3", "fala exata: E assim termina o Dicas do Dia de hoje, aqui na Rádio RS. Foram seis dicas para começar bem a semana: organizar a bolsa ou a mochila, conferir as contas da semana, ligar para alguém da família, preparar a marmita com antecedência, deixar a roupa separada na noite anterior e fazer a lista de compras da semana. Coisa simples, feita com calma, que deixa a semana mais leve. Obrigado pela companhia. Continue com a nossa programação."]],
   "piadas": [
     ["08:41","🎙️ Abertura — Piadas","abertura","","pode trocar, sem remover — sem áudio falso"],
     ["08:43","😄 Primeira piada","","piadas/piada-01.mp3","Nilton Pinto e Tom Carvalho, chamada antes"],
@@ -4934,7 +5037,7 @@ DJCore.opcoesAberturaPrograma = function (programa, falas,
      verdade, sem assunto sem áudio nem fala de outro
      programa. */
   if (programa === "dicas-saude" || programa === "historia"
-      || programa === "receitas") {
+      || programa === "dicas-dia" || programa === "receitas") {
     var aberturaExata = ((DJCore.ROTEIROS[programa] || {})
       .blocos || []).filter(function (b) {
         return b && b.fixo === "abertura" && b.url; })[0];
@@ -4990,8 +5093,8 @@ DJCore.opcoesPosicaoPrograma = function (programa, tipo, falas,
     if (bloco && bloco.fixo === tipo && bloco.url)
       juntar(bloco.nome, bloco.url);
   });
-  var exatoDoPrograma = ["receitas", "dicas-saude",
-    "boa-madrugada", "oracao"].indexOf(programa) >= 0;
+  var exatoDoPrograma = ["receitas", "dicas-saude", "historia",
+    "dicas-dia", "boa-madrugada", "oracao"].indexOf(programa) >= 0;
   if (exatoDoPrograma) return saida;
   var noiteFechada = ["noite", "curta", "lenda",
     "adivinhacao", "causo"].indexOf(programa) >= 0;
@@ -5045,6 +5148,22 @@ DJCore.opcoesTrocaPosicao = function (programa, bloco, falas,
       || categoria === "encerramento") {
     itens = DJCore.opcoesPosicaoPrograma(programa, categoria,
       falas, mensagens);
+  } else if ((programa === "historia" || programa === "dicas-dia")
+      && categoria === "assunto") {
+    /* Tela 24: história só troca por história completa com
+       áudio exato (primeira, segunda, terceira ou quarta) e
+       dica só por dica completa exata (primeira a sexta),
+       sem assunto sem áudio nem fala genérica. */
+    var blocosExatosProg = (DJCore.ROTEIROS[programa] || {})
+      .blocos || [];
+    var padraoCompleta = programa === "historia"
+      ? /história completa/i : /dica completa/i;
+    itens = blocosExatosProg.filter(function (b) {
+      return b && b.url && padraoCompleta.test(b.nome || "");
+    }).map(function (b) {
+      return { nome: b.nome, url: b.url, desc: b.desc,
+        programa: programa };
+    });
   } else if (programa === "dicas-saude"
       && (categoria === "assunto" || categoria === "anuncio")) {
     /* Saúde: dica só troca por dica completa com áudio
@@ -5795,7 +5914,7 @@ DJCore.manterLigadoAposFalha = function (ligado, desligadoNaMao) {
    DJ_TELA_VERSAO sobe a cada tela publicada (publicar-tela-dj.sh).
    Correção só de tela entra sem APK; mudança nativa de verdade
    (permissão/serviço do aparelho) ainda pede arquivo novo. */
-var DJ_TELA_VERSAO = 23;
+var DJ_TELA_VERSAO = 24;
 var DJ_TELA_DATA = "20/12/2026";
 DJCore.TELA_VERSAO = DJ_TELA_VERSAO;
 DJCore.TELA_DATA = DJ_TELA_DATA;
@@ -8517,11 +8636,13 @@ if (typeof document !== "undefined" && document.getElementById) {
   var ouvirEscolhaNome = "";
   var ouvirAguardandoNativo = null;
   function blocosAtuais(programa) {
-    var blocos = DJCore.atualizarNomeHistoriasDoDia(programa,
+    var blocos = DJCore.juntarOracaoBomDiaViola(programa,
+      DJCore.atualizarAudiosHistoriasDicas(programa,
+      DJCore.atualizarNomeHistoriasDoDia(programa,
       DJCore.limparDescFixadaRoteiro(
       DJCore.atualizarCampanhaRoteiro(
         roteirosEditados[programa]
-        || DJCore.roteiroPadrao(programa))));
+        || DJCore.roteiroPadrao(programa))))));
     /* Frase Bonita e Jornal da tarde não têm intervalo:
        a parte do anúncio entra no roteiro guardado também. */
     var dadosProg = DJCore.OUTROS_ROTEIROS.filter(function (o) {
@@ -8632,26 +8753,28 @@ if (typeof document !== "undefined" && document.getElementById) {
      arquivos separados publicados junto da tela, para a
      tela nao ficar pesada demais para atualizar. Busca uma
      vez, guarda na memoria e o Ouvir toca o audio exato. */
-  var exatasCarregadas = false, exatasCarregando = null;
-  function garantirAudiosExatos() {
-    if (exatasCarregadas) return Promise.resolve(true);
-    if (exatasCarregando) return exatasCarregando;
+  var exatasPartesCarregadas = {}, exatasCarregando = {};
+  function garantirAudiosExatos(arquivo) {
+    if (arquivo && DJCore.AUDIOS_EXATOS_DADOS[arquivo])
+      return Promise.resolve(true);
+    var n = arquivo && DJCore.AUDIOS_EXATOS_PARTE
+      ? DJCore.AUDIOS_EXATOS_PARTE[arquivo] : null;
+    if (!n) return Promise.resolve(false);
+    if (exatasPartesCarregadas[n]) return Promise.resolve(true);
+    if (exatasCarregando[n]) return exatasCarregando[n];
     var base = "https://railsorafael-cell.github.io/Radio-RS-/";
-    exatasCarregando = Promise.all([1, 2, 3, 4].map(function (n) {
-      return fetch(base + "dj-exatas-" + n + ".json?v=" + DJ_TELA_VERSAO)
-        .then(function (r) { return r.ok ? r.json() : {}; })
-        .catch(function () { return {}; });
-    })).then(function (partes) {
-      partes.forEach(function (parte) {
+    exatasCarregando[n] = fetch(base + "dj-exatas-" + n
+        + ".json?v=" + DJ_TELA_VERSAO)
+      .then(function (r) { return r.ok ? r.json() : {}; })
+      .catch(function () { return {}; })
+      .then(function (parte) {
         Object.keys(parte || {}).forEach(function (k) {
           DJCore.AUDIOS_EXATOS_DADOS[k] = parte[k]; });
+        exatasPartesCarregadas[n] = true;
+        delete exatasCarregando[n];
+        return !!DJCore.AUDIOS_EXATOS_DADOS[arquivo];
       });
-      exatasCarregadas = Object.keys(
-        DJCore.AUDIOS_EXATOS_DADOS).Object.keys(dados).length >= 31;
-      exatasCarregando = null;
-      return exatasCarregadas;
-    });
-    return exatasCarregando;
+    return exatasCarregando[n];
   }
   function alternarOuvirEscolha(item, indice, jaBuscouExatas) {
     if (!item) return;
@@ -8659,8 +8782,9 @@ if (typeof document !== "undefined" && document.getElementById) {
         && String(item.url || "").indexOf("dj-falas/exatas/") >= 0
         && !DJCore.previaGravadaItem(item)) {
       avisoRoteiro("Buscando o áudio exato da programação…");
-      garantirAudiosExatos().then(function () {
-        alternarOuvirEscolha(item, indice, true); });
+      garantirAudiosExatos(String(item.url).split("/").pop())
+        .then(function () {
+          alternarOuvirEscolha(item, indice, true); });
       return;
     }
     var chave = DJCore.chaveOuvirItem(item, indice);
