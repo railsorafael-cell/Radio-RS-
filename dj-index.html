@@ -3269,10 +3269,16 @@ var DJCore = {
      nesses horarios depois, fica. */
   tirarQuadradinhosBomDiaViola: function (blocos) {
     if (!Array.isArray(blocos)) return { blocos: blocos, mudou: false };
-    var tirar = { "07:15": true, "07:20": true,
-      "07:28": true, "07:35": true };
+    /* Tela 44: aceita hora guardada de qualquer jeito
+       ("07:15", "7:15", "07h15", com espaco ou faixa
+       "07:15-07:20"), para o quadradinho nao escapar
+       da limpeza por formato diferente no celular. */
+    var tirarMin = { 435: true, 440: true, 448: true, 455: true };
     var saida = blocos.filter(function (b) {
-      return !(b && tirar[String(b.hora || "")]);
+      var m = String((b && b.hora) || "").trim()
+        .match(/^(\d{1,2})[:hH](\d{2})/);
+      if (!m) return true;
+      return !tirarMin[Number(m[1]) * 60 + Number(m[2])];
     });
     return { blocos: saida, mudou: saida.length !== blocos.length };
   },
@@ -7252,7 +7258,7 @@ DJCore.manterLigadoAposFalha = function (ligado, desligadoNaMao) {
    DJ_TELA_VERSAO sobe a cada tela publicada (publicar-tela-dj.sh).
    Correção só de tela entra sem APK; mudança nativa de verdade
    (permissão/serviço do aparelho) ainda pede arquivo novo. */
-var DJ_TELA_VERSAO = 43;
+var DJ_TELA_VERSAO = 44;
 var DJ_TELA_DATA = "21/12/2026";
 DJCore.TELA_VERSAO = DJ_TELA_VERSAO;
 DJCore.TELA_DATA = DJ_TELA_DATA;
@@ -9965,6 +9971,14 @@ if (typeof document !== "undefined" && document.getElementById) {
     return DJCore.programaVazioTela32(programa)
       && !roteirosCheios[programa];
   }
+  /* Tela 44: liberado = ele colocou intervalo novo em
+     07:15/07:20/07:28/07:35 depois da limpeza; lido
+     antes de qualquer leitura de roteiro. */
+  var bomDiaViolaQuatroLiberados = false;
+  try {
+    bomDiaViolaQuatroLiberados = localStorage.getItem(
+      "dj-radio-rs-bom-dia-viola-quatro-liberados-tela44") === "1";
+  } catch (e) {}
   /* Tela 32: esvazia UMA VEZ SÓ os quadradinhos do Bom Dia
      Viola até o Reta Final (inclusive jornais e orações
      desse trecho). Antes do Bom Dia Viola não mexe. O que
@@ -10008,23 +10022,54 @@ if (typeof document !== "undefined" && document.getElementById) {
         "dj-radio-rs-piadas-hoje-2026-12-21", "1");
     }
   } catch (e) {}
-  /* Tela 43: tira os quadradinhos 07:15, volta 07:20,
-     07:28 e 07:35 do Bom Dia Viola guardado neste
-     celular, uma vez so, sem apagar o resto do roteiro
-     que ele montou. Encerramento das 07:40 fica. */
+  /* Tela 44 (21/12/2026 16:12): ele atualizou de novo e
+     os quadradinhos 07:15, volta 07:20, 07:28 e 07:35
+     AINDA apareciam. A limpeza da tela 43 era uma vez so
+     com marca guardada: se a marca gravou antes de a
+     limpeza pegar no roteiro guardado (ou uma tela velha
+     ainda aberta regravou o roteiro antigo por cima),
+     ela nunca mais rodava. Agora: marca NOVA da tela 44
+     (a da 43 nao segura nada), limpeza nas DUAS copias
+     guardadas (a junta e a separada da manha) e filtro
+     na leitura em blocosAtuais ate ele mesmo colocar um
+     intervalo novo nesses horarios (ai libera e fica).
+     O resto do roteiro dele fica intacto: piadas
+     06:55/07:05, propaganda 06:17 do intervalo das
+     06:15 e encerramento das 07:40 continuam. */
   try {
     if (localStorage.getItem(
-        "dj-radio-rs-tirar-bom-dia-viola-0715-0720-0728-0735-tela43")
+        "dj-radio-rs-tirar-bom-dia-viola-0715-0720-0728-0735-tela44")
         !== "1") {
       var semQuadradinhos = DJCore.tirarQuadradinhosBomDiaViola(
         blocosAtuais("manha"));
       roteirosEditados.manha = semQuadradinhos.blocos;
-      localStorage.setItem("dj-radio-rs-roteiro-editado-manha",
-        JSON.stringify(roteirosEditados.manha));
-      localStorage.setItem("dj-radio-rs-roteiros-editados",
-        JSON.stringify(roteirosEditados));
+      try { localStorage.setItem("dj-radio-rs-roteiro-editado-manha",
+        JSON.stringify(roteirosEditados.manha)); } catch (e2) {}
+      try { localStorage.setItem("dj-radio-rs-roteiros-editados",
+        JSON.stringify(roteirosEditados)); } catch (e3) {}
+      /* Limpa tambem cada copia guardada direto do
+         armazenamento, caso uma tenha ficado diferente
+         da outra e a leitura seguinte pegue a velha. */
+      try {
+        var copiaSeparada = JSON.parse(localStorage.getItem(
+          "dj-radio-rs-roteiro-editado-manha") || "null");
+        if (Array.isArray(copiaSeparada))
+          localStorage.setItem("dj-radio-rs-roteiro-editado-manha",
+            JSON.stringify(DJCore.tirarQuadradinhosBomDiaViola(
+              copiaSeparada).blocos));
+      } catch (e4) {}
+      try {
+        var copiaJunta = JSON.parse(localStorage.getItem(
+          "dj-radio-rs-roteiros-editados") || "{}");
+        if (copiaJunta && Array.isArray(copiaJunta.manha)) {
+          copiaJunta.manha = DJCore.tirarQuadradinhosBomDiaViola(
+            copiaJunta.manha).blocos;
+          localStorage.setItem("dj-radio-rs-roteiros-editados",
+            JSON.stringify(copiaJunta));
+        }
+      } catch (e5) {}
       localStorage.setItem(
-        "dj-radio-rs-tirar-bom-dia-viola-0715-0720-0728-0735-tela43",
+        "dj-radio-rs-tirar-bom-dia-viola-0715-0720-0728-0735-tela44",
         "1");
     }
   } catch (e) {}
@@ -10064,11 +10109,19 @@ if (typeof document !== "undefined" && document.getElementById) {
        conteúdo por cima: nem oração, nem campanha, nem
        anúncio do próximo programa. */
     if (programaVazioAgora(programa)) {
-      if (roteirosEditados[programa])
-        return DJCore.identificarIntervalosRoteiro(programa,
-          roteirosEditados[programa]);
-      return DJCore.esvaziarRoteiroTela32(programa,
-        DJCore.roteiroPadrao(programa));
+      var blocosVazios = roteirosEditados[programa]
+        ? DJCore.identificarIntervalosRoteiro(programa,
+            roteirosEditados[programa])
+        : DJCore.esvaziarRoteiroTela32(programa,
+            DJCore.roteiroPadrao(programa));
+      /* Tela 44: os quatro quadradinhos tirados nao
+         voltam na leitura, mesmo se uma copia guardada
+         antiga reaparecer; so voltam se ele colocar um
+         intervalo novo nesses horarios (liberado). */
+      if (programa === "manha" && !bomDiaViolaQuatroLiberados)
+        blocosVazios = DJCore.tirarQuadradinhosBomDiaViola(
+          blocosVazios).blocos;
+      return blocosVazios;
     }
     var blocos = DJCore.identificarIntervalosRoteiro(programa,
       DJCore.anunciarProximoPrograma(programa,
@@ -10098,6 +10151,8 @@ if (typeof document !== "undefined" && document.getElementById) {
           return DJCore.minutosBlocoRoteiro(a.hora)
             - DJCore.minutosBlocoRoteiro(b.hora); });
     }
+    if (programa === "manha" && !bomDiaViolaQuatroLiberados)
+      blocos = DJCore.tirarQuadradinhosBomDiaViola(blocos).blocos;
     return blocos;
   }
   function guardarRoteirosEditados() {
@@ -10118,6 +10173,18 @@ if (typeof document !== "undefined" && document.getElementById) {
         localStorage.setItem("dj-radio-rs-roteiro-noite-railso-v47", "1");
       if (roteiroAberto === "manha")
         localStorage.setItem("dj-radio-rs-roteiro-manha-arrumadinho-v51", "1");
+      /* Tela 44: se ele mesmo colocou/mudou um intervalo
+         para 07:15, 07:20, 07:28 ou 07:35 no Bom Dia
+         Viola, libera: o filtro da leitura para de tirar
+         e o intervalo novo dele fica guardado. */
+      if (roteiroAberto === "manha" && !bomDiaViolaQuatroLiberados
+          && Array.isArray(roteirosEditados.manha)
+          && DJCore.tirarQuadradinhosBomDiaViola(
+               roteirosEditados.manha).mudou) {
+        bomDiaViolaQuatroLiberados = true;
+        localStorage.setItem(
+          "dj-radio-rs-bom-dia-viola-quatro-liberados-tela44", "1");
+      }
     } catch (e) {}
   }
   /* Pedidos do povo já achados na pastinha, para aparecerem
