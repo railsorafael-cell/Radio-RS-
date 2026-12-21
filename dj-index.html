@@ -2261,6 +2261,18 @@ var DJCore = {
   CHAMADA_PIADA_DUPLA: { nome: "🎙️ Segura essas piadas",
     url: "falas/11-chamar-piada-2.mp3",
     texto: "Agora segura essas piadas, que é hora de rir!" },
+  /* Oração do Bom Dia Viola: um quadradinho só,
+     06:00–06:05, com abertura da oração, oração inteira e
+     final da oração no mesmo áudio, voz de homem locutor
+     (não é a voz do Railso). Trocar só por outra oração
+     inteira assim. Os programas Oração 00:01–00:06 e
+     18:00–18:06 continuam com três quadradinhos separados:
+     abertura, oração e encerramento. */
+  ORACOES_BOM_DIA_VIOLA: [
+    {"nome": "🙏 Oração inteira do Bom Dia Viola 06:00–06:05", "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/oracao-bom-dia-viola-1-homem.mp3", "desc": "fala exata: Agora é hora da oração aqui no Bom Dia Viola. Acalme o coração e ore com a gente. Vamos fazer uma oração para começar bem o dia. Que Deus abençoe você, a sua casa e toda a sua família, proteja quem você ama e traga paz para o seu coração. Que Ele abençoe o seu trabalho, abra as portas certas e dê saúde e força para você vencer as lutas de hoje. Que nenhuma tristeza fique maior que a sua fé, e que o seu dia seja cheio de luz. Amém! Encerramos aqui a nossa oração. Que Deus guarde você e a sua família por todo este dia. Amém."},
+    {"nome": "🙏 Oração da manhã pela família 06:00–06:05", "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/oracao-bom-dia-viola-2-homem.mp3", "desc": "fala exata: Agora é hora da oração aqui no Bom Dia Viola. Acalme o coração e ore com a gente. Senhor, nesta manhã colocamos a nossa família em Tuas mãos. Guarda a nossa casa, protege as nossas crianças e os nossos idosos, e abençoa cada pessoa que está saindo para trabalhar. Dá saúde a quem está doente, consolo a quem está triste e força a quem está cansado. Que na nossa casa tenha paz, respeito e amor, e que a gente saiba agradecer pelo dia que está começando. Amém! Encerramos aqui a nossa oração. Que Deus abençoe a sua família e guarde a sua casa por todo este dia. Amém."},
+    {"nome": "🙏 Oração da manhã pelo trabalho e pela saúde 06:00–06:05", "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/oracao-bom-dia-viola-3-homem.mp3", "desc": "fala exata: Agora é hora da oração aqui no Bom Dia Viola. Acalme o coração e ore com a gente. Senhor, abençoa o nosso trabalho de hoje. Abre as portas certas para quem está procurando emprego, dá força e sabedoria para quem já está trabalhando e protege quem trabalha na rua, na roça e na estrada. Cuida também da nossa saúde: fortalece o nosso corpo, acalma a nossa mente e renova as nossas forças para vencer as lutas de hoje. Que a gente volte para casa em paz no fim do dia. Amém! Encerramos aqui a nossa oração. Que Deus abençoe o seu trabalho, a sua saúde e o seu caminho por todo este dia. Amém."},
+    {"nome": "🙏 Oração da manhã de agradecimento 06:00–06:05", "url": "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/oracao-bom-dia-viola-4-homem.mp3", "desc": "fala exata: Agora é hora da oração aqui no Bom Dia Viola. Acalme o coração e ore com a gente. Senhor, obrigado por mais um dia de vida. Obrigado pela nossa casa, pela nossa família, pelo alimento na mesa e pela força para continuar. Perdoa as nossas falhas e ensina a gente a ter paciência, humildade e um coração agradecido. Que hoje a gente saiba fazer o bem, falar com carinho e confiar que o Senhor está cuidando de tudo. Amém! Encerramos aqui a nossa oração. Que Deus guarde você e a sua família, com gratidão e paz por todo este dia. Amém."}],
   ROTEIROS: {
     /* Bom Dia Viola arrumadinho (pedido do Railso em
        18/12/2026): espaço livre vazio para ele escolher o
@@ -2280,7 +2292,7 @@ var DJCore = {
       { hora: "05:40", nome: "📢 Propaganda ou música curtinha", tipo: "anuncio", categoria: "anuncio", livreAposIntervalo: "05:30", url: "musicas/cheirinho-de-mulher.m4a", desc: "propaganda que você pode arrumar/trocar" },
       { hora: "05:45", nome: "▶️ Volta do intervalo do Bom Dia Viola", tipo: "fala", fixo: "volta", url: "falas/251-roteiro-volta-intervalo-maior.mp3", desc: "pode trocar, sem remover" },
       { hora: "05:52", nome: "❓ Verdade ou mentira", tipo: "verdade", programa: "manha", desc: "quadro" },
-      { hora: "06:00", nome: "🙏 Oração 06:00–06:05", tipo: "fala", fixo: "oracao", url: "falas/250-roteiro-oracao-manha-maior.mp3", desc: "oração inteira, um quadradinho só: pode trocar por outra oração inteira e usar em cima da música" },
+      { hora: "06:00", nome: "🙏 Oração 06:00–06:05", tipo: "fala", fixo: "oracao", url: "https://railsorafael-cell.github.io/Radio-RS-/dj-falas/exatas/oracao-bom-dia-viola-1-homem.mp3", desc: "fala exata: Agora é hora da oração aqui no Bom Dia Viola. Acalme o coração e ore com a gente. Vamos fazer uma oração para começar bem o dia. Que Deus abençoe você, a sua casa e toda a sua família, proteja quem você ama e traga paz para o seu coração. Que Ele abençoe o seu trabalho, abra as portas certas e dê saúde e força para você vencer as lutas de hoje. Que nenhuma tristeza fique maior que a sua fé, e que o seu dia seja cheio de luz. Amém! Encerramos aqui a nossa oração. Que Deus guarde você e a sua família por todo este dia. Amém." },
       { hora: "06:15", nome: "⏸️ Intervalo do Bom Dia Viola (abertura)", tipo: "fala", fixo: "intervalo", url: "falas/248-roteiro-intervalo-bom-dia-viola-maior.mp3", desc: "pode trocar, sem remover" },
       { hora: "06:17", nome: "📢 Propaganda ou música curtinha", tipo: "anuncio", categoria: "anuncio", livreAposIntervalo: "06:15", url: "musicas/campeao-do-milenio.m4a", desc: "propaganda que você pode arrumar/trocar" },
       { hora: "06:20", nome: "📢 Propaganda ou música curtinha", tipo: "anuncio", categoria: "anuncio", livreAposIntervalo: "06:15", url: "musicas/barquinha-de-ouro.m4a", desc: "propaganda que você pode arrumar/trocar" },
@@ -2477,8 +2489,21 @@ var DJCore = {
       return b && (b.oracaoPar === "final"
         || (b.hora === "06:05"
           && /Oração: final/.test(String(b.nome || "")))); };
-    if (!blocos.some(ehComeco) && !blocos.some(ehFinal))
-      return blocos;
+    if (!blocos.some(ehComeco) && !blocos.some(ehFinal)) {
+      return blocos.map(function (bloco) {
+        if (bloco && bloco.hora === "06:00"
+            && /Oração 06:00/.test(String(bloco.nome || ""))
+            && /250-roteiro-oracao/.test(String(bloco.url || ""))) {
+          var copia = {};
+          Object.keys(bloco).forEach(function (k) {
+            copia[k] = bloco[k]; });
+          copia.url = DJCore.ORACOES_BOM_DIA_VIOLA[0].url;
+          copia.desc = DJCore.ORACOES_BOM_DIA_VIOLA[0].desc;
+          return copia;
+        }
+        return bloco;
+      });
+    }
     var saida = [], juntado = false;
     blocos.forEach(function (bloco) {
       if (ehFinal(bloco)) {
@@ -2491,9 +2516,10 @@ var DJCore = {
           copiaF.tipo = "fala";
           copiaF.fixo = "oracao";
           delete copiaF.oracaoPar;
-          copiaF.desc = "oração inteira, um quadradinho só: "
-            + "pode trocar por outra oração inteira e usar "
-            + "em cima da música";
+          if (/250-roteiro-oracao/.test(String(copiaF.url || ""))) {
+            copiaF.url = DJCore.ORACOES_BOM_DIA_VIOLA[0].url;
+            copiaF.desc = DJCore.ORACOES_BOM_DIA_VIOLA[0].desc;
+          }
           saida.push(copiaF);
           juntado = true;
         }
@@ -2509,9 +2535,10 @@ var DJCore = {
         copia.tipo = "fala";
         copia.fixo = "oracao";
         delete copia.oracaoPar;
-        copia.desc = "oração inteira, um quadradinho só: "
-          + "pode trocar por outra oração inteira e usar "
-          + "em cima da música";
+        if (/250-roteiro-oracao/.test(String(copia.url || ""))) {
+          copia.url = DJCore.ORACOES_BOM_DIA_VIOLA[0].url;
+          copia.desc = DJCore.ORACOES_BOM_DIA_VIOLA[0].desc;
+        }
         var final = blocos.filter(ehFinal)[0];
         if (final && final.jaTocouHoje)
           copia.jaTocouHoje = final.jaTocouHoje;
@@ -4037,7 +4064,7 @@ DJCore.AUDIOS_EXATOS = {
 DJCore.AUDIOS_EXATOS_DADOS = {};
 /* Em qual arquivo dj-exatas-N.json fica cada audio exato,
    para baixar so o pedaco do audio apertado no Ouvir. */
-DJCore.AUDIOS_EXATOS_PARTE = {"como-mandar-recado-homem.mp3": 1, "dicas-dia-01-abertura-6-dicas.mp3": 6, "dicas-dia-02-primeira-dica-bolsa-mochila.mp3": 10, "dicas-dia-03-segunda-dica-contas-da-semana.mp3": 9, "dicas-dia-04-terceira-dica-ligar-para-familia.mp3": 9, "dicas-dia-05-abertura-intervalo.mp3": 5, "dicas-dia-08-volta-intervalo.mp3": 8, "dicas-dia-09-quarta-dica-marmita.mp3": 10, "dicas-dia-10-quinta-dica-roupa-separada.mp3": 7, "dicas-dia-11-sexta-dica-lista-de-compras.mp3": 8, "dicas-dia-12-encerramento-6-dicas.mp3": 10, "festa-pronta-homem.mp3": 4, "historias-02-primeira-historia-pouso-paciencia.mp3": 5, "historias-03-segunda-historia-manoel-batista-capela.mp3": 6, "historias-04-abertura-intervalo.mp3": 7, "historias-08-volta-intervalo.mp3": 5, "historias-09-terceira-historia-distrito-vila-cidade.mp3": 7, "historias-10-quarta-historia-nome-para-de-minas.mp3": 8, "historias-11-encerramento.mp3": 9, "historias-do-dia-abertura.mp3": 1, "lojinha-radio-rs-homem.mp3": 3, "oracao-abertura.mp3": 1, "oracao-completa.mp3": 2, "oracao-encerramento.mp3": 3, "propaganda-inovacao-homem.mp3": 2, "receitas-01-abertura.mp3": 4, "receitas-02-receita-completa-1-arroz-de-forno.mp3": 1, "receitas-03-receita-completa-2-frango-com-quiabo.mp3": 2, "receitas-04-receita-completa-3-tutu-de-feijao.mp3": 3, "receitas-05-abertura-intervalo.mp3": 4, "receitas-06-anuncio-1-ingrediente-fresco.mp3": 1, "receitas-07-anuncio-2-conferir-a-lista.mp3": 2, "receitas-08-volta-intervalo.mp3": 3, "receitas-09-receita-completa-1-bolo-de-cenoura.mp3": 4, "receitas-10-receita-completa-2-salada-de-maionese.mp3": 1, "receitas-11-receita-completa-3-farofa-de-natal.mp3": 2, "receitas-12-encerramento.mp3": 3, "saude-01-abertura-4-dicas.mp3": 1, "saude-02-dica-completa-1-cuidar-dos-pes.mp3": 4, "saude-03-dica-completa-2-remedio-na-hora-certa.mp3": 1, "saude-05-abertura-intervalo.mp3": 2, "saude-06-anuncio-1-vacina-em-dia.mp3": 3, "saude-07-anuncio-2-beber-agua.mp3": 4, "saude-08-volta-intervalo.mp3": 1, "saude-09-terceira-dica-cuidar-dos-olhos.mp3": 2, "saude-10-quarta-dica-postura-ao-carregar-peso.mp3": 3, "saude-12-encerramento-4-dicas.mp3": 4, "saude-anuncio-3-procurar-posto.mp3": 1};
+DJCore.AUDIOS_EXATOS_PARTE = {"como-mandar-recado-homem.mp3": 1, "dicas-dia-01-abertura-6-dicas.mp3": 6, "dicas-dia-02-primeira-dica-bolsa-mochila.mp3": 10, "dicas-dia-03-segunda-dica-contas-da-semana.mp3": 9, "dicas-dia-04-terceira-dica-ligar-para-familia.mp3": 9, "dicas-dia-05-abertura-intervalo.mp3": 5, "dicas-dia-08-volta-intervalo.mp3": 8, "dicas-dia-09-quarta-dica-marmita.mp3": 10, "dicas-dia-10-quinta-dica-roupa-separada.mp3": 7, "dicas-dia-11-sexta-dica-lista-de-compras.mp3": 8, "dicas-dia-12-encerramento-6-dicas.mp3": 10, "festa-pronta-homem.mp3": 4, "historias-02-primeira-historia-pouso-paciencia.mp3": 5, "historias-03-segunda-historia-manoel-batista-capela.mp3": 6, "historias-04-abertura-intervalo.mp3": 7, "historias-08-volta-intervalo.mp3": 5, "historias-09-terceira-historia-distrito-vila-cidade.mp3": 7, "historias-10-quarta-historia-nome-para-de-minas.mp3": 8, "historias-11-encerramento.mp3": 9, "historias-do-dia-abertura.mp3": 1, "lojinha-radio-rs-homem.mp3": 3, "oracao-abertura.mp3": 1, "oracao-bom-dia-viola-1-homem.mp3": 11, "oracao-bom-dia-viola-2-homem.mp3": 11, "oracao-bom-dia-viola-3-homem.mp3": 11, "oracao-bom-dia-viola-4-homem.mp3": 11, "oracao-completa.mp3": 2, "oracao-encerramento.mp3": 3, "propaganda-inovacao-homem.mp3": 2, "receitas-01-abertura.mp3": 4, "receitas-02-receita-completa-1-arroz-de-forno.mp3": 1, "receitas-03-receita-completa-2-frango-com-quiabo.mp3": 2, "receitas-04-receita-completa-3-tutu-de-feijao.mp3": 3, "receitas-05-abertura-intervalo.mp3": 4, "receitas-06-anuncio-1-ingrediente-fresco.mp3": 1, "receitas-07-anuncio-2-conferir-a-lista.mp3": 2, "receitas-08-volta-intervalo.mp3": 3, "receitas-09-receita-completa-1-bolo-de-cenoura.mp3": 4, "receitas-10-receita-completa-2-salada-de-maionese.mp3": 1, "receitas-11-receita-completa-3-farofa-de-natal.mp3": 2, "receitas-12-encerramento.mp3": 3, "saude-01-abertura-4-dicas.mp3": 1, "saude-02-dica-completa-1-cuidar-dos-pes.mp3": 4, "saude-03-dica-completa-2-remedio-na-hora-certa.mp3": 1, "saude-05-abertura-intervalo.mp3": 2, "saude-06-anuncio-1-vacina-em-dia.mp3": 3, "saude-07-anuncio-2-beber-agua.mp3": 4, "saude-08-volta-intervalo.mp3": 1, "saude-09-terceira-dica-cuidar-dos-olhos.mp3": 2, "saude-10-quarta-dica-postura-ao-carregar-peso.mp3": 3, "saude-12-encerramento-4-dicas.mp3": 4, "saude-anuncio-3-procurar-posto.mp3": 1};
 
 DJCore.montarRoteiroOutroPrograma = function (dados) {
   var descVer = "só para ver e escolher depois: não mexe na "
@@ -5192,6 +5219,12 @@ DJCore.opcoesTrocaPosicao = function (programa, bloco, falas,
             urlsSaude[item.url] = true; itens.push(item); }
         });
     }
+  } else if (categoria === "oracao" && programa === "manha") {
+    /* Bom Dia Viola: trocar só por outra oração inteira com
+       abertura e final, voz de homem locutor. */
+    itens = DJCore.ORACOES_BOM_DIA_VIOLA.map(function (o) {
+      return { nome: o.nome, url: o.url, desc: o.desc,
+        programa: programa }; });
   } else if (categoria === "oracao") {
     itens = DJCore.itensDaCategoria("oracao", programa, falas,
       musicas, piadas, pedidosItens, mensagens);
@@ -5251,6 +5284,7 @@ DJCore.opcoesTrocaPosicao = function (programa, bloco, falas,
   var atual = null;
   if (bloco && bloco.tipo !== "livre") {
     atual = { nome: bloco.nome, url: bloco.url || "",
+      desc: bloco.desc || "",
       semAudio: bloco.tipo === "assunto" || !bloco.url,
       assunto: bloco.tipo === "assunto",
       estaAquiAgora: true, programaOpcao: programa };
@@ -5914,7 +5948,7 @@ DJCore.manterLigadoAposFalha = function (ligado, desligadoNaMao) {
    DJ_TELA_VERSAO sobe a cada tela publicada (publicar-tela-dj.sh).
    Correção só de tela entra sem APK; mudança nativa de verdade
    (permissão/serviço do aparelho) ainda pede arquivo novo. */
-var DJ_TELA_VERSAO = 24;
+var DJ_TELA_VERSAO = 25;
 var DJ_TELA_DATA = "20/12/2026";
 DJCore.TELA_VERSAO = DJ_TELA_VERSAO;
 DJCore.TELA_DATA = DJ_TELA_DATA;
