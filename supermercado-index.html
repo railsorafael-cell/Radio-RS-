@@ -94,7 +94,7 @@ canvas{width:100%;border-radius:16px;background:#fdf6e3;display:block}
 <!-- PEDIDOS DO GERENTE -->
 <div class="tela" id="tPedidos">
 <h2>📋 Pedidos do gerente</h2>
-<p class="meio" style="font-size:20px">O gerente fez a entrevista.<br>Quem decide é você, dono!</p>
+<p class="meio" style="font-size:20px">O gerente faz entrevistas <b>2 vezes no mês: dia 10 e dia 20</b>.<br>Quem decide é você, dono!</p>
 <div id="listaPedidos"></div>
 <button class="cinza" onclick="ir('tMesa')">⬅ VOLTAR PARA A MESA</button>
 </div>
@@ -116,8 +116,8 @@ canvas{width:100%;border-radius:16px;background:#fdf6e3;display:block}
 
 <script>
 "use strict";
-var JOGO_TELA_VERSAO = 2;
-var JOGO_TELA_DATA = "21/12/2026";
+var JOGO_TELA_VERSAO = 3;
+var JOGO_TELA_DATA = "22/12/2026";
 var CARGOS=[
  {id:"embalador",nome:"Embalador",salario:1621,cor:"#ef7d00",emoji:"🛍️"},
  {id:"repositor",nome:"Repositor",salario:1750,cor:"#7b1fa2",emoji:"📦"},
@@ -144,7 +144,7 @@ function lojaNova(nome,bairro,preco,comprada){
  return {nome:nome,bairro:bairro,preco:preco,comprada:comprada,estoque:500,func:f};
 }
 function estadoNovo(){
- var s={dinheiro:650000,bonusInicio650:true,dia:1,hora:8*60,vendasHoje:0,totalVendas:0,salarioPagoMes:0,pedidos:[],entregas:[],
+ var s={dinheiro:650000,bonusInicio650:true,dia:1,hora:8*60,vendasHoje:0,totalVendas:0,salarioPagoMes:0,pedidos:[],entrevistasGerente:{},entregas:[],
   lojas:[lojaNova("Loja 1","Centro",0,true),lojaNova("Loja 2","Bairro São Paulo",250000,false),lojaNova("Loja 3","Recanto",400000,false)]};
  var f=s.lojas[0].func;
  f.caixa=2;f.embalador=1;f.repositor=1;f.padaria=1;f.frios=1;f.acougue=1;f.fiscal=1;
@@ -423,7 +423,7 @@ function assinarContrato(){
 function montarPedidos(){
  var div=document.getElementById("listaPedidos"); div.innerHTML="";
  if(!S.pedidos.length){
-  div.innerHTML="<div class='cartao meio'>Nenhum pedido agora.<br><span class='pequeno'>Contrate um gerente numa loja: ele faz entrevistas e manda os pedidos para você aprovar.</span></div>";
+  div.innerHTML="<div class='cartao meio'>Nenhum pedido agora.<br><span class='pequeno'>O gerente faz entrevistas 2 vezes no mês, no <b>dia 10</b> e no <b>dia 20</b>, e manda o pedido para você aprovar ou recusar. Sem gerente na loja, não vem pedido.</span></div>";
   return;
  }
  S.pedidos.forEach(function(p,i){
@@ -441,15 +441,30 @@ function montarPedidos(){
   dupla.appendChild(sim); dupla.appendChild(nao); d.appendChild(dupla); div.appendChild(d);
  });
 }
+/* Gerente faz entrevistas 2 vezes no mês do jogo: dia 10 e dia 20.
+   Pedido garantido nessas datas, sem sorte: cada loja com gerente manda 1 pedido.
+   Se o jogo atualizar (ou o gerente for contratado) depois da data, o pedido
+   daquela data chega na abertura/virada seguinte, sem perder e sem repetir. */
 function gerenteEntrevista(){
+ var mes=Math.floor((S.dia-1)/30)+1, diaMes=((S.dia-1)%30)+1;
+ var dataEntrevista=diaMes>=20?20:(diaMes>=10?10:0);
+ if(!dataEntrevista) return;
+ if(!S.entrevistasGerente) S.entrevistasGerente={};
+ var chave=mes+"-"+dataEntrevista;
+ if(S.entrevistasGerente[chave]) return;
+ var mandou=0;
  S.lojas.forEach(function(l,i){
-  if(l.comprada && l.func.gerente>0 && S.pedidos.length<5 && Math.random()<0.5){
+  if(l.comprada && l.func.gerente>0){
    var cargosLoja=["embalador","repositor","padaria","frios","caixa","acougue","fiscal"];
    var cid=cargosLoja[Math.floor(Math.random()*cargosLoja.length)];
    S.pedidos.push({nome:nomePessoa(),cargo:cid,loja:i});
-   aviso("📋 O gerente da "+l.nome+" mandou um pedido de contratação!");
+   mandou++;
   }
  });
+ if(!mandou) return; /* sem gerente ainda: não marca, para não perder a entrevista do mês */
+ S.entrevistasGerente[chave]=true;
+ salvar(); atualizarBarra();
+ aviso("📋 Entrevista do gerente (dia "+dataEntrevista+")! "+(mandou===1?"Chegou 1 pedido":"Chegaram "+mandou+" pedidos")+" para você aprovar ou recusar em PEDIDOS DO GERENTE.");
 }
 
 /* ---------- SALÁRIOS ---------- */
@@ -602,4 +617,5 @@ window.__jogoTelaAtualizada=function(estado,mensagem){
 };
 ir("tMesa");
 aviso("👋 Bem-vindo, dono! Abra a câmera e veja seu supermercado funcionando.");
+setTimeout(gerenteEntrevista,1500); /* se já passou do dia 10/20, o pedido chega ao abrir */
 </script></body></html>
