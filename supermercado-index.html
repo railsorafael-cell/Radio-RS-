@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Supermercado RS</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:Arial,Helvetica,sans-serif;background:#f3ead8;color:#222}
+#topo{position:relative;background:#c62828;color:#fff;padding:10px;text-align:center;border-bottom:6px solid #ffca28}
+#topo h1{margin:0;font-size:30px;letter-spacing:1px}
+#barra{display:flex;gap:6px;padding:8px;background:#fff3d6;font-weight:bold;font-size:17px;flex-wrap:wrap;justify-content:center}
+#barra span{background:#fff;border:2px solid #e0c98a;border-radius:12px;padding:5px 10px}
+.tela{display:none;padding:12px;max-width:560px;margin:0 auto}
+.tela.ativa{display:block}
+h2{font-size:26px;margin:6px 0 12px;text-align:center}
+button{display:block;width:100%;border:0;border-radius:18px;padding:18px 12px;margin:10px 0;font-size:23px;font-weight:bold;color:#fff;cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.35)}
+button:active{transform:translateY(2px)}
+.verde{background:#2e9e44}.azul{background:#1565d8}.vermelho{background:#d32f2f}.laranja{background:#ef7d00}
+.roxo{background:#7b1fa2}.cinza{background:#616161}.amarelo{background:#f9a825;color:#222}
+button:disabled{background:#bdbdbd;color:#666}
+.cartao{background:#fff;border-radius:18px;padding:14px;margin:10px 0;font-size:20px;box-shadow:0 2px 6px rgba(0,0,0,.15)}
+.linha{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #eee;font-size:20px}
+.linha:last-child{border-bottom:0}
+canvas{width:100%;border-radius:16px;background:#fdf6e3;display:block}
+#tvMini{border:10px solid #263238}
+#camGrande{border:8px solid #263238}
+#aviso{background:#fff8e1;border:3px solid #f9a825;border-radius:16px;padding:12px;font-size:20px;font-weight:bold;text-align:center;margin:10px 0;display:none}
+.grande{font-size:30px;font-weight:bold;text-align:center}
+.meio{text-align:center}
+.pequeno{font-size:16px;color:#555}
+.dupla{display:flex;gap:10px}.dupla button{flex:1}
+.lojasBtn{display:flex;gap:8px}.lojasBtn button{flex:1;font-size:19px;padding:13px 4px}
+.sel{outline:5px solid #ffca28}
+#btnSair{position:absolute;top:8px;right:8px;width:auto;padding:7px 12px;margin:0;font-size:15px;border-radius:12px;background:#7f1414;box-shadow:none}
+.assinatura{font-family:cursive;font-size:30px;color:#1565d8}
+</style></head><body>
+<div id="topo"><h1>🛒 SUPERMERCADO RS</h1><button id="btnSair" onclick="sairJogo()">🚪 Sair</button></div>
+<div id="barra">
+<span id="bDinheiro">💰 R$ 0</span><span id="bDia">📅 Dia 1</span><span id="bHora">🕗 08:00</span><span id="bVendas">🧾 Hoje: R$ 0</span>
+</div>
+
+<!-- MESA DO DONO -->
+<div class="tela" id="tMesa">
+<h2>🪑 Sua mesa, dono!</h2>
+<canvas id="tvMini" width="520" height="300"></canvas>
+<div id="aviso"></div>
+<button class="verde" onclick="abrirCamera()">📺 ABRIR A CÂMERA</button>
+<button class="azul" onclick="ir('tTelefone')">📞 TELEFONE — pedir produtos</button>
+<button class="laranja" onclick="ir('tContratar')">🤝 CONTRATAR GENTE</button>
+<button class="roxo" id="btnPedidos" onclick="ir('tPedidos')">📋 PEDIDOS DO GERENTE</button>
+<button class="amarelo" onclick="ir('tSalarios')">💵 SALÁRIOS — pagar dia 5</button>
+<button class="vermelho" onclick="ir('tFiliais')">🏪 FILIAIS — abrir outra loja</button>
+<button class="verde" onclick="atualizarJogo()">🔄 ATUALIZAR O JOGO</button>
+<p class="meio pequeno" id="estadoAtualizar">Atualiza aqui dentro, sem baixar arquivo novo. Precisa de internet. Seu progresso continua salvo.</p>
+<p class="meio pequeno">O jogo salva sozinho no seu celular.</p>
+</div>
+
+<!-- CÂMERA -->
+<div class="tela" id="tCamera">
+<h2 id="camTitulo">📺 CÂMERA — Loja 1</h2>
+<div class="lojasBtn" id="camLojas"></div>
+<canvas id="camGrande" width="520" height="560"></canvas>
+<div class="dupla">
+<button class="laranja" id="btnDeposito" onclick="alternarDeposito()">📦 VER O DEPÓSITO</button>
+<button class="azul" onclick="proximaCamera()">🔁 OUTRA CÂMERA</button>
+</div>
+<button class="vermelho" onclick="ir('tMesa')">❌ FECHAR A CÂMERA</button>
+</div>
+
+<!-- TELEFONE -->
+<div class="tela" id="tTelefone">
+<h2>📞 Telefone</h2>
+<p class="meio" style="font-size:20px">Ligue para a empresa e peça produtos.<br>O caminhão entrega no depósito.</p>
+<div id="listaEmpresas"></div>
+<button class="cinza" onclick="ir('tMesa')">⬅ VOLTAR PARA A MESA</button>
+</div>
+
+<!-- CONTRATAR -->
+<div class="tela" id="tContratar">
+<h2>🤝 Contratar gente</h2>
+<p class="meio" style="font-size:20px">Para qual loja?</p>
+<div class="lojasBtn" id="contratarLojas"></div>
+<div id="listaCargos"></div>
+<button class="cinza" onclick="ir('tMesa')">⬅ VOLTAR PARA A MESA</button>
+</div>
+
+<!-- CONTRATO -->
+<div class="tela" id="tContrato">
+<h2>✍️ Contrato de trabalho</h2>
+<div class="cartao" id="contratoTexto"></div>
+<button class="verde" id="btnAssinar">✍️ ELA ASSINA O CONTRATO</button>
+<button class="cinza" onclick="ir('tContratar')">⬅ VOLTAR</button>
+</div>
+
+<!-- PEDIDOS DO GERENTE -->
+<div class="tela" id="tPedidos">
+<h2>📋 Pedidos do gerente</h2>
+<p class="meio" style="font-size:20px">O gerente fez a entrevista.<br>Quem decide é você, dono!</p>
+<div id="listaPedidos"></div>
+<button class="cinza" onclick="ir('tMesa')">⬅ VOLTAR PARA A MESA</button>
+</div>
+
+<!-- SALÁRIOS -->
+<div class="tela" id="tSalarios">
+<h2>💵 Salários</h2>
+<div class="cartao" id="listaSalarios"></div>
+<div id="salarioAcao"></div>
+<button class="cinza" onclick="ir('tMesa')">⬅ VOLTAR PARA A MESA</button>
+</div>
+
+<!-- FILIAIS -->
+<div class="tela" id="tFiliais">
+<h2>🏪 Suas lojas</h2>
+<div id="listaFiliais"></div>
+<button class="cinza" onclick="ir('tMesa')">⬅ VOLTAR PARA A MESA</button>
+</div>
+
+<script>
+"use strict";
+var JOGO_TELA_VERSAO = 2;
+var JOGO_TELA_DATA = "21/12/2026";
+var CARGOS=[
+ {id:"embalador",nome:"Embalador",salario:1621,cor:"#ef7d00",emoji:"🛍️"},
+ {id:"repositor",nome:"Repositor",salario:1750,cor:"#7b1fa2",emoji:"📦"},
+ {id:"padaria",nome:"Atendente de padaria",salario:1850,cor:"#f9a825",emoji:"🍞"},
+ {id:"frios",nome:"Atendente de frios",salario:1850,cor:"#1565d8",emoji:"🧀"},
+ {id:"caixa",nome:"Caixa",salario:1900,cor:"#2e9e44",emoji:"🧾"},
+ {id:"acougue",nome:"Atendente de açougue",salario:2100,cor:"#d32f2f",emoji:"🥩"},
+ {id:"fiscal",nome:"Fiscal",salario:2300,cor:"#263238",emoji:"🕵️"},
+ {id:"subgerente",nome:"Subgerente",salario:3200,cor:"#00838f",emoji:"👔"},
+ {id:"gerente",nome:"Gerente",salario:4500,cor:"#283593",emoji:"🤵"}
+];
+var EMPRESAS=[
+ {nome:"Distribuidora Minas Alimentos",produto:"Arroz, feijão e macarrão",preco:3000,estoque:300},
+ {nome:"Bebidas do Vale",produto:"Refrigerante e suco",preco:2000,estoque:200},
+ {nome:"Padaria Industrial Pão Bom",produto:"Pão e bolo",preco:1200,estoque:120},
+ {nome:"Frigorífico Boi Forte",produto:"Carne para o açougue",preco:4000,estoque:250},
+ {nome:"Laticínios Serra",produto:"Queijo, presunto e leite",preco:2500,estoque:180}
+];
+var NOMES=["Maria","João","Ana","Carlos","Fernanda","Lucas","Juliana","Pedro","Camila","Rafael","Beatriz","Marcos","Aline","Bruno","Patrícia","Diego","Larissa","Thiago","Vanessa","Felipe"];
+var SOBRENOMES=["Silva","Santos","Oliveira","Souza","Pereira","Costa","Rodrigues","Almeida","Nascimento","Lima"];
+
+function lojaNova(nome,bairro,preco,comprada){
+ var f={}; CARGOS.forEach(function(c){f[c.id]=0;});
+ return {nome:nome,bairro:bairro,preco:preco,comprada:comprada,estoque:500,func:f};
+}
+function estadoNovo(){
+ var s={dinheiro:650000,bonusInicio650:true,dia:1,hora:8*60,vendasHoje:0,totalVendas:0,salarioPagoMes:0,pedidos:[],entregas:[],
+  lojas:[lojaNova("Loja 1","Centro",0,true),lojaNova("Loja 2","Bairro São Paulo",250000,false),lojaNova("Loja 3","Recanto",400000,false)]};
+ var f=s.lojas[0].func;
+ f.caixa=2;f.embalador=1;f.repositor=1;f.padaria=1;f.frios=1;f.acougue=1;f.fiscal=1;
+ return s;
+}
+var S;
+try{ S=JSON.parse(localStorage.getItem("supermercadoRS")||"null")||estadoNovo(); }
+catch(e){ S=estadoNovo(); }
+function salvar(){ try{localStorage.setItem("supermercadoRS",JSON.stringify(S));}catch(e){} }
+/* novo-02: quem já jogava ganha a diferença uma vez só, sem zerar o progresso */
+if(!S.bonusInicio650){ S.dinheiro+=600000; S.bonusInicio650=true; salvar();
+ setTimeout(function(){ aviso("🎉 Você ganhou R$ 600.000 a mais para abrir outra filial! Agora tem "+reais(S.dinheiro)+"."); },800); }
+function reais(v){ return "R$ "+Math.round(v).toLocaleString("pt-BR"); }
+function cargo(id){ return CARGOS.filter(function(c){return c.id===id;})[0]; }
+function nomePessoa(){ return NOMES[Math.floor(Math.random()*NOMES.length)]+" "+SOBRENOMES[Math.floor(Math.random()*SOBRENOMES.length)]; }
+function totalFunc(loja){ var t=0; CARGOS.forEach(function(c){t+=loja.func[c.id];}); return t; }
+function folhaTotal(){ var t=0; S.lojas.forEach(function(l){ if(l.comprada) CARGOS.forEach(function(c){t+=l.func[c.id]*c.salario;}); }); return t; }
+function horaTxt(){ var h=Math.floor(S.hora/60),m=S.hora%60; return (h<10?"0":"")+h+":"+(m<10?"0":"")+m; }
+
+var telaAtual="tMesa", lojaCamera=0, lojaContratar=0, verDeposito=false, contratoAtual=null;
+function ir(id){
+ telaAtual=id;
+ document.querySelectorAll(".tela").forEach(function(t){t.classList.toggle("ativa",t.id===id);});
+ if(id==="tTelefone") montarTelefone();
+ if(id==="tContratar") montarContratar();
+ if(id==="tPedidos") montarPedidos();
+ if(id==="tSalarios") montarSalarios();
+ if(id==="tFiliais") montarFiliais();
+ if(id==="tCamera") montarCamLojas();
+ atualizarBarra(); window.scrollTo(0,0);
+}
+function aviso(txt){
+ var a=document.getElementById("aviso"); a.textContent=txt; a.style.display="block";
+ setTimeout(function(){a.style.display="none";},6000);
+}
+function atualizarBarra(){
+ document.getElementById("bDinheiro").textContent="💰 "+reais(S.dinheiro);
+ document.getElementById("bDia").textContent="📅 Dia "+S.dia;
+ document.getElementById("bHora").textContent="🕗 "+horaTxt();
+ document.getElementById("bVendas").textContent="🧾 Hoje: "+reais(S.vendasHoje);
+ document.getElementById("btnPedidos").textContent="📋 PEDIDOS DO GERENTE"+(S.pedidos.length?" ("+S.pedidos.length+" esperando!)":"");
+}
+
+/* ---------- CÂMERA / DESENHO ---------- */
+var clientes=[], bandido=null, quadro=0;
+function novoCliente(){
+ return {x:40+Math.random()*440,y:300+Math.random()*120,alvoX:60+Math.random()*400,alvoY:430+Math.random()*40,
+  cor:["#e91e63","#2196f3","#ff9800","#9c27b0","#009688","#f44336"][Math.floor(Math.random()*6)],fase:0,espera:0};
+}
+for(var i=0;i<6;i++) clientes.push(novoCliente());
+function bonequinho(ctx,x,y,cor,esc){
+ esc=esc||1; ctx.save(); ctx.translate(x,y); ctx.scale(esc,esc);
+ ctx.fillStyle="#f2c79b"; ctx.beginPath(); ctx.arc(0,-26,11,0,7); ctx.fill();
+ ctx.fillStyle="#333"; ctx.beginPath(); ctx.arc(0,-30,11,Math.PI,0); ctx.fill();
+ ctx.fillStyle=cor; ctx.fillRect(-13,-16,26,30);
+ ctx.strokeStyle=cor; ctx.lineWidth=7; ctx.lineCap="round";
+ var passo=Math.sin(quadro/6+x)*7;
+ ctx.beginPath(); ctx.moveTo(-12,-8); ctx.lineTo(-22,6+passo); ctx.stroke();
+ ctx.beginPath(); ctx.moveTo(12,-8); ctx.lineTo(22,6-passo); ctx.stroke();
+ ctx.strokeStyle="#263238";
+ ctx.beginPath(); ctx.moveTo(-6,14); ctx.lineTo(-10,34+passo); ctx.stroke();
+ ctx.beginPath(); ctx.moveTo(6,14); ctx.lineTo(10,34-passo); ctx.stroke();
+ ctx.restore();
+}
+function rotulo(ctx,x,y,txt,cor){
+ ctx.font="bold 15px Arial"; var w=ctx.measureText(txt).width+16;
+ ctx.fillStyle="#fff"; ctx.strokeStyle=cor; ctx.lineWidth=3;
+ ctx.beginPath(); ctx.roundRect(x-w/2,y-13,w,26,10); ctx.fill(); ctx.stroke();
+ ctx.fillStyle="#222"; ctx.textAlign="center"; ctx.fillText(txt,x,y+5);
+}
+function balcao(ctx,x,y,w,txt,cor){
+ ctx.fillStyle=cor; ctx.beginPath(); ctx.roundRect(x,y,w,52,10); ctx.fill();
+ ctx.fillStyle="#fff"; ctx.font="bold 21px Arial"; ctx.textAlign="center";
+ ctx.fillText(txt,x+w/2,y+34);
+ var cores=["#ffeb3b","#ff9800","#e91e63","#4caf50","#f44336"];
+ for(var i=0;i<5;i++){ctx.fillStyle=cores[i];ctx.beginPath();ctx.arc(x+22+i*(w-44)/4,y-8,11,0,7);ctx.fill();}
+}
+function prateleira(ctx,x,y){
+ ctx.fillStyle="#eceff1"; ctx.strokeStyle="#90a4ae"; ctx.lineWidth=3;
+ ctx.fillRect(x,y,120,150); ctx.strokeRect(x,y,120,150);
+ var cores=["#f44336","#ff9800","#ffeb3b","#4caf50","#2196f3","#9c27b0","#e91e63"];
+ for(var f=0;f<4;f++){ ctx.fillStyle="#90a4ae"; ctx.fillRect(x,y+34+f*38,120,5);
+  for(var i=0;i<6;i++){ctx.fillStyle=cores[(i+f*2)%7];ctx.fillRect(x+6+i*19,y+8+f*38,16,26);} }
+}
+function desenharLoja(ctx,W,H,loja,mini){
+ quadro++;
+ ctx.fillStyle="#fdf6e3"; ctx.fillRect(0,0,W,H);
+ ctx.fillStyle="#efe0bd"; ctx.fillRect(0,H-70,W,70);
+ var esc=W/520;
+ ctx.save(); ctx.scale(esc,esc);
+ var HH=H/esc;
+ // balcões do fundo
+ if(loja.func.padaria>0) bonequinho(ctx,90,58,"#f9a825",.9);
+ if(loja.func.frios>0) bonequinho(ctx,260,58,"#1565d8",.9);
+ if(loja.func.acougue>0) bonequinho(ctx,430,58,"#d32f2f",.9);
+ balcao(ctx,15,78,150,"PADARIA","#ef7d00");
+ balcao(ctx,185,78,150,"FRIOS","#1565d8");
+ balcao(ctx,355,78,150,"AÇOUGUE","#d32f2f");
+ prateleira(ctx,25,165); prateleira(ctx,375,165);
+ if(loja.func.repositor>0){ bonequinho(ctx,185,240,"#7b1fa2"); if(!mini)rotulo(ctx,185,185,"REPOSITOR","#7b1fa2"); }
+ if(loja.func.fiscal>0){ bonequinho(ctx,335,240,"#263238"); if(!mini)rotulo(ctx,335,185,"FISCAL","#263238"); }
+ if(loja.func.gerente>0){ bonequinho(ctx,260,215,"#283593"); if(!mini)rotulo(ctx,260,160,"GERENTE","#283593"); }
+ // clientes com carrinho andando até o caixa
+ clientes.forEach(function(c){
+  var dx=c.alvoX-c.x, dy=c.alvoY-c.y, d=Math.hypot(dx,dy);
+  if(d>4){ c.x+=dx/d*1.6; c.y+=dy/d*1.6; }
+  else { c.espera++; if(c.espera>90){ var n=novoCliente(); c.x=n.x;c.y=290;c.alvoX=n.alvoX;c.alvoY=n.alvoY;c.espera=0; } }
+  bonequinho(ctx,c.x,c.y,c.cor,.95);
+  ctx.strokeStyle="#616161"; ctx.lineWidth=3;
+  ctx.strokeRect(c.x+18,c.y+2,44,30);
+  ctx.beginPath();ctx.moveTo(c.x+18,c.y+12);ctx.lineTo(c.x+62,c.y+12);ctx.stroke();
+  ctx.fillStyle="#ffeb3b";ctx.fillRect(c.x+24,c.y-10,16,14);
+  ctx.fillStyle="#4caf50";ctx.fillRect(c.x+42,c.y-12,16,16);
+  ctx.fillStyle="#222";ctx.beginPath();ctx.arc(c.x+28,c.y+40,6,0,7);ctx.arc(c.x+54,c.y+40,6,0,7);ctx.fill();
+ });
+ if(bandido){
+  bonequinho(ctx,bandido.x,bandido.y,"#111");
+  if(!mini)rotulo(ctx,bandido.x,bandido.y-58,"😈 BANDIDO!","#d32f2f");
+ }
+ // caixas
+ [40,290].forEach(function(x,idx){
+  ctx.fillStyle="#2e9e44"; ctx.beginPath(); ctx.roundRect(x,HH-95,190,60,10); ctx.fill();
+  ctx.fillStyle="#fff"; ctx.font="bold 24px Arial"; ctx.textAlign="center";
+  ctx.fillText("CAIXA "+(idx+1),x+95,HH-58);
+  ctx.fillStyle="#263238"; ctx.fillRect(x+120,HH-150,62,48);
+  ctx.fillStyle="#b3e5fc"; ctx.fillRect(x+126,HH-144,50,26);
+  ctx.fillStyle="#0d47a1"; ctx.font="bold 16px Arial";
+  ctx.fillText("R$ "+(40+((quadro>>4)+idx*37)%120),x+151,HH-126);
+  if(loja.func.caixa>idx) bonequinho(ctx,x+95,HH-118,"#2e9e44",.9);
+  if(idx===0&&loja.func.embalador>0){ bonequinho(ctx,x+40,HH-118,"#ef7d00",.9); if(!mini)rotulo(ctx,x+40,HH-172,"EMBALADOR","#ef7d00"); }
+ });
+ ctx.restore();
+}
+function desenharDeposito(ctx,W,H,loja){
+ quadro++;
+ ctx.fillStyle="#eceff1"; ctx.fillRect(0,0,W,H);
+ ctx.fillStyle="#b0bec5"; ctx.fillRect(0,H-80,W,80);
+ var esc=W/520; ctx.save(); ctx.scale(esc,esc); var HH=H/esc;
+ ctx.fillStyle="#37474f"; ctx.font="bold 26px Arial"; ctx.textAlign="center";
+ ctx.fillText("📦 DEPÓSITO — "+loja.nome,260,42);
+ // caminhão
+ ctx.fillStyle="#1565d8"; ctx.fillRect(40,HH-210,220,110);
+ ctx.fillStyle="#fff"; ctx.font="bold 20px Arial"; ctx.fillText("ENTREGA",150,HH-145);
+ ctx.fillStyle="#0d47a1"; ctx.fillRect(260,HH-180,80,80);
+ ctx.fillStyle="#b3e5fc"; ctx.fillRect(272,HH-168,52,36);
+ ctx.fillStyle="#222";[90,200,300].forEach(function(x){ctx.beginPath();ctx.arc(x,HH-92,24,0,7);ctx.fill();});
+ // caixas empilhadas conforme estoque
+ var n=Math.min(24,Math.ceil(loja.estoque/60));
+ for(var i=0;i<n;i++){
+  var x=370+(i%3)*48, y=HH-130-Math.floor(i/3)*46;
+  ctx.fillStyle="#c98a3d"; ctx.fillRect(x,y,44,42);
+  ctx.strokeStyle="#8d5a1d"; ctx.lineWidth=3; ctx.strokeRect(x,y,44,42);
+  ctx.beginPath();ctx.moveTo(x,y+14);ctx.lineTo(x+44,y+14);ctx.stroke();
+ }
+ if(loja.func.repositor>0) bonequinho(ctx,345,HH-150,"#7b1fa2");
+ ctx.fillStyle="#263238"; ctx.font="bold 24px Arial";
+ ctx.fillText("Produtos no estoque: "+Math.round(loja.estoque),260,HH-28);
+ ctx.restore();
+}
+function montarCamLojas(){
+ var div=document.getElementById("camLojas"); div.innerHTML="";
+ S.lojas.forEach(function(l,i){
+  var b=document.createElement("button");
+  b.textContent=l.comprada?("🏪 "+l.nome):("🔒 "+l.nome);
+  b.className=(i===lojaCamera?"verde sel":"azul");
+  b.onclick=function(){
+   if(!l.comprada){ alert(l.nome+" ainda não é sua.\nCompre na tela FILIAIS por "+reais(l.preco)+"."); return; }
+   lojaCamera=i; montarCamLojas();
+  };
+  div.appendChild(b);
+ });
+ document.getElementById("camTitulo").textContent=(verDeposito?"📦 DEPÓSITO — ":"📺 CÂMERA — ")+S.lojas[lojaCamera].nome+" ("+S.lojas[lojaCamera].bairro+")";
+ document.getElementById("btnDeposito").textContent=verDeposito?"🏪 VER A LOJA":"📦 VER O DEPÓSITO";
+}
+function abrirCamera(){ verDeposito=false; ir("tCamera"); }
+function alternarDeposito(){ verDeposito=!verDeposito; montarCamLojas(); }
+function proximaCamera(){
+ var abertas=S.lojas.map(function(l,i){return l.comprada?i:-1;}).filter(function(i){return i>=0;});
+ var pos=abertas.indexOf(lojaCamera);
+ lojaCamera=abertas[(pos+1)%abertas.length]; montarCamLojas();
+}
+setInterval(function(){
+ if(telaAtual==="tMesa"){
+  var c=document.getElementById("tvMini");
+  desenharLoja(c.getContext("2d"),c.width,c.height,S.lojas[0],true);
+ } else if(telaAtual==="tCamera"){
+  var g=document.getElementById("camGrande"), loja=S.lojas[lojaCamera];
+  if(verDeposito) desenharDeposito(g.getContext("2d"),g.width,g.height,loja);
+  else desenharLoja(g.getContext("2d"),g.width,g.height,loja,false);
+ }
+},90);
+
+/* ---------- TELEFONE / ENTREGAS ---------- */
+function montarTelefone(){
+ var div=document.getElementById("listaEmpresas"); div.innerHTML="";
+ EMPRESAS.forEach(function(e,i){
+  var d=document.createElement("div"); d.className="cartao";
+  d.innerHTML="<b>🏭 "+e.nome+"</b><br>"+e.produto+"<br>Preço: <b>"+reais(e.preco)+"</b> — enche o estoque de todas as suas lojas";
+  var b=document.createElement("button"); b.className="verde"; b.textContent="📞 LIGAR E PEDIR";
+  b.onclick=function(){ pedirProdutos(i); };
+  d.appendChild(b); div.appendChild(d);
+ });
+ if(S.entregas.length){
+  var d=document.createElement("div"); d.className="cartao";
+  d.innerHTML="🚚 <b>Caminhão a caminho:</b> "+S.entregas.map(function(x){return x.empresa;}).join(", ");
+  div.appendChild(d);
+ }
+}
+function pedirProdutos(i){
+ var e=EMPRESAS[i];
+ if(S.dinheiro<e.preco){ alert("Você não tem dinheiro para esse pedido.\nPrecisa de "+reais(e.preco)+"."); return; }
+ S.dinheiro-=e.preco;
+ S.entregas.push({empresa:e.nome,estoque:e.estoque,chegaEm:S.hora+120});
+ salvar(); atualizarBarra(); montarTelefone();
+ alert("📞 Alô, "+e.nome+"!\nPedido feito: "+e.produto+".\nO caminhão entrega no depósito daqui a pouco.");
+}
+
+/* ---------- CONTRATAR ---------- */
+function montarContratar(){
+ var div=document.getElementById("contratarLojas"); div.innerHTML="";
+ S.lojas.forEach(function(l,i){
+  var b=document.createElement("button");
+  b.textContent=l.comprada?("🏪 "+l.nome):("🔒 "+l.nome);
+  b.className=(i===lojaContratar?"verde sel":"azul");
+  b.onclick=function(){
+   if(!l.comprada){ alert("Compre a "+l.nome+" primeiro, na tela FILIAIS."); return; }
+   lojaContratar=i; montarContratar();
+  };
+  div.appendChild(b);
+ });
+ var lista=document.getElementById("listaCargos"); lista.innerHTML="";
+ CARGOS.forEach(function(c){
+  var qtd=S.lojas[lojaContratar].func[c.id];
+  var d=document.createElement("div"); d.className="cartao";
+  d.innerHTML="<b>"+c.emoji+" "+c.nome+"</b> — salário "+reais(c.salario)+" por mês<br>Você já tem: <b>"+qtd+"</b> na "+S.lojas[lojaContratar].nome;
+  var b=document.createElement("button"); b.style.background=c.cor;
+  b.textContent="CONTRATAR "+c.nome.toUpperCase();
+  b.onclick=function(){ abrirContrato(lojaContratar,c.id,nomePessoa(),null); };
+  d.appendChild(b); lista.appendChild(d);
+ });
+}
+function abrirContrato(lojaIdx,cargoId,nome,pedidoIdx){
+ contratoAtual={loja:lojaIdx,cargo:cargoId,nome:nome,pedido:pedidoIdx};
+ var c=cargo(cargoId), l=S.lojas[lojaIdx];
+ document.getElementById("contratoTexto").innerHTML=
+  "<div class='meio' style='font-size:54px'>🧑‍💼</div>"+
+  "<p class='meio'><b>"+nome+"</b> sentou na sua frente.</p>"+
+  "<div class='linha'><span>Cargo</span><b>"+c.emoji+" "+c.nome+"</b></div>"+
+  "<div class='linha'><span>Loja</span><b>"+l.nome+" — "+l.bairro+"</b></div>"+
+  "<div class='linha'><span>Salário</span><b>"+reais(c.salario)+" por mês</b></div>"+
+  "<div class='linha'><span>Dia de pagar</span><b>Todo dia 5</b></div>"+
+  "<div class='linha'><span>Horário</span><b>08:00 às 18:00</b></div>"+
+  "<p class='meio'>Assinatura: <span class='assinatura' id='assinatura'>___________</span></p>";
+ var btn=document.getElementById("btnAssinar");
+ btn.disabled=false; btn.textContent="✍️ ELA ASSINA O CONTRATO";
+ btn.onclick=assinarContrato;
+ ir("tContrato");
+}
+function assinarContrato(){
+ if(!contratoAtual) return;
+ var c=cargo(contratoAtual.cargo), l=S.lojas[contratoAtual.loja];
+ document.getElementById("assinatura").textContent=contratoAtual.nome;
+ S.lojas[contratoAtual.loja].func[contratoAtual.cargo]++;
+ if(contratoAtual.pedido!==null && contratoAtual.pedido!==undefined) S.pedidos.splice(contratoAtual.pedido,1);
+ var nome=contratoAtual.nome; contratoAtual=null;
+ salvar(); atualizarBarra();
+ var btn=document.getElementById("btnAssinar");
+ btn.disabled=true; btn.textContent="✅ CONTRATADO!";
+ setTimeout(function(){
+  alert("🎉 "+nome+" assinou e já começou a trabalhar de "+c.nome+" na "+l.nome+"!");
+  ir("tMesa"); aviso("✅ "+nome+" contratado de "+c.nome+" na "+l.nome+"!");
+ },700);
+}
+
+/* ---------- PEDIDOS DO GERENTE ---------- */
+function montarPedidos(){
+ var div=document.getElementById("listaPedidos"); div.innerHTML="";
+ if(!S.pedidos.length){
+  div.innerHTML="<div class='cartao meio'>Nenhum pedido agora.<br><span class='pequeno'>Contrate um gerente numa loja: ele faz entrevistas e manda os pedidos para você aprovar.</span></div>";
+  return;
+ }
+ S.pedidos.forEach(function(p,i){
+  var c=cargo(p.cargo), l=S.lojas[p.loja];
+  var d=document.createElement("div"); d.className="cartao";
+  d.innerHTML="<b>🙋 "+p.nome+"</b><br>Quer trabalhar de <b>"+c.emoji+" "+c.nome+"</b><br>Loja: <b>"+l.nome+" — "+l.bairro+"</b><br>Salário: <b>"+reais(c.salario)+" por mês</b><br><span class='pequeno'>Entrevista feita pelo gerente da "+l.nome+".</span>";
+  var dupla=document.createElement("div"); dupla.className="dupla";
+  var sim=document.createElement("button"); sim.className="verde"; sim.textContent="✅ APROVAR";
+  sim.onclick=function(){ abrirContrato(p.loja,p.cargo,p.nome,i); };
+  var nao=document.createElement("button"); nao.className="vermelho"; nao.textContent="❌ RECUSAR";
+  nao.onclick=function(){
+   S.pedidos.splice(i,1); salvar(); atualizarBarra(); montarPedidos();
+   alert("Você recusou a contratação de "+p.nome+".");
+  };
+  dupla.appendChild(sim); dupla.appendChild(nao); d.appendChild(dupla); div.appendChild(d);
+ });
+}
+function gerenteEntrevista(){
+ S.lojas.forEach(function(l,i){
+  if(l.comprada && l.func.gerente>0 && S.pedidos.length<5 && Math.random()<0.5){
+   var cargosLoja=["embalador","repositor","padaria","frios","caixa","acougue","fiscal"];
+   var cid=cargosLoja[Math.floor(Math.random()*cargosLoja.length)];
+   S.pedidos.push({nome:nomePessoa(),cargo:cid,loja:i});
+   aviso("📋 O gerente da "+l.nome+" mandou um pedido de contratação!");
+  }
+ });
+}
+
+/* ---------- SALÁRIOS ---------- */
+function montarSalarios(){
+ var div=document.getElementById("listaSalarios"); div.innerHTML="";
+ var total=0;
+ S.lojas.forEach(function(l){
+  if(!l.comprada) return;
+  var cab=document.createElement("div"); cab.className="linha";
+  cab.innerHTML="<b>🏪 "+l.nome+" — "+l.bairro+"</b><b>"+totalFunc(l)+" funcionários</b>";
+  div.appendChild(cab);
+  CARGOS.forEach(function(c){
+   var q=l.func[c.id]; if(!q) return;
+   total+=q*c.salario;
+   var r=document.createElement("div"); r.className="linha";
+   r.innerHTML="<span>"+c.emoji+" "+c.nome+" × "+q+"</span><b>"+reais(q*c.salario)+"</b>";
+   div.appendChild(r);
+  });
+ });
+ var tot=document.createElement("div"); tot.className="linha";
+ tot.innerHTML="<b>TOTAL DO MÊS</b><b>"+reais(total)+"</b>"; div.appendChild(tot);
+ var acao=document.getElementById("salarioAcao"); acao.innerHTML="";
+ var mes=Math.floor((S.dia-1)/30)+1, diaMes=((S.dia-1)%30)+1;
+ var p=document.createElement("p"); p.className="meio"; p.style.fontSize="21px";
+ if(S.salarioPagoMes>=mes){
+  p.innerHTML="✅ Salários deste mês já pagos.<br>Próximo pagamento: dia 5 do mês que vem.";
+  acao.appendChild(p);
+ } else if(diaMes>=5){
+  p.innerHTML="🔔 <b>Chegou o dia de pagar!</b> (dia "+diaMes+")";
+  acao.appendChild(p);
+  var b=document.createElement("button"); b.className="verde";
+  b.textContent="💵 PAGAR TODOS OS SALÁRIOS — "+reais(total);
+  b.onclick=function(){ pagarSalarios(total,mes); };
+  acao.appendChild(b);
+ } else {
+  p.innerHTML="Hoje é dia "+diaMes+".<br>O pagamento é no <b>dia 5</b> — faltam "+(5-diaMes)+" dias.";
+  acao.appendChild(p);
+ }
+}
+function pagarSalarios(total,mes){
+ if(S.dinheiro<total){ alert("Dinheiro não dá para pagar tudo!\nPrecisa de "+reais(total)+" e você tem "+reais(S.dinheiro)+".\nVenda mais e peça produtos no telefone."); return; }
+ S.dinheiro-=total; S.salarioPagoMes=mes;
+ salvar(); atualizarBarra(); montarSalarios();
+ alert("💵 Salários pagos! Todo mundo feliz.\nSaiu "+reais(total)+" do caixa.");
+}
+
+/* ---------- FILIAIS ---------- */
+function montarFiliais(){
+ var div=document.getElementById("listaFiliais"); div.innerHTML="";
+ S.lojas.forEach(function(l,i){
+  var d=document.createElement("div"); d.className="cartao";
+  if(l.comprada){
+   d.innerHTML="<b>🏪 "+l.nome+" — "+l.bairro+"</b> ✅ sua<br>Funcionários: <b>"+totalFunc(l)+"</b> · Estoque: <b>"+Math.round(l.estoque)+"</b><br>"+
+    "Gerente: <b>"+l.func.gerente+"</b> · Subgerente: <b>"+l.func.subgerente+"</b> · Fiscal: <b>"+l.func.fiscal+"</b>";
+   var b=document.createElement("button"); b.className="azul"; b.textContent="📺 VER NA CÂMERA";
+   b.onclick=function(){ lojaCamera=i; verDeposito=false; ir("tCamera"); };
+   d.appendChild(b);
+  } else {
+   d.innerHTML="<b>🏪 "+l.nome+" — "+l.bairro+"</b><br>Preço para abrir: <b>"+reais(l.preco)+"</b><br><span class='pequeno'>Depois contrate gerente e subgerente para tomar conta dela.</span>";
+   var b2=document.createElement("button"); b2.className="verde";
+   b2.textContent="💰 COMPRAR E ABRIR — "+reais(l.preco);
+   b2.onclick=function(){ comprarFilial(i); };
+   d.appendChild(b2);
+  }
+  div.appendChild(d);
+ });
+}
+function comprarFilial(i){
+ var l=S.lojas[i];
+ if(S.dinheiro<l.preco){ alert("Ainda não dá para comprar a "+l.nome+".\nPrecisa de "+reais(l.preco)+" e você tem "+reais(S.dinheiro)+".\nContinue vendendo!"); return; }
+ S.dinheiro-=l.preco; l.comprada=true; l.estoque=400;
+ salvar(); atualizarBarra(); montarFiliais();
+ alert("🎉 Você abriu a "+l.nome+" no "+l.bairro+"!\nAgora contrate gerente, subgerente e a equipe dela.");
+ aviso("🏪 "+l.nome+" aberta! Veja na câmera.");
+}
+
+/* ---------- TEMPO, VENDAS, BANDIDO ---------- */
+function tick(){
+ S.hora+=15;
+ // entregas
+ for(var i=S.entregas.length-1;i>=0;i--){
+  if(S.hora>=S.entregas[i].chegaEm){
+   var e=S.entregas.splice(i,1)[0];
+   S.lojas.forEach(function(l){ if(l.comprada) l.estoque+=e.estoque; });
+   aviso("🚚 O caminhão da "+e.empresa+" entregou no depósito!");
+  }
+ }
+ var aberto=S.hora>=8*60 && S.hora<22*60;
+ if(aberto){
+  S.lojas.forEach(function(l){
+   if(!l.comprada) return;
+   var equipe=totalFunc(l);
+   if(equipe===0||l.estoque<=0) return;
+   var venda=(60+equipe*22+l.func.caixa*55+l.func.gerente*120+l.func.subgerente*60)*(0.7+Math.random()*0.6);
+   venda=Math.min(venda,l.estoque*3);
+   l.estoque=Math.max(0,l.estoque-venda/14);
+   S.dinheiro+=venda; S.vendasHoje+=venda; S.totalVendas+=venda;
+  });
+  // bandido de vez em quando
+  if(!bandido && Math.random()<0.012){
+   bandido={x:80+Math.random()*360,y:320};
+   var loja=S.lojas[lojaCamera];
+   setTimeout(function(){
+    if(loja.func.fiscal>0){
+     S.dinheiro+=300; aviso("🕵️ O fiscal pegou o bandido! Você recuperou R$ 300.");
+    } else {
+     var roubo=Math.min(800,S.dinheiro); S.dinheiro-=roubo;
+     aviso("😈 O bandido roubou "+reais(roubo)+"! Contrate um fiscal!");
+    }
+    bandido=null; salvar(); atualizarBarra();
+   },3500);
+  }
+ }
+ if(S.hora>=22*60){
+  S.hora=8*60; S.dia++;
+  var diaMes=((S.dia-1)%30)+1;
+  aviso("🌙 Dia "+S.dia+" começou! Ontem vendeu "+reais(S.vendasHoje)+"."+(diaMes===5?" Hoje é dia 5: pagar salários!":""));
+  S.vendasHoje=0;
+  gerenteEntrevista();
+ }
+ salvar(); atualizarBarra();
+}
+setInterval(tick,1000);
+
+var ultimoVoltar=0;
+window.voltarTelefone=function(){
+ if(telaAtual!=="tMesa"){ ir("tMesa"); ultimoVoltar=0; return; }
+ var agora=Date.now();
+ if(agora-ultimoVoltar<3000){ if(window.AndroidJogo && AndroidJogo.sair) AndroidJogo.sair(); }
+ else { ultimoVoltar=agora; aviso("Aperte voltar de novo se quiser sair do jogo."); }
+};
+function sairJogo(){
+ salvar();
+ aviso("💾 Jogo salvo! Até logo, dono!");
+ setTimeout(function(){
+   if(window.AndroidJogo && AndroidJogo.sair) AndroidJogo.sair();
+ },600);
+}
+function atualizarJogo(){
+ var e=document.getElementById("estadoAtualizar");
+ if(window.AndroidJogo && AndroidJogo.atualizarTela){
+   if(e) e.textContent="Procurando jogo novo...";
+   try{ AndroidJogo.atualizarTela(); }catch(err){ if(e) e.textContent="Não consegui procurar agora. O jogo guardado continua valendo."; }
+ } else if(e){ e.textContent="Instale o arquivo novo uma vez e depois é só apertar aqui para atualizar."; }
+}
+window.__jogoTelaAtualizada=function(estado,mensagem){
+ var e=document.getElementById("estadoAtualizar");
+ if(estado==="jaNova"){ if(e) e.textContent="✅ Seu jogo já está atualizado, tela "+JOGO_TELA_VERSAO+" de "+JOGO_TELA_DATA+"."; }
+ else if(e){ e.textContent=mensagem||"Não consegui atualizar agora. O jogo guardado continua valendo."; }
+};
+ir("tMesa");
+aviso("👋 Bem-vindo, dono! Abra a câmera e veja seu supermercado funcionando.");
+</script></body></html>
