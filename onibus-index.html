@@ -34,6 +34,7 @@ canvas{width:100%;border-radius:16px;display:block;background:#eaf4fd}
 <button class="azul" onclick="ir('tCamera')">📺 ABRIR A CÂMERA DA GARAGEM</button>
 <button class="verde" onclick="ir('tMapa')">🗺️ MAPA DO BRASIL — ÔNIBUS VIAJANDO</button>
 <button class="amarelo" id="btnEmpresas" onclick="ir('tEmpresas')">🏢 MINHAS EMPRESAS DE ÔNIBUS</button>
+<button class="azul" id="btnRodoviarias" onclick="ir('tRodoviarias')">🚏 RODOVIÁRIAS</button>
 <button class="laranja" onclick="ir('tComprar')">🚌 COMPRAR ÔNIBUS</button>
 <button class="roxo" onclick="ir('tLinhas')">🛣️ LINHAS E PASSAGENS</button>
 <button class="verde" onclick="ir('tContratar')">🤝 CONTRATAR GENTE</button>
@@ -66,6 +67,17 @@ canvas{width:100%;border-radius:16px;display:block;background:#eaf4fd}
 <div id="listaEmpresas"></div>
 <button class="azul" onclick="ir('tMesa')">⬅️ VOLTAR PARA A MESA</button></div>
 
+<div class="tela" id="tRodoviarias"><h2>🚏 Rodoviárias</h2>
+<p class="meio" style="font-size:20px">Abra rodoviária nas cidades! Cada rodoviária aberta vende <b>mais passagem</b>, com passageiros esperando.</p>
+<div id="listaRodoviarias"></div>
+<button class="azul" onclick="ir('tMesa')">⬅️ VOLTAR PARA A MESA</button></div>
+
+<div class="tela" id="tRodoviariaVer"><h2 id="tituloRodoviaria">🚏 Rodoviária</h2>
+<canvas id="camRodoviaria" width="520" height="420" style="border:10px solid #263238"></canvas>
+<p class="meio" style="font-size:20px">Ônibus saindo, ônibus chegando e passageiros esperando na plataforma.</p>
+<div id="saidasRodoviaria"></div>
+<button class="azul" onclick="ir('tRodoviarias')">⬅️ VOLTAR PARA AS RODOVIÁRIAS</button></div>
+
 <div class="tela" id="tComprar"><h2>🚌 Comprar ônibus</h2><div id="listaComprar"></div>
 <button class="azul" onclick="ir('tMesa')">⬅️ VOLTAR PARA A MESA</button></div>
 
@@ -88,7 +100,7 @@ canvas{width:100%;border-radius:16px;display:block;background:#eaf4fd}
 <button class="azul" onclick="ir('tMesa')">⬅️ VOLTAR PARA A MESA</button></div>
 
 <script>
-var JOGO_TELA_VERSAO = 2;
+var JOGO_TELA_VERSAO = 3;
 var JOGO_TELA_DATA = "22/12/2026";
 var CARGOS=[
  {id:"motorista",nome:"Motorista",salario:3800,emoji:"🧑‍✈️",cor:"#1565d8"},
@@ -105,6 +117,10 @@ var CARGOS=[
  {id:"auxiliar",nome:"Auxiliar administrativo",salario:2300,emoji:"🗂️",cor:"#5e35b1"},
  {id:"supervisor",nome:"Supervisor",salario:3600,emoji:"🧭",cor:"#00695c"},
  {id:"chefegaragem",nome:"Chefe de garagem",salario:4000,emoji:"🏢",cor:"#283593"},
+ {id:"atendenterod",nome:"Atendente de rodoviária",salario:2100,emoji:"🚏",cor:"#00838f"},
+ {id:"fiscalrod",nome:"Fiscal de rodoviária",salario:2600,emoji:"🧭",cor:"#c62828"},
+ {id:"carregador",nome:"Carregador de malas",salario:1900,emoji:"🧳",cor:"#6d4c41"},
+ {id:"locutorrod",nome:"Locutor da rodoviária",salario:2300,emoji:"📢",cor:"#ad1457"},
  {id:"rh",nome:"RH (contrata gente)",salario:2800,emoji:"📋",cor:"#7b1fa2"},
  {id:"gerente",nome:"Gerente",salario:4500,emoji:"🤵",cor:"#283593"}];
 var CIDADES={para:{nome:"Pará de Minas",lat:-19.87,lon:-44.61},bh:{nome:"BH",lat:-19.92,lon:-43.94},divinopolis:{nome:"Divinópolis",lat:-20.14,lon:-44.88,dy:34},itauna:{nome:"Itaúna",lat:-20.08,lon:-44.58,dy:34},barretos:{nome:"Barretos",lat:-20.56,lon:-48.57},vitoria:{nome:"Vitória",lat:-20.32,lon:-40.34},saopaulo:{nome:"São Paulo",lat:-23.55,lon:-46.63}};
@@ -140,13 +156,32 @@ var EMPRESAS=[
  {id:"sertaneja",nome:"Sertaneja",detalhe:"Empresa de ônibus da região",preco:240000,bonus:20,cor:"#c62828",emoji:"🛣️"},
  {id:"passaroverde",nome:"Pássaro Verde",detalhe:"Empresa grande de Minas Gerais",preco:300000,bonus:25,cor:"#2e9e44",emoji:"🐦"},
  {id:"guanabara",nome:"Guanabara",detalhe:"Empresa grande do Brasil inteiro",preco:400000,bonus:35,cor:"#283593",emoji:"🇧🇷"}];
+var RODOVIARIAS=[
+ {id:"para",cidade:"Pará de Minas",preco:0,bonus:0,cor:"#1565d8"},
+ {id:"itauna",cidade:"Itaúna",preco:80000,bonus:5,cor:"#ef7d00"},
+ {id:"divinopolis",cidade:"Divinópolis",preco:100000,bonus:7,cor:"#2e9e44"},
+ {id:"bh",cidade:"BH (Belo Horizonte)",preco:180000,bonus:12,cor:"#7b1fa2"},
+ {id:"barretos",cidade:"Barretos",preco:160000,bonus:10,cor:"#c62828"},
+ {id:"vitoria",cidade:"Vitória",preco:200000,bonus:13,cor:"#00838f"},
+ {id:"saopaulo",cidade:"São Paulo",preco:250000,bonus:16,cor:"#283593"}];
+/* rodoviaria em cada capital do mapa */
+(function(){var cores=["#ef7d00","#2e9e44","#7b1fa2","#c62828","#00838f","#283593","#ad1457","#00695c"];
+ var grandes={"RJ":[220000,14],"BA":[200000,12],"CE":[190000,11],"DF":[210000,13],"PR":[200000,12],
+  "RS":[200000,12],"PE":[190000,11],"AM":[180000,10],"PA":[180000,10],"GO":[170000,10]};
+ CAPITAIS.forEach(function(cap,i){var uf=cap[0];
+  if(uf==="MG"||uf==="ES"||uf==="SP")return;
+  var g=grandes[uf]||[150000,8];
+  RODOVIARIAS.push({id:"cap"+uf.toLowerCase(),cidade:cap[1]+" ("+uf+")",preco:g[0],bonus:g[1],
+   cor:cores[i%cores.length],lat:cap[2],lon:cap[3]});});
+ RODOVIARIAS.forEach(function(r){if(r.lat===undefined&&CIDADES[r.id]){r.lat=CIDADES[r.id].lat;r.lon=CIDADES[r.id].lon;}});})();
 var NOMES=["Carlos Silva","Maria Santos","José Oliveira","Ana Souza","Pedro Costa","Juliana Lima","Marcos Pereira","Fernanda Alves","Lucas Rocha","Patrícia Dias","Rafael Mendes","Camila Freitas","Bruno Carvalho","Aline Ribeiro","Diego Martins","Vanessa Gomes"];
 function novoEstado(){var f={};CARGOS.forEach(function(c){f[c.id]=0});f.motorista=1;f.cobrador=1;
- return {dinheiro:650000,dia:1,hora:480,vendasHoje:0,func:f,pedidos:[],feitas:{},salarioPagoMes:-1,garagens:1,empresas:["rs"],
+ return {dinheiro:650000,dia:1,hora:480,vendasHoje:0,func:f,pedidos:[],feitas:{},salarioPagoMes:-1,garagens:1,empresas:["rs"],rodoviarias:["para"],
  onibus:[{n:1,tipo:"Usado",linha:0,prog:0.2,ida:true,pass:28}],proxOnibus:2};}
 var S;
 try{S=JSON.parse(localStorage.getItem("onibusRS")||"null")||novoEstado();}catch(e){S=novoEstado();}
 if(!S.empresas||!S.empresas.length)S.empresas=["rs"];
+if(!S.rodoviarias||!S.rodoviarias.length)S.rodoviarias=["para"];
 CARGOS.forEach(function(c){if(typeof S.func[c.id]!=="number")S.func[c.id]=0;});
 function salvar(){try{localStorage.setItem("onibusRS",JSON.stringify(S));}catch(e){}}
 function reais(v){return "R$ "+Math.round(v).toLocaleString("pt-BR");}
@@ -154,7 +189,7 @@ function cargo(id){return CARGOS.filter(function(c){return c.id===id})[0];}
 function nomePessoa(){return NOMES[Math.floor(Math.random()*NOMES.length)];}
 var telaAtual="tMesa";
 function ir(id){telaAtual=id;document.querySelectorAll(".tela").forEach(function(t){t.classList.toggle("ativa",t.id===id)});
- if(id==="tEmpresas")montarEmpresas();
+ if(id==="tEmpresas")montarEmpresas(); if(id==="tRodoviarias")montarRodoviarias();
  if(id==="tComprar")montarComprar(); if(id==="tLinhas")montarLinhas(); if(id==="tContratar")montarCargos();
  if(id==="tPedidos")montarPedidos(); if(id==="tFuncionarios")montarFunc(); if(id==="tMapa")montarListaMapa();
  window.scrollTo(0,0);}
@@ -167,6 +202,7 @@ function atualizarBarra(){
  document.getElementById("bHora").textContent="🕗 "+(h<10?"0":"")+h+":"+(m<10?"0":"")+m;
  document.getElementById("bVendas").textContent="🎫 Hoje: "+reais(S.vendasHoje);
  document.getElementById("btnEmpresas").textContent="🏢 MINHAS EMPRESAS DE ÔNIBUS ("+S.empresas.length+" de "+EMPRESAS.length+" abertas)";
+ document.getElementById("btnRodoviarias").textContent="🚏 RODOVIÁRIAS ("+S.rodoviarias.length+" de "+RODOVIARIAS.length+" abertas)";
  document.getElementById("btnPedidos").textContent="📋 PEDIDOS DO RH E DO GERENTE"+(S.pedidos.length?" ("+S.pedidos.length+" esperando!)":"");
  var diaMes=((S.dia-1)%30)+1,mes=Math.floor((S.dia-1)/30);
  var b=document.getElementById("btnSalario");
@@ -246,6 +282,20 @@ function desenhaMapa(){var c=document.getElementById("mapa");var ctx=c.getContex
    var ly=b.y-34/mapaZoom+(cd.dy||0)/mapaZoom;
    ctx.fillStyle="rgba(255,248,225,.95)";ctx.beginPath();ctx.roundRect(b.x-w/2,ly,w,21/mapaZoom,8/mapaZoom);ctx.fill();
    ctx.fillStyle="#222";ctx.textAlign="center";ctx.fillText(cd.nome,b.x,ly+16/mapaZoom);}});
+ /* rodoviarias no mapa */
+ RODOVIARIAS.forEach(function(r){if(r.lat===undefined)return;
+  var b=pontoMapa(r.lat,r.lon),aberta=S.rodoviarias.indexOf(r.id)>=0;
+  var tam=30/mapaZoom;
+  ctx.fillStyle=aberta?"#2e9e44":"#9e9e9e";
+  ctx.beginPath();ctx.roundRect(b.x-tam/2,b.y-tam-16/mapaZoom,tam,tam,7/mapaZoom);ctx.fill();
+  ctx.strokeStyle="#fff";ctx.lineWidth=2/mapaZoom;ctx.stroke();
+  ctx.font=(19/mapaZoom)+"px Arial";ctx.textAlign="center";
+  ctx.fillText("🚏",b.x,b.y-16/mapaZoom-tam/2+7/mapaZoom);
+  if(aberta||mapaZoom>=2){ctx.font="bold "+(12/mapaZoom)+"px Arial";
+   var rot="Rodoviária "+r.cidade,w=ctx.measureText(rot).width+10/mapaZoom;
+   ctx.fillStyle=aberta?"rgba(232,245,233,.95)":"rgba(238,238,238,.9)";
+   ctx.beginPath();ctx.roundRect(b.x-w/2,b.y-tam-38/mapaZoom,w,18/mapaZoom,7/mapaZoom);ctx.fill();
+   ctx.fillStyle=aberta?"#1b5e20":"#616161";ctx.fillText(rot,b.x,b.y-tam-25/mapaZoom);}});
  /* onibus viajando nas rotas */
  S.onibus.forEach(function(o){var l=LINHAS[o.linha],cd=CIDADES[l.para],b=pontoMapa(cd.lat,cd.lon);
   var p=o.ida?o.prog:1-o.prog,x=a.x+(b.x-a.x)*p,y=a.y+(b.y-a.y)*p;
@@ -282,6 +332,73 @@ function abrirEmpresa(e){if(S.empresas.indexOf(e.id)>=0)return;
  S.dinheiro-=e.preco;S.empresas.push(e.id);salvar();atualizarBarra();
  aviso("🎉 Empresa "+e.nome+" aberta! Agora suas passagens vendem +"+bonusEmpresas()+"%.");
  montarEmpresas();}
+/* rodoviarias */
+function bonusRodoviarias(){var b=0;RODOVIARIAS.forEach(function(r){if(S.rodoviarias.indexOf(r.id)>=0)b+=r.bonus});return b;}
+function montarRodoviarias(){var d=document.getElementById("listaRodoviarias");d.innerHTML="";
+ var resumo=document.createElement("div");resumo.className="cartao meio";
+ resumo.innerHTML="<div class='grande'>🚏 "+S.rodoviarias.length+" de "+RODOVIARIAS.length+" rodoviárias abertas</div>"+
+ "<p style='font-size:20px'>Suas rodoviárias vendem <b>+"+bonusRodoviarias()+"%</b> de passagem.</p>";
+ d.appendChild(resumo);
+ RODOVIARIAS.forEach(function(r){var aberta=S.rodoviarias.indexOf(r.id)>=0;
+  var div=document.createElement("div");div.className="cartao meio";div.style.border="5px solid "+r.cor;
+  div.innerHTML="<div style='font-size:52px'>🚏</div>"+
+  "<div class='grande' style='color:"+r.cor+"'>Rodoviária de "+r.cidade+"</div>"+
+  "<p style='font-size:20px'>🧍🧍‍♀️🧍‍♂️ Passageiros esperando o ônibus</p>"+
+  (r.bonus?"<p style='font-size:20px'>Vende <b>+"+r.bonus+"%</b> de passagem</p>":"")+
+  (aberta?"<p class='grande' style='color:#2e9e44'>✅ ABERTA — é sua!</p>":"<div class='grande'>"+reais(r.preco)+"</div>");
+  if(!aberta){var b=document.createElement("button");b.className="verde";
+   b.textContent="🚏 ABRIR RODOVIÁRIA DE "+r.cidade.toUpperCase();
+   b.onclick=function(){abrirRodoviaria(r)};div.appendChild(b);}
+  else{var bv=document.createElement("button");bv.className="azul";
+   bv.textContent="📺 VER ÔNIBUS SAINDO DE "+r.cidade.toUpperCase();
+   bv.onclick=function(){verRodoviaria(r)};div.appendChild(bv);}
+  d.appendChild(div);});
+ var contr=document.createElement("div");contr.className="cartao meio";
+ contr.style.border="5px solid #00838f";
+ contr.innerHTML="<div class='grande' style='color:#00838f'>🤝 Gente para trabalhar na rodoviária</div>"+
+ "<p style='font-size:20px'>Contrate atendente, fiscal, carregador de malas e locutor para suas rodoviárias.</p>";
+ d.appendChild(contr);
+ ["atendenterod","fiscalrod","carregador","locutorrod","bilheteiro","atendente","seguranca","porteiro"].forEach(function(id){
+  var c=cargo(id);var div=document.createElement("div");div.className="cartao";
+  div.innerHTML="<b>"+c.emoji+" "+c.nome+"</b> — "+reais(c.salario)+" por mês<br><span class='pequeno'>Você tem: "+S.func[c.id]+"</span>";
+  var b=document.createElement("button");b.className="verde";b.textContent="CONTRATAR 1 "+c.nome.toUpperCase();
+  b.onclick=function(){telaAssinar(c.id,null)};div.appendChild(b);
+  var dupla=document.createElement("div");dupla.className="dupla";
+  [5,10].forEach(function(q){var bv=document.createElement("button");bv.className="azul";
+   bv.textContent="CONTRATAR "+q+" DE UMA VEZ";
+   bv.onclick=function(){contratarVarios(c.id,q)};dupla.appendChild(bv);});
+  div.appendChild(dupla);d.appendChild(div);});}
+var rodoviariaAtual=null;
+function verRodoviaria(r){rodoviariaAtual=r;
+ document.getElementById("tituloRodoviaria").textContent="🚏 Rodoviária de "+r.cidade;
+ var d=document.getElementById("saidasRodoviaria");d.innerHTML="";
+ var linhas=S.onibus.filter(function(o){return r.id==="para"||LINHAS[o.linha].para===r.id;});
+ if(!linhas.length){d.innerHTML="<div class='cartao meio'>Nenhum ônibus nessa rodoviária ainda. Compre ônibus na linha dessa cidade!</div>";}
+ linhas.forEach(function(o){var l=LINHAS[o.linha];var div=document.createElement("div");div.className="cartao";
+  div.innerHTML="🚌 <b>Ônibus Nº "+o.n+"</b> — "+l.nome+"<br><span class='pequeno'>"+
+  (o.ida?"Saindo para "+CIDADES[l.para].nome:"Chegando em Pará de Minas")+" · "+o.pass+" passageiros</span>";
+  d.appendChild(div);});
+ ir("tRodoviariaVer");desenhaRodoviaria();}
+function desenhaRodoviaria(){var c=document.getElementById("camRodoviaria");if(!c||!rodoviariaAtual)return;
+ var ctx=c.getContext("2d"),r=rodoviariaAtual;
+ ctx.fillStyle="#cfd8dc";ctx.fillRect(0,0,520,420);
+ ctx.fillStyle="#37474f";ctx.fillRect(0,300,520,120);
+ ctx.fillStyle=r.cor;ctx.beginPath();ctx.roundRect(60,18,400,52,14);ctx.fill();
+ ctx.fillStyle="#fff";ctx.font="bold 24px Arial";ctx.textAlign="center";
+ ctx.fillText("RODOVIÁRIA DE "+r.cidade.toUpperCase(),260,52);
+ ctx.fillStyle="#90a4ae";ctx.fillRect(40,78,440,14);
+ var x1=80+((anim*4)%380);desenhaOnibus(ctx,x1,160,1.15,r.cor,"SAINDO →");
+ desenhaOnibus(ctx,390,268,0.95,"#2e9e44","CHEGANDO");
+ for(var i=0;i<5;i++)pessoa(ctx,55+i*46,368,["#ef7d00","#7b1fa2","#d32f2f","#00838f","#f9a825"][i],"");
+ ctx.fillStyle="#37474f";ctx.font="bold 17px Arial";ctx.fillText("passageiros na plataforma",145,412);
+ if(S.func.atendenterod>0)pessoa(ctx,465,368,"#00838f","ATENDENTE");
+ if(S.func.locutorrod>0)pessoa(ctx,465,150,"#ad1457","LOCUTOR");}
+function abrirRodoviaria(r){if(S.rodoviarias.indexOf(r.id)>=0)return;
+ if(S.dinheiro<r.preco){alert("Dinheiro não dá ainda para abrir a rodoviária de "+r.cidade+".");return;}
+ if(!confirm("Abrir a rodoviária de "+r.cidade+" por "+reais(r.preco)+"?"))return;
+ S.dinheiro-=r.preco;S.rodoviarias.push(r.id);salvar();atualizarBarra();
+ aviso("🎉 Rodoviária de "+r.cidade+" aberta! Passagens vendem +"+bonusRodoviarias()+"% nas rodoviárias.");
+ montarRodoviarias();}
 /* comprar / linhas */
 function montarComprar(){var d=document.getElementById("listaComprar");d.innerHTML="";
  [["Novo",180000,"#1565d8"],["Usado",90000,"#2e9e44"]].forEach(function(t){
@@ -326,7 +443,7 @@ function contratarVarios(cargoId,qtd){var c=cargo(cargoId);
  if(!confirm("Contratar "+qtd+" "+c.nome+" de uma vez? Salário de todos: "+reais(c.salario*qtd)+" por mês."))return;
  S.func[cargoId]+=qtd;salvar();atualizarBarra();
  aviso("🎉 "+qtd+" "+c.nome+" começaram a trabalhar! Agora você tem "+S.func[cargoId]+".");
- montarCargos();}
+ if(telaAtual==="tRodoviarias")montarRodoviarias();else montarCargos();}
 function telaAssinar(cargoId,pedidoIdx){var c=cargo(cargoId),nome=nomePessoa();
  var d=document.getElementById("assinarBox");
  d.innerHTML="<div class='cartao meio'><div style='font-size:70px'>"+c.emoji+"</div>"+
@@ -409,7 +526,7 @@ function tick(){anim++;S.hora+=10;
  S.onibus.forEach(function(o){if(equipe<=0)return;var l=LINHAS[o.linha];
   o.prog+=60/l.km*0.35;
   if(o.prog>=1){o.prog=0;o.ida=!o.ida;
-   var ganho=o.pass*l.preco*(0.8+S.garagens*0.2)*(o.tipo==="Novo"?1.15:1)*(1+bonusEmpresas()/100);
+   var ganho=o.pass*l.preco*(0.8+S.garagens*0.2)*(o.tipo==="Novo"?1.15:1)*(1+(bonusEmpresas()+bonusRodoviarias())/100);
    var custo=l.km*3;var lucro=Math.max(0,ganho-custo);
    S.dinheiro+=lucro;S.vendasHoje+=lucro;
    o.pass=15+Math.floor(Math.random()*28);
@@ -420,6 +537,7 @@ function tick(){anim++;S.hora+=10;
  salvar();atualizarBarra();
  if(telaAtual==="tMesa")desenhaMesa();
  if(telaAtual==="tCamera")desenhaCamera();
+ if(telaAtual==="tRodoviariaVer")desenhaRodoviaria();
  if(telaAtual==="tMapa"){desenhaMapa();}}
 setInterval(tick,1000);
 /* voltar / sair / atualizar */
