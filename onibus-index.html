@@ -33,6 +33,7 @@ canvas{width:100%;border-radius:16px;display:block;background:#eaf4fd}
 <div id="aviso"></div>
 <button class="azul" onclick="ir('tCamera')">📺 ABRIR A CÂMERA DA GARAGEM</button>
 <button class="verde" onclick="ir('tMapa')">🗺️ MAPA DO BRASIL — ÔNIBUS VIAJANDO</button>
+<button class="amarelo" id="btnEmpresas" onclick="ir('tEmpresas')">🏢 MINHAS EMPRESAS DE ÔNIBUS</button>
 <button class="laranja" onclick="ir('tComprar')">🚌 COMPRAR ÔNIBUS</button>
 <button class="roxo" onclick="ir('tLinhas')">🛣️ LINHAS E PASSAGENS</button>
 <button class="verde" onclick="ir('tContratar')">🤝 CONTRATAR GENTE</button>
@@ -50,8 +51,19 @@ canvas{width:100%;border-radius:16px;display:block;background:#eaf4fd}
 <button class="azul" onclick="ir('tMesa')">✖️ FECHAR A CÂMERA — voltar para a mesa</button></div>
 
 <div class="tela" id="tMapa"><h2>🗺️ Mapa do Brasil</h2>
-<canvas id="mapa" width="520" height="520"></canvas>
+<p class="meio" style="font-size:19px">Todos os estados e capitais. Aumente com <b>dois dedos</b> ou nos botões. Arraste com um dedo para andar no mapa.</p>
+<canvas id="mapa" width="520" height="520" style="touch-action:none"></canvas>
+<div class="dupla">
+<button class="verde" onclick="zoomMapa(1.4)">➕ AUMENTAR</button>
+<button class="vermelho" onclick="zoomMapa(1/1.4)">➖ DIMINUIR</button>
+</div>
+<button class="amarelo" onclick="zoomMapa(0)">🎯 VER O BRASIL INTEIRO</button>
 <div id="listaMapa"></div>
+<button class="azul" onclick="ir('tMesa')">⬅️ VOLTAR PARA A MESA</button></div>
+
+<div class="tela" id="tEmpresas"><h2>🏢 Minhas empresas de ônibus</h2>
+<p class="meio" style="font-size:20px">Abra mais empresas! Cada empresa aberta vende <b>mais passagem</b> para você.</p>
+<div id="listaEmpresas"></div>
 <button class="azul" onclick="ir('tMesa')">⬅️ VOLTAR PARA A MESA</button></div>
 
 <div class="tela" id="tComprar"><h2>🚌 Comprar ônibus</h2><div id="listaComprar"></div>
@@ -76,16 +88,43 @@ canvas{width:100%;border-radius:16px;display:block;background:#eaf4fd}
 <button class="azul" onclick="ir('tMesa')">⬅️ VOLTAR PARA A MESA</button></div>
 
 <script>
-var JOGO_TELA_VERSAO = 1;
+var JOGO_TELA_VERSAO = 2;
 var JOGO_TELA_DATA = "22/12/2026";
 var CARGOS=[
  {id:"motorista",nome:"Motorista",salario:3800,emoji:"🧑‍✈️",cor:"#1565d8"},
  {id:"cobrador",nome:"Cobrador",salario:2200,emoji:"🎫",cor:"#2e9e44"},
  {id:"bilheteiro",nome:"Bilheteiro",salario:2400,emoji:"🪟",cor:"#ef7d00"},
  {id:"mecanico",nome:"Mecânico",salario:3200,emoji:"🔧",cor:"#616161"},
+ {id:"fiscal",nome:"Fiscal",salario:2600,emoji:"🔎",cor:"#c62828"},
+ {id:"lavador",nome:"Lavador de ônibus",salario:1800,emoji:"🧽",cor:"#00838f"},
+ {id:"borracheiro",nome:"Borracheiro",salario:2100,emoji:"🛞",cor:"#4e342e"},
+ {id:"eletricista",nome:"Eletricista",salario:3000,emoji:"💡",cor:"#f9a825"},
+ {id:"atendente",nome:"Atendente",salario:2000,emoji:"🙋",cor:"#ad1457"},
+ {id:"seguranca",nome:"Segurança",salario:2400,emoji:"🛡️",cor:"#37474f"},
+ {id:"porteiro",nome:"Porteiro da garagem",salario:1900,emoji:"🚧",cor:"#6d4c41"},
+ {id:"auxiliar",nome:"Auxiliar administrativo",salario:2300,emoji:"🗂️",cor:"#5e35b1"},
+ {id:"supervisor",nome:"Supervisor",salario:3600,emoji:"🧭",cor:"#00695c"},
+ {id:"chefegaragem",nome:"Chefe de garagem",salario:4000,emoji:"🏢",cor:"#283593"},
  {id:"rh",nome:"RH (contrata gente)",salario:2800,emoji:"📋",cor:"#7b1fa2"},
  {id:"gerente",nome:"Gerente",salario:4500,emoji:"🤵",cor:"#283593"}];
-var CIDADES={para:{nome:"Pará de Minas",x:315,y:295},bh:{nome:"BH",x:375,y:290},divinopolis:{nome:"Divinópolis",x:330,y:340,dy:34},itauna:{nome:"Itaúna",x:360,y:322,dy:34},barretos:{nome:"Barretos",x:285,y:345},vitoria:{nome:"Vitória",x:435,y:275},saopaulo:{nome:"São Paulo",x:350,y:395}};
+var CIDADES={para:{nome:"Pará de Minas",lat:-19.87,lon:-44.61},bh:{nome:"BH",lat:-19.92,lon:-43.94},divinopolis:{nome:"Divinópolis",lat:-20.14,lon:-44.88,dy:34},itauna:{nome:"Itaúna",lat:-20.08,lon:-44.58,dy:34},barretos:{nome:"Barretos",lat:-20.56,lon:-48.57},vitoria:{nome:"Vitória",lat:-20.32,lon:-40.34},saopaulo:{nome:"São Paulo",lat:-23.55,lon:-46.63}};
+var CAPITAIS=[
+ ["AC","Rio Branco",-9.97,-67.81],["AL","Maceió",-9.67,-35.74],["AP","Macapá",0.03,-51.07],
+ ["AM","Manaus",-3.12,-60.02],["BA","Salvador",-12.97,-38.50],["CE","Fortaleza",-3.73,-38.52],
+ ["DF","Brasília",-15.79,-47.88],["ES","Vitória",-20.32,-40.34],["GO","Goiânia",-16.69,-49.25],
+ ["MA","São Luís",-2.53,-44.30],["MT","Cuiabá",-15.60,-56.10],["MS","Campo Grande",-20.47,-54.62],
+ ["MG","Belo Horizonte",-19.92,-43.94],["PA","Belém",-1.46,-48.49],["PB","João Pessoa",-7.12,-34.86],
+ ["PR","Curitiba",-25.43,-49.27],["PE","Recife",-8.05,-34.88],["PI","Teresina",-5.09,-42.80],
+ ["RJ","Rio de Janeiro",-22.91,-43.17],["RN","Natal",-5.79,-35.21],["RS","Porto Alegre",-30.03,-51.23],
+ ["RO","Porto Velho",-8.76,-63.90],["RR","Boa Vista",2.82,-60.67],["SC","Florianópolis",-27.60,-48.55],
+ ["SP","São Paulo",-23.55,-46.63],["SE","Aracaju",-10.95,-37.07],["TO","Palmas",-10.25,-48.32]];
+function pontoMapa(lat,lon){return {x:(lon+74)/40*520,y:(5.5-lat)/40*520};}
+var mapaZoom=1,mapaX=0,mapaY=0;
+function zoomMapa(f){if(f===0){mapaZoom=1;mapaX=0;mapaY=0;}
+ else{var novo=Math.max(1,Math.min(5,mapaZoom*f));
+  mapaX=260-(260-mapaX)*(novo/mapaZoom);mapaY=260-(260-mapaY)*(novo/mapaZoom);mapaZoom=novo;
+  if(mapaZoom===1){mapaX=0;mapaY=0;}}
+ desenhaMapa();}
 var LINHAS=[
  {id:"bh",para:"bh",nome:"Pará de Minas → BH",preco:45,km:85,cor:"#1565d8"},
  {id:"divinopolis",para:"divinopolis",nome:"Pará de Minas → Divinópolis",preco:38,km:70,cor:"#2e9e44"},
@@ -93,18 +132,29 @@ var LINHAS=[
  {id:"barretos",para:"barretos",nome:"Pará de Minas → Barretos",preco:180,km:480,cor:"#7b1fa2"},
  {id:"vitoria",para:"vitoria",nome:"Pará de Minas → Vitória",preco:220,km:600,cor:"#d32f2f"},
  {id:"saopaulo",para:"saopaulo",nome:"Pará de Minas → São Paulo",preco:190,km:520,cor:"#00838f"}];
+var EMPRESAS=[
+ {id:"rs",nome:"Ônibus RS",detalhe:"Sua empresa, a primeira!",preco:0,bonus:0,cor:"#1565d8",emoji:"🚌"},
+ {id:"turi",nome:"Turi",detalhe:"Ônibus da cidade de Pará de Minas",preco:150000,bonus:10,cor:"#ef7d00",emoji:"🏙️"},
+ {id:"saocristovao",nome:"São Cristóvão",detalhe:"Empresa de ônibus da região",preco:200000,bonus:15,cor:"#00838f",emoji:"🛣️"},
+ {id:"santamaria",nome:"Santa Maria",detalhe:"Empresa de ônibus da região",preco:220000,bonus:18,cor:"#7b1fa2",emoji:"🛣️"},
+ {id:"sertaneja",nome:"Sertaneja",detalhe:"Empresa de ônibus da região",preco:240000,bonus:20,cor:"#c62828",emoji:"🛣️"},
+ {id:"passaroverde",nome:"Pássaro Verde",detalhe:"Empresa grande de Minas Gerais",preco:300000,bonus:25,cor:"#2e9e44",emoji:"🐦"},
+ {id:"guanabara",nome:"Guanabara",detalhe:"Empresa grande do Brasil inteiro",preco:400000,bonus:35,cor:"#283593",emoji:"🇧🇷"}];
 var NOMES=["Carlos Silva","Maria Santos","José Oliveira","Ana Souza","Pedro Costa","Juliana Lima","Marcos Pereira","Fernanda Alves","Lucas Rocha","Patrícia Dias","Rafael Mendes","Camila Freitas","Bruno Carvalho","Aline Ribeiro","Diego Martins","Vanessa Gomes"];
 function novoEstado(){var f={};CARGOS.forEach(function(c){f[c.id]=0});f.motorista=1;f.cobrador=1;
- return {dinheiro:650000,dia:1,hora:480,vendasHoje:0,func:f,pedidos:[],feitas:{},salarioPagoMes:-1,garagens:1,
+ return {dinheiro:650000,dia:1,hora:480,vendasHoje:0,func:f,pedidos:[],feitas:{},salarioPagoMes:-1,garagens:1,empresas:["rs"],
  onibus:[{n:1,tipo:"Usado",linha:0,prog:0.2,ida:true,pass:28}],proxOnibus:2};}
 var S;
 try{S=JSON.parse(localStorage.getItem("onibusRS")||"null")||novoEstado();}catch(e){S=novoEstado();}
+if(!S.empresas||!S.empresas.length)S.empresas=["rs"];
+CARGOS.forEach(function(c){if(typeof S.func[c.id]!=="number")S.func[c.id]=0;});
 function salvar(){try{localStorage.setItem("onibusRS",JSON.stringify(S));}catch(e){}}
 function reais(v){return "R$ "+Math.round(v).toLocaleString("pt-BR");}
 function cargo(id){return CARGOS.filter(function(c){return c.id===id})[0];}
 function nomePessoa(){return NOMES[Math.floor(Math.random()*NOMES.length)];}
 var telaAtual="tMesa";
 function ir(id){telaAtual=id;document.querySelectorAll(".tela").forEach(function(t){t.classList.toggle("ativa",t.id===id)});
+ if(id==="tEmpresas")montarEmpresas();
  if(id==="tComprar")montarComprar(); if(id==="tLinhas")montarLinhas(); if(id==="tContratar")montarCargos();
  if(id==="tPedidos")montarPedidos(); if(id==="tFuncionarios")montarFunc(); if(id==="tMapa")montarListaMapa();
  window.scrollTo(0,0);}
@@ -116,6 +166,7 @@ function atualizarBarra(){
  var h=Math.floor(S.hora/60),m=S.hora%60;
  document.getElementById("bHora").textContent="🕗 "+(h<10?"0":"")+h+":"+(m<10?"0":"")+m;
  document.getElementById("bVendas").textContent="🎫 Hoje: "+reais(S.vendasHoje);
+ document.getElementById("btnEmpresas").textContent="🏢 MINHAS EMPRESAS DE ÔNIBUS ("+S.empresas.length+" de "+EMPRESAS.length+" abertas)";
  document.getElementById("btnPedidos").textContent="📋 PEDIDOS DO RH E DO GERENTE"+(S.pedidos.length?" ("+S.pedidos.length+" esperando!)":"");
  var diaMes=((S.dia-1)%30)+1,mes=Math.floor((S.dia-1)/30);
  var b=document.getElementById("btnSalario");
@@ -156,27 +207,81 @@ function desenhaCamera(){var c=document.getElementById("camGrande");var ctx=c.ge
  if(S.func.mecanico>0)pessoa(ctx,470,365,"#616161","MECÂNICO");
  if(S.func.gerente>0)pessoa(ctx,470,120,"#283593","GERENTE");}
 function desenhaMapa(){var c=document.getElementById("mapa");var ctx=c.getContext("2d");
+ ctx.setTransform(1,0,0,1,0,0);
  ctx.fillStyle="#b3e5fc";ctx.fillRect(0,0,520,520);
- var pts=[[150,90],[235,55],[330,70],[405,110],[445,175],[420,235],[445,285],[400,330],[365,430],[335,495],[300,420],[245,375],[205,320],[150,275],[120,200],[125,130]];
- ctx.fillStyle="#a5d6a7";ctx.strokeStyle="#2e7d32";ctx.lineWidth=4;ctx.beginPath();
- pts.forEach(function(p,i){i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1])});ctx.closePath();ctx.fill();ctx.stroke();
- ctx.fillStyle="#1b5e20";ctx.font="bold 24px Arial";ctx.textAlign="center";ctx.fillText("BRASIL",250,150);
- LINHAS.forEach(function(l){var a=CIDADES.para,b=CIDADES[l.para];ctx.strokeStyle=l.cor;ctx.lineWidth=4;
+ ctx.translate(mapaX,mapaY);ctx.scale(mapaZoom,mapaZoom);
+ var borda=[[-51.5,4.4],[-50,1.8],[-44,-2.5],[-35,-5.8],[-34.8,-8],[-38.5,-13],[-39,-17.5],[-40.3,-21.3],[-41.9,-22.9],[-48.6,-26],[-52,-32.2],[-53.4,-33.7],[-57.6,-30.2],[-57,-27],[-58.6,-24],[-62.3,-20.8],[-65.3,-17.5],[-69.6,-11],[-73.9,-9.8],[-73.9,-7.3],[-70,-4.2],[-66.9,0.2],[-63.4,1.9],[-60.7,5.2],[-56.5,3.4],[-53.9,3.9]];
+ ctx.fillStyle="#a5d6a7";ctx.strokeStyle="#2e7d32";ctx.lineWidth=3/mapaZoom;ctx.beginPath();
+ borda.forEach(function(p,i){var q=pontoMapa(p[1],p[0]);i?ctx.lineTo(q.x,q.y):ctx.moveTo(q.x,q.y)});ctx.closePath();ctx.fill();ctx.stroke();
+ ctx.fillStyle="#1b5e20";ctx.font="bold "+(24/mapaZoom)+"px Arial";ctx.textAlign="center";ctx.fillText("BRASIL",235,120);
+ var a=pontoMapa(CIDADES.para.lat,CIDADES.para.lon);
+ /* rotas para todas as capitais, fininhas */
+ ctx.setLineDash([5/mapaZoom,5/mapaZoom]);
+ CAPITAIS.forEach(function(cap){var b=pontoMapa(cap[2],cap[3]);
+  ctx.strokeStyle="rgba(21,101,216,.45)";ctx.lineWidth=1.6/mapaZoom;
   ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();});
- Object.keys(CIDADES).forEach(function(k){var cd=CIDADES[k];ctx.fillStyle="#d32f2f";ctx.beginPath();ctx.arc(cd.x,cd.y,7,0,7);ctx.fill();
-  ctx.strokeStyle="#fff";ctx.lineWidth=2;ctx.stroke();
-  ctx.font="bold 16px Arial";var w=ctx.measureText(cd.nome).width+14;
-  ctx.fillStyle="rgba(255,255,255,.92)";ctx.beginPath();ctx.roundRect(cd.x-w/2,cd.y-32+(cd.dy||0),w,22,8);ctx.fill();
-  ctx.fillStyle="#222";ctx.textAlign="center";ctx.fillText(cd.nome,cd.x,cd.y-16+(cd.dy||0));});
- S.onibus.forEach(function(o){var l=LINHAS[o.linha],a=CIDADES.para,b=CIDADES[l.para];
+ ctx.setLineDash([]);
+ /* rotas das linhas do jogo, bem visiveis */
+ LINHAS.forEach(function(l){var cd=CIDADES[l.para],b=pontoMapa(cd.lat,cd.lon);
+  ctx.strokeStyle="#fff";ctx.lineWidth=8/mapaZoom;
+  ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();
+  ctx.strokeStyle=l.cor;ctx.lineWidth=4.5/mapaZoom;
+  ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();});
+ /* capitais de todos os estados */
+ CAPITAIS.forEach(function(cap){var b=pontoMapa(cap[2],cap[3]);
+  ctx.fillStyle="#1565d8";ctx.beginPath();ctx.arc(b.x,b.y,5/mapaZoom,0,7);ctx.fill();
+  ctx.strokeStyle="#fff";ctx.lineWidth=1.6/mapaZoom;ctx.stroke();
+  ctx.font="bold "+(13/mapaZoom)+"px Arial";ctx.textAlign="center";
+  var rotulo=mapaZoom>=1.7?cap[1]+" ("+cap[0]+")":cap[0];
+  var w=ctx.measureText(rotulo).width+8/mapaZoom;
+  ctx.fillStyle="rgba(255,255,255,.9)";
+  ctx.beginPath();ctx.roundRect(b.x-w/2,b.y-24/mapaZoom,w,17/mapaZoom,6/mapaZoom);ctx.fill();
+  ctx.fillStyle="#0d47a1";ctx.fillText(rotulo,b.x,b.y-11/mapaZoom);});
+ /* cidades das linhas */
+ Object.keys(CIDADES).forEach(function(k){var cd=CIDADES[k],b=pontoMapa(cd.lat,cd.lon);
+  ctx.fillStyle="#d32f2f";ctx.beginPath();ctx.arc(b.x,b.y,7/mapaZoom,0,7);ctx.fill();
+  ctx.strokeStyle="#fff";ctx.lineWidth=2/mapaZoom;ctx.stroke();
+  if(mapaZoom>=1.4||k==="para"){ctx.font="bold "+(15/mapaZoom)+"px Arial";
+   var w=ctx.measureText(cd.nome).width+12/mapaZoom;
+   var ly=b.y-34/mapaZoom+(cd.dy||0)/mapaZoom;
+   ctx.fillStyle="rgba(255,248,225,.95)";ctx.beginPath();ctx.roundRect(b.x-w/2,ly,w,21/mapaZoom,8/mapaZoom);ctx.fill();
+   ctx.fillStyle="#222";ctx.textAlign="center";ctx.fillText(cd.nome,b.x,ly+16/mapaZoom);}});
+ /* onibus viajando nas rotas */
+ S.onibus.forEach(function(o){var l=LINHAS[o.linha],cd=CIDADES[l.para],b=pontoMapa(cd.lat,cd.lon);
   var p=o.ida?o.prog:1-o.prog,x=a.x+(b.x-a.x)*p,y=a.y+(b.y-a.y)*p;
-  desenhaOnibus(ctx,x,y,0.42,l.cor,"Nº "+o.n);});}
+  desenhaOnibus(ctx,x,y,0.5/mapaZoom,l.cor,"Nº "+o.n);});
+ ctx.setTransform(1,0,0,1,0,0);}
 function montarListaMapa(){var d=document.getElementById("listaMapa");d.innerHTML="";
  if(!S.onibus.length){d.innerHTML="<div class='cartao meio'>Nenhum ônibus ainda. Compre um ônibus!</div>";return;}
  S.onibus.forEach(function(o){var l=LINHAS[o.linha];var div=document.createElement("div");div.className="cartao";
   div.innerHTML="🚌 <b>Ônibus Nº "+o.n+"</b> ("+o.tipo+")<br>"+l.nome+"<br><span class='pequeno'>"+
    (o.ida?"Indo para "+CIDADES[l.para].nome:"Voltando para Pará de Minas")+" · "+o.pass+" passageiros · passagem "+reais(l.preco)+"</span>";
   d.appendChild(div);});}
+/* empresas de onibus */
+function bonusEmpresas(){var b=0;EMPRESAS.forEach(function(e){if(S.empresas.indexOf(e.id)>=0)b+=e.bonus});return b;}
+function montarEmpresas(){var d=document.getElementById("listaEmpresas");d.innerHTML="";
+ var resumo=document.createElement("div");resumo.className="cartao meio";
+ resumo.innerHTML="<div class='grande'>🏢 "+S.empresas.length+" de "+EMPRESAS.length+" empresas abertas</div>"+
+ "<p style='font-size:20px'>Suas empresas vendem <b>+"+bonusEmpresas()+"%</b> de passagem.</p>";
+ d.appendChild(resumo);
+ EMPRESAS.forEach(function(e){var aberta=S.empresas.indexOf(e.id)>=0;
+  var div=document.createElement("div");div.className="cartao meio";
+  div.style.border="5px solid "+e.cor;
+  div.innerHTML="<div style='font-size:52px'>"+e.emoji+"</div>"+
+  "<div class='grande' style='color:"+e.cor+"'>"+e.nome+"</div>"+
+  "<p style='font-size:20px'>"+e.detalhe+"</p>"+
+  (e.bonus?"<p style='font-size:20px'>Vende <b>+"+e.bonus+"%</b> de passagem</p>":"")+
+  (aberta?"<p class='grande' style='color:#2e9e44'>✅ ABERTA — é sua!</p>":"<div class='grande'>"+reais(e.preco)+"</div>");
+  if(!aberta){var b=document.createElement("button");b.className="verde";
+   b.textContent="🏢 ABRIR A "+e.nome.toUpperCase();
+   b.onclick=function(){abrirEmpresa(e)};div.appendChild(b);}
+  d.appendChild(div);});}
+function abrirEmpresa(e){if(S.empresas.indexOf(e.id)>=0)return;
+ if(S.dinheiro<e.preco){alert("Dinheiro não dá ainda para abrir a "+e.nome+". Deixa os ônibus venderem passagem.");return;}
+ if(!confirm("Abrir a empresa "+e.nome+" por "+reais(e.preco)+"?"))return;
+ S.dinheiro-=e.preco;S.empresas.push(e.id);salvar();atualizarBarra();
+ aviso("🎉 Empresa "+e.nome+" aberta! Agora suas passagens vendem +"+bonusEmpresas()+"%.");
+ montarEmpresas();}
 /* comprar / linhas */
 function montarComprar(){var d=document.getElementById("listaComprar");d.innerHTML="";
  [["Novo",180000,"#1565d8"],["Usado",90000,"#2e9e44"]].forEach(function(t){
@@ -202,10 +307,26 @@ function montarLinhas(){var d=document.getElementById("listaLinhas");d.innerHTML
   d.appendChild(div);});}
 /* contratar direto */
 function montarCargos(){var d=document.getElementById("listaCargos");d.innerHTML="";
+ var avisoRh=document.createElement("div");avisoRh.className="cartao meio";
+ avisoRh.style.border="5px solid #7b1fa2";
+ avisoRh.innerHTML="<div class='grande' style='color:#7b1fa2'>📋 RH: "+S.func.rh+" pessoa(s)</div>"+
+ "<p style='font-size:20px'>Pode contratar <b>muita gente de RH</b>! Cada RH faz entrevista dia 10 e dia 20, mostrando aprovada e não aprovada. Para demitir RH, vá em FUNCIONÁRIOS.</p>";
+ d.appendChild(avisoRh);
  CARGOS.forEach(function(c){var div=document.createElement("div");div.className="cartao";
+  if(c.id==="rh")div.style.border="5px solid #7b1fa2";
   div.innerHTML="<b>"+c.emoji+" "+c.nome+"</b> — "+reais(c.salario)+" por mês<br><span class='pequeno'>Você tem: "+S.func[c.id]+"</span>";
-  var b=document.createElement("button");b.className="verde";b.textContent="CONTRATAR "+c.nome.toUpperCase();
-  b.onclick=function(){telaAssinar(c.id,null)};div.appendChild(b);d.appendChild(div);});}
+  var b=document.createElement("button");b.className="verde";b.textContent="CONTRATAR 1 "+c.nome.toUpperCase();
+  b.onclick=function(){telaAssinar(c.id,null)};div.appendChild(b);
+  var dupla=document.createElement("div");dupla.className="dupla";
+  [5,10].forEach(function(q){var bv=document.createElement("button");bv.className="azul";
+   bv.textContent="CONTRATAR "+q+" DE UMA VEZ";
+   bv.onclick=function(){contratarVarios(c.id,q)};dupla.appendChild(bv);});
+  div.appendChild(dupla);d.appendChild(div);});}
+function contratarVarios(cargoId,qtd){var c=cargo(cargoId);
+ if(!confirm("Contratar "+qtd+" "+c.nome+" de uma vez? Salário de todos: "+reais(c.salario*qtd)+" por mês."))return;
+ S.func[cargoId]+=qtd;salvar();atualizarBarra();
+ aviso("🎉 "+qtd+" "+c.nome+" começaram a trabalhar! Agora você tem "+S.func[cargoId]+".");
+ montarCargos();}
 function telaAssinar(cargoId,pedidoIdx){var c=cargo(cargoId),nome=nomePessoa();
  var d=document.getElementById("assinarBox");
  d.innerHTML="<div class='cartao meio'><div style='font-size:70px'>"+c.emoji+"</div>"+
@@ -221,9 +342,10 @@ function telaAssinar(cargoId,pedidoIdx){var c=cargo(cargoId),nome=nomePessoa();
 function entrevistas(diaMes,mes){[10,20].forEach(function(dia){
  var chave=mes+"-"+dia;if(diaMes<dia||S.feitas[chave])return;S.feitas[chave]=true;
  var cargos=["motorista","cobrador","bilheteiro","mecanico"];
- if(S.func.rh>0){for(var i=0;i<2;i++){S.pedidos.push({tipo:"entrevista",quem:"RH",nome:nomePessoa(),
+ if(S.func.rh>0){var qtdRh=Math.min(S.func.rh,5);
+  for(var r=0;r<qtdRh;r++)for(var i=0;i<2;i++){S.pedidos.push({tipo:"entrevista",quem:"RH",nome:nomePessoa(),
    cargo:cargos[Math.floor(Math.random()*cargos.length)],aprovada:i===0});}
-  aviso("📋 O RH fez entrevistas do dia "+dia+"! Veja os pedidos.");}
+  aviso("📋 "+qtdRh+" RH fizeram entrevistas do dia "+dia+"! Veja os pedidos.");}
  else if(S.func.gerente>0){S.pedidos.push({tipo:"entrevista",quem:"Gerente",nome:nomePessoa(),
    cargo:cargos[Math.floor(Math.random()*cargos.length)],aprovada:true});
   aviso("📋 O gerente fez entrevista do dia "+dia+"! Veja os pedidos.");}
@@ -270,7 +392,10 @@ function montarFunc(){var d=document.getElementById("listaFunc");d.innerHTML="";
   div.innerHTML="<b>"+c.emoji+" "+c.nome+"</b>: "+S.func[c.id]+" pessoa(s)<br><span class='pequeno'>"+reais(c.salario)+" por mês cada</span>";
   if(S.func[c.id]>0){var b=document.createElement("button");b.className="vermelho";b.textContent="DEMITIR 1 "+c.nome.toUpperCase();
    b.onclick=function(){if(confirm("Demitir 1 "+c.nome+"?")){S.func[c.id]--;salvar();atualizarBarra();montarFunc();}};
-   div.appendChild(b);}
+   div.appendChild(b);
+   if(S.func[c.id]>=5){var b5=document.createElement("button");b5.className="vermelho";b5.textContent="DEMITIR 5 "+c.nome.toUpperCase()+" DE UMA VEZ";
+    b5.onclick=function(){if(confirm("Demitir 5 "+c.nome+" de uma vez?")){S.func[c.id]-=5;salvar();atualizarBarra();montarFunc();}};
+    div.appendChild(b5);}}
   d.appendChild(div);});}
 function pagarSalarios(){var total=folha(),mes=Math.floor((S.dia-1)/30);
  if(!total){alert("Nenhum funcionário ainda.");return;}
@@ -284,7 +409,7 @@ function tick(){anim++;S.hora+=10;
  S.onibus.forEach(function(o){if(equipe<=0)return;var l=LINHAS[o.linha];
   o.prog+=60/l.km*0.35;
   if(o.prog>=1){o.prog=0;o.ida=!o.ida;
-   var ganho=o.pass*l.preco*(0.8+S.garagens*0.2)*(o.tipo==="Novo"?1.15:1);
+   var ganho=o.pass*l.preco*(0.8+S.garagens*0.2)*(o.tipo==="Novo"?1.15:1)*(1+bonusEmpresas()/100);
    var custo=l.km*3;var lucro=Math.max(0,ganho-custo);
    S.dinheiro+=lucro;S.vendasHoje+=lucro;
    o.pass=15+Math.floor(Math.random()*28);
@@ -313,6 +438,23 @@ function atualizarJogo(){var e=document.getElementById("estadoAtualizar");
 window.avisoAtualizar=function(estado,msg){var e=document.getElementById("estadoAtualizar");
  if(estado==="jaNova")e.textContent="✅ Seu jogo já está atualizado, tela "+JOGO_TELA_VERSAO+" de "+JOGO_TELA_DATA+".";
  else e.textContent=msg||"Não consegui atualizar agora.";};
+/* dedos no mapa: pinca aumenta/diminui, um dedo arrasta */
+(function(){var c=document.getElementById("mapa");if(!c||!c.addEventListener)return;
+ var dist0=0,zoom0=1,x0=0,y0=0,mx0=0,my0=0;
+ function dist(t){var dx=t[0].clientX-t[1].clientX,dy=t[0].clientY-t[1].clientY;return Math.sqrt(dx*dx+dy*dy);}
+ c.addEventListener("touchstart",function(e){e.preventDefault();
+  if(e.touches.length===2){dist0=dist(e.touches);zoom0=mapaZoom;}
+  else if(e.touches.length===1){x0=e.touches[0].clientX;y0=e.touches[0].clientY;mx0=mapaX;my0=mapaY;}
+ },{passive:false});
+ c.addEventListener("touchmove",function(e){e.preventDefault();
+  var r=c.getBoundingClientRect(),esc=520/r.width;
+  if(e.touches.length===2&&dist0>0){var novo=Math.max(1,Math.min(5,zoom0*dist(e.touches)/dist0));
+   mapaX=260-(260-mapaX)*(novo/mapaZoom);mapaY=260-(260-mapaY)*(novo/mapaZoom);mapaZoom=novo;
+   if(mapaZoom===1){mapaX=0;mapaY=0;}desenhaMapa();}
+  else if(e.touches.length===1&&mapaZoom>1){
+   mapaX=mx0+(e.touches[0].clientX-x0)*esc;mapaY=my0+(e.touches[0].clientY-y0)*esc;desenhaMapa();}
+ },{passive:false});
+})();
 /* inicio */
 entrevistas(((S.dia-1)%30)+1,Math.floor((S.dia-1)/30));
 ir("tMesa");atualizarBarra();desenhaMesa();salvar();
