@@ -909,6 +909,20 @@
   .janelinha-fala.vazio.intervalo-abertura{background:#ff7a00}
   .janelinha-fala.vazio.intervalo-propaganda{background:#ffd60a}
   .janelinha-fala.vazio.intervalo-volta{background:#e53935}
+  /* Tela 54: intervalo removido vira quadradinho CINZA
+     vazio naquele horario, para colocar musica ou
+     qualquer outra coisa. Cinza vence as cores do
+     intervalo, porque o intervalo saiu. */
+  .janelinha-fala.vazio.cinza{background:#6b7280;
+    border:4px dashed #fff;color:#fff}
+  .janelinha-fala.vazio.cinza .num-fala{background:#374151;
+    color:#fff}
+  .janelinha-fala.vazio.cinza .hora-fala,
+  .janelinha-fala.vazio.cinza .nome-fala,
+  .janelinha-fala.vazio.cinza .estado-fala{color:#fff}
+  .janelinha-fala.vazio.cinza.escolhida{background:#4b5563;
+    border:5px solid #fff;outline:3px solid #ffd60a}
+  .legenda-intervalo .lg-cinza{background:#6b7280;color:#fff}
   .janelinha-fala.livre .estado-fala{color:#7dffc4}
   .janelinha-fala.escolhida{border:4px solid #ffd60a;background:#2a2405}
   .janelinha-fala.atual{outline:3px solid #22c55e}
@@ -2844,7 +2858,10 @@ var DJCore = {
               || dentro.tipo === "anuncio"
               || dentro.tipo === "livre"))
           dentro.intervaloGrupo = grupo;
-        else if (dentro.intervaloGrupo !== grupo) break;
+        /* Tela 54: conteudo que ele colocou entre a
+           abertura e a volta nao segura a volta fora do
+           grupo (Reta Final); continua procurando a
+           volta, sem marcar o conteudo dele. */
       }
     }
     return saida;
@@ -3011,12 +3028,41 @@ var DJCore = {
       .concat(base.slice(pos)), erro: "", grupo: grupo,
       indice: pos };
   },
+  /* Tela 54 (Railso 22/12/2026): "remover intervalo e
+     abertura de intervalo, aparecer outro quadradinho
+     cinza para colocar qualquer outra coisa naquele
+     horario". Sai o intervalo inteiro (abertura,
+     propagandas e volta) e no horario da abertura fica
+     UM quadradinho cinza vazio, para ele colocar musica
+     ou qualquer outra coisa. O que ele colocou entre a
+     abertura e a volta, fora do grupo, fica intacto.
+     Receitas Simples nao mexe. O cinza nao volta a ser
+     intervalo sozinho: preencher vazios e o conteudo do
+     dia respeitam a marca. */
   removerIntervaloRoteiro: function (programa, blocos, grupo) {
     var base = DJCore.identificarIntervalosRoteiro(programa,
       blocos || []);
-    if (!grupo) return base;
-    return base.filter(function (b) {
-      return !b || b.intervaloGrupo !== grupo; });
+    if (!grupo || programa === "receitas") return base;
+    var doGrupo = base.filter(function (b) {
+      return b && b.intervaloGrupo === grupo; });
+    if (!doGrupo.length) return base;
+    var abertura = doGrupo.filter(function (b) {
+      return DJCore.blocoFixoRoteiro(programa, b)
+        === "intervalo"; })[0] || doGrupo[0];
+    var indiceAbertura = base.indexOf(abertura);
+    var cinza = { hora: abertura.hora,
+      nome: "\u2b1c Vazio \u2014 toca para colocar",
+      tipo: "vazio", vazio: true, cinza: true,
+      removidoIntervalo: true,
+      desc: "quadradinho cinza vazio: toca para colocar "
+        + "música ou qualquer outra coisa neste horário" };
+    var saida = [];
+    base.forEach(function (b, i) {
+      if (i === indiceAbertura) { saida.push(cinza); return; }
+      if (b && b.intervaloGrupo === grupo) return;
+      saida.push(b);
+    });
+    return saida;
   },
   mudarHorarioIntervaloRoteiro: function (programa, blocos,
       grupo, inicio, volta) {
@@ -3246,7 +3292,8 @@ var DJCore = {
     var mudou = false, i = 0;
     var saida = blocos.map(function (bloco) {
       var vazio = bloco && (bloco.vazio || bloco.tipo === "vazio");
-      if (!vazio || bloco.fixo || bloco.livreAposIntervalo
+      if (!vazio || bloco.cinza || bloco.removidoIntervalo
+          || bloco.fixo || bloco.livreAposIntervalo
           || bloco.livreAnuncio || i >= fila.length) return bloco;
       var piada = fila[i++];
       mudou = true;
@@ -6455,6 +6502,45 @@ DJCore.colocarMesHoje = function (programa, blocos, dataISO) {
   };
 })();
 
+/* Tela 54: se ele removeu o intervalo e deixou o
+   quadradinho cinza, o conteudo do dia nao recoloca o
+   intervalo naquele horario no dia seguinte. */
+(function () {
+  var origMes = DJCore.colocarMesHoje;
+  DJCore.colocarMesHoje = function (programa, blocos, dataISO) {
+    var cinzas = (blocos || []).filter(function (b) {
+      return b && (b.cinza || b.removidoIntervalo); });
+    var r = origMes(programa, blocos, dataISO);
+    if (!cinzas.length || !r || !r.blocos) return r;
+    var saida = r.blocos;
+    cinzas.forEach(function (cz) {
+      var identificado = DJCore.identificarIntervalosRoteiro(
+        programa, saida);
+      var abertura = identificado.filter(function (b) {
+        return b && b.hora === cz.hora
+          && DJCore.blocoFixoRoteiro(programa, b)
+            === "intervalo"; })[0];
+      if (abertura && abertura.intervaloGrupo)
+        saida = DJCore.removerIntervaloRoteiro(programa,
+          identificado, abertura.intervaloGrupo);
+      else if (!identificado.some(function (b) {
+          return b && b.hora === cz.hora
+            && (b.cinza || b.removidoIntervalo); })) {
+        /* Sem intervalo naquele horario: o cinza volta
+           no lugar dele, sem apagar o resto. */
+        var pos = identificado.findIndex(function (b) {
+          return b && b.hora > cz.hora; });
+        var copia = {}; Object.keys(cz).forEach(function (k) {
+          copia[k] = cz[k]; });
+        saida = pos < 0 ? identificado.concat([copia])
+          : identificado.slice(0, pos).concat([copia])
+            .concat(identificado.slice(pos));
+      } else saida = identificado;
+    });
+    return { blocos: saida, mudou: true };
+  };
+})();
+
 /* Tela 53 (Railso 22/12/2026): "arruma esses que estao
    quadradinhos vazios, colocar alguma coisa la".
    Preenche SO o quadradinho que continua vazio, com o
@@ -6507,8 +6593,7 @@ DJCore.preencherVaziosTela53 = function (programa, blocos, dataISO) {
         || [])[0];
     if (pos && pos.arquivo) {
       c.nome = (c.fixo === "intervalo" ? "⏸️ " : c.fixo === "volta"
-        ? "▶️ " : "🎙️ ") + pos.titulo.replace(/^[^:]+: /, "")
-        + " — " + nomeProg;
+        ? "▶️ " : "🎙️ ") + pos.titulo;
       c.url = DJCore.urlAudioExato(pos.arquivo);
       c.desc = "fala exata: " + pos.texto; c.tipo = "fala";
     } else if (c.fixo === "abertura"
@@ -6542,6 +6627,12 @@ DJCore.preencherVaziosTela53 = function (programa, blocos, dataISO) {
   var mudou = false;
   var saida = blocos.map(function (b, i) {
     if (!b) return b;
+    /* Tela 54: quadradinho cinza de intervalo removido
+       fica vazio, do jeito que ele deixou. */
+    if (b.cinza || b.removidoIntervalo) {
+      var cc = {}; Object.keys(b).forEach(function (k) {
+        cc[k] = b[k]; }); return cc;
+    }
     var vazio = b.vazio || b.tipo === "vazio";
     if (!vazio) {
       var c0 = {}; Object.keys(b).forEach(function (k) {
@@ -6564,6 +6655,9 @@ DJCore.preencherVaziosTela53 = function (programa, blocos, dataISO) {
         c1[k] = b[k]; });
       delete c1.vazio;
       if (c1.tipo === "vazio") c1.tipo = "fala";
+      if (/falando na ordem numerada/.test(String(c1.nome || "")))
+        c1.nome = "🎙️ Abertura — " + nomeProg
+          + " (falando o conteúdo do dia na ordem)";
       mudou = true; return c1;
     }
     var f = acharFonte(b, i);
@@ -6583,6 +6677,9 @@ DJCore.preencherVaziosTela53 = function (programa, blocos, dataISO) {
       c.desc = "música pronta: aperta Trocar para escolher outra";
     }
     completar(c);
+    if (/falando na ordem numerada/.test(String(c.nome || "")))
+      c.nome = "🎙️ Abertura — " + nomeProg
+        + " (falando o conteúdo do dia na ordem)";
     mudou = true;
     return c;
   });
@@ -8081,7 +8178,7 @@ DJCore.manterLigadoAposFalha = function (ligado, desligadoNaMao) {
    DJ_TELA_VERSAO sobe a cada tela publicada (publicar-tela-dj.sh).
    Correção só de tela entra sem APK; mudança nativa de verdade
    (permissão/serviço do aparelho) ainda pede arquivo novo. */
-var DJ_TELA_VERSAO = 53;
+var DJ_TELA_VERSAO = 54;
 var DJ_TELA_DATA = "22/12/2026";
 DJCore.TELA_VERSAO = DJ_TELA_VERSAO;
 DJCore.TELA_DATA = DJ_TELA_DATA;
@@ -11871,7 +11968,8 @@ if (typeof document !== "undefined" && document.getElementById) {
         : fixo === "volta" ? " intervalo-volta"
         : (bloco.intervaloGrupo || bloco.livreAposIntervalo)
           ? " intervalo-propaganda" : "";
-      var estado = bloco.vazio ? "⬜ VAZIO"
+      var estado = bloco.cinza ? "⬜ CINZA VAZIO"
+        : bloco.vazio ? "⬜ VAZIO"
         : jaFalado ? "já foi / já passou"
         : travado ? "🔒 aguardando permissão"
         : fixo === "abertura" ? "Abertura: pode trocar"
@@ -11886,6 +11984,7 @@ if (typeof document !== "undefined" && document.getElementById) {
         + corIntervalo
         + (fixo && !podeTrocar ? " fixa" : "") + (bloco.tipo === "livre" ? " livre" : "")
         + (bloco.vazio ? " vazio" : "")
+        + (bloco.cinza ? " cinza" : "")
         + (jaFalado ? " ja-tocou" : "")
         + (i === falaEscolhidaIndice ? " escolhida" : "")
         + (atual ? " atual" : "")
@@ -11963,17 +12062,23 @@ if (typeof document !== "undefined" && document.getElementById) {
             + "para você colocar do seu jeito. Toca num vazio "
             + "e escolhe: fala, música, propaganda, piada, "
             + "abraço ou oração. Tem busca pelo nome. "
-            + "No intervalo laranja, você escolhe onde ele "
-            + "fica ou tira ele.</p>"
+            + "No intervalo, aperte REMOVER INTERVALO: "
+            + "fica um quadradinho cinza vazio naquele "
+            + "horário, para colocar música ou qualquer "
+            + "outra coisa.</p>"
           : '<p class="sub-falas-grade">Toque numa fala numerada. '
       + "Abertura e encerramento podem trocar no mesmo lugar. "
-      + "No quadradinho do intervalo, aperte Mudar de lugar "
-      + "e toque no número de destino: o intervalo inteiro "
-      + "anda junto, com as propagandas e a volta.</p>")
+      + "No quadradinho do intervalo, Mudar de lugar "
+      + "anda com o intervalo inteiro. REMOVER INTERVALO "
+      + "tira a abertura, as propagandas e a volta, e "
+      + "fica um quadradinho cinza vazio naquele horário "
+      + "para colocar música ou qualquer outra coisa.</p>")
       + '<div class="legenda-intervalo">'
       + '<span class="lg-abertura">⏸️ Laranja: intervalo</span>'
       + '<span class="lg-propaganda">📢 Amarelo: propaganda</span>'
-      + '<span class="lg-volta">▶️ Vermelho: volta</span></div>'
+      + '<span class="lg-volta">▶️ Vermelho: volta</span>'
+      + '<span class="lg-cinza">⬜ Cinza: vazio, coloca '
+      + 'o que quiser</span></div>'
       + (aindaVai.length
           ? '<div class="falas-grade4">'
             + aindaVai.map(janelinhaFala).join("") + "</div>"
@@ -11998,7 +12103,7 @@ if (typeof document !== "undefined" && document.getElementById) {
             + escapar(blocoEscolhido.desc || "")
             + (fixoEscolhido === "intervalo"
                 || fixoEscolhido === "volta"
-                ? " • você escolhe onde fica, ou tira"
+                ? " • REMOVER INTERVALO tira e fica o cinza vazio"
                 : fixoEscolhido
                 ? " • pode trocar, sem remover" : "")
             + (jaEscolhido ? " • já tocou hoje, em lilás" : "")
@@ -12035,25 +12140,28 @@ if (typeof document !== "undefined" && document.getElementById) {
                            : "✅ Marcar: já tocou hoje")
             + "</button>")
             + (blocoEscolhido.intervaloGrupo
-                && (fixoEscolhido === "intervalo"
-                  || fixoEscolhido === "volta")
-                ? '<button type="button" '
-                  + 'class="mudar-lugar-intervalo" '
-                  + 'data-mudar-lugar-intervalo="'
-                  + escapar(blocoEscolhido.intervaloGrupo)
-                  + '">↕️ Mudar de lugar</button>'
-                  /* Tela 33: ele escolhe onde o intervalo
-                     fica ou não ter o intervalo, só do Bom
-                     Dia Viola até o Reta Final. */
-                  + (DJCore.programaVazioTela32(roteiroAberto)
+                ? (fixoEscolhido === "intervalo"
+                    || fixoEscolhido === "volta"
+                  ? '<button type="button" '
+                    + 'class="mudar-lugar-intervalo" '
+                    + 'data-mudar-lugar-intervalo="'
+                    + escapar(blocoEscolhido.intervaloGrupo)
+                    + '">↕️ Mudar de lugar</button>' : "")
+                  /* Tela 54: REMOVER INTERVALO bem visivel
+                     em cada quadradinho do intervalo
+                     (abertura, propaganda e volta), em
+                     todos os programas menos Receitas
+                     Simples. Fica um quadradinho cinza
+                     vazio naquele horario. */
+                  + (roteiroAberto !== "receitas"
                     ? '<button type="button" '
                     + 'class="tirar-intervalo" '
                     + 'data-remover-intervalo="'
                     + escapar(blocoEscolhido.intervaloGrupo)
                     + '">' + (confirmarRemoverIntervaloGrupo
                         === blocoEscolhido.intervaloGrupo
-                      ? "🗑️ Aperta de novo para tirar este intervalo"
-                      : "🗑️ Tirar este intervalo")
+                      ? "🗑️ Aperta de novo para REMOVER INTERVALO"
+                      : "🗑️ REMOVER INTERVALO")
                     + '</button>' : "") : "")
             + (progVazio && !blocoEscolhido.vazio
                 && fixoEscolhido !== "intervalo"
@@ -12702,22 +12810,42 @@ if (typeof document !== "undefined" && document.getElementById) {
         "data-remover-intervalo");
       if (confirmarRemoverIntervaloGrupo !== grupoRemover) {
         confirmarRemoverIntervaloGrupo = grupoRemover;
-        avisoRoteiro("Vai tirar o intervalo inteiro: abertura, "
-          + "propagandas e volta. Aperta de novo no botão "
-          + "para confirmar.");
+        avisoRoteiro("Vai REMOVER o intervalo inteiro: "
+          + "abertura, propagandas e volta. Fica um "
+          + "quadradinho cinza vazio naquele horário, para "
+          + "colocar música ou qualquer outra coisa. "
+          + "Aperta de novo para confirmar.");
         desenharRoteiro();
         return;
       }
+      var antesRemover = blocosAtuais(roteiroAberto);
+      var aberturaRemover = antesRemover.filter(
+        function (b) {
+          return b && b.intervaloGrupo === grupoRemover
+            && DJCore.blocoFixoRoteiro(roteiroAberto, b)
+              === "intervalo"; })[0];
+      var horaCinza = aberturaRemover
+        ? aberturaRemover.hora : "";
       roteirosEditados[roteiroAberto]
         = DJCore.removerIntervaloRoteiro(roteiroAberto,
-          blocosAtuais(roteiroAberto), grupoRemover);
+          antesRemover, grupoRemover);
       guardarRoteirosEditados();
       confirmarRemoverIntervaloGrupo = null;
       painelIntervaloAberto = false;
       editandoIntervaloGrupo = null;
-      falaEscolhidaIndice = 0;
-      avisoRoteiro("Intervalo tirado inteiro e guardado "
-        + "neste celular. Ele não volta sozinho.");
+      /* Deixa o quadradinho cinza ja escolhido, para
+         ele apertar Colocar aqui e por o que quiser. */
+      var indiceCinza = roteirosEditados[roteiroAberto]
+        .findIndex(function (b) {
+          return b && b.cinza && b.removidoIntervalo
+            && b.hora === horaCinza; });
+      falaEscolhidaIndice = indiceCinza >= 0
+        ? indiceCinza : 0;
+      avisoRoteiro("Intervalo removido. Ficou o "
+        + "quadradinho cinza vazio naquele horário: "
+        + "aperta Colocar aqui e coloca música ou "
+        + "qualquer outra coisa. Ficou guardado neste "
+        + "celular e não volta sozinho.");
       desenharRoteiro();
       return;
     }
