@@ -25,6 +25,8 @@ button.copiar{background:#1565c0}
 <label>1) Qual é o modelo do biodigestor?</label>
 <div class="modelos" id="modelos"></div>
 <div class="auto" id="modeloInfo" style="background:#e8f5e9;border-color:#2e7d32"></div>
+<div class="card aviso" id="modeloExplica"></div>
+<button type="button" class="copiar" onclick="copiarExplicacao()">COPIAR EXPLICAÇÃO DO MODELO</button>
 <label id="rotuloA">2) Largura do buraco (centímetros)</label>
 <input id="medidaA" type="number" inputmode="decimal" value="90">
 <label id="rotuloB">3) Fundura do buraco (metros)</label>
@@ -93,32 +95,95 @@ const MODELOS=[
  {id:"buraco",nome:"Buraco redondo / manilha",detalhe:"tipo fossa, igual ao do pai",forma:"cilindroCm",
   rotulos:["2) Largura do buraco (centímetros)","3) Fundura do buraco (metros)"],padrao:[90,30],
   encher:0.80,parteDejeto:0.50,solidos:"perto de 6%",
-  info:"Buraco redondo de manilha, tipo fossa. Enche 80%, metade dejeto e metade água."},
- {id:"lagoa",nome:"Lagoa Coberta",detalhe:"lagoa grande com lona por cima",forma:"retangulo",
+  info:"Buraco redondo de manilha, tipo fossa. Enche 80%, metade dejeto e metade água.",
+  explica:"É o buraco redondo de manilha, parecido com fossa. O dejeto misturado com água entra de um lado, fica lá dentro sem ar, as bactérias comem a sujeira e fazem o gás, que sai pela tampa. Do outro lado sai o biofertilizante. Simples e barato, mas precisa vedar bem para o gás não escapar e um profissional conferir, porque buraco fundo é perigoso."},
+ {id:"lagoa",nome:"Lagoa Coberta",detalhe:"lagoa com geomembrana e lona",forma:"retangulo",lona:true,
   rotulos:["2) Largura da lagoa (metros)","3) Fundura da lagoa (metros)","4) Comprimento da lagoa (metros)"],padrao:[10,3,20],
-  encher:0.85,parteDejeto:0.33,solidos:"perto de 2% a 3%, bem diluído",
-  info:"Lagoa Coberta: retângulo grande coberto com lona. Enche 85%, 1 parte de dejeto para 2 partes de água."},
- {id:"cstr",nome:"CSTR",detalhe:"tanque redondo que mistura",forma:"cilindroM",
-  rotulos:["2) Largura do tanque (metros)","3) Altura do tanque (metros)"],padrao:[3,4],
-  encher:0.85,parteDejeto:0.60,solidos:"perto de 6% a 10%",
-  info:"CSTR: tanque redondo que mistura o dejeto. Enche 85%, mais dejeto e menos água."},
- {id:"canadense",nome:"Canadense",detalhe:"vala comprida com lona",forma:"retangulo",
+  encher:0.85,parteDejeto:0.33,solidos:"perto de 0,5% a 5%, bem diluído",
+  info:"Lagoa Coberta: lagoa escavada, forrada e coberta com geomembrana/lona. Enche 85%, 1 parte de dejeto para 2 de água. Fica de 30 a 60 dias.",
+  explica:"É uma lagoa escavada no chão, forrada com geomembrana e coberta com lona que infla com o gás. É o modelo mais usado no Brasil em granja de porco e gado, porque guarda muito volume com custo baixo por litro. Não tem misturador nem aquecimento, então no frio produz menos gás. O dejeto bem diluído fica de 30 a 60 dias lá dentro."},
+ {id:"canadense",nome:"Canadense",detalhe:"vala comprida com lona",forma:"retangulo",lona:true,
   rotulos:["2) Largura da vala (metros)","3) Fundura da vala (metros)","4) Comprimento da vala (metros)"],padrao:[3,2,10],
   encher:0.80,parteDejeto:0.50,solidos:"perto de 6%",
-  info:"Canadense: vala comprida coberta com lona. Enche 80%, metade dejeto e metade água."},
- {id:"indiano",nome:"Indiano",detalhe:"redondo com tampa que sobe",forma:"cilindroM",
+  info:"Canadense: vala comprida coberta com lona, parente da Lagoa Coberta. Enche 80%, metade dejeto e metade água.",
+  explica:"É uma vala comprida escavada, forrada e coberta com lona. Muita gente chama a Lagoa Coberta de canadense também. O dejeto entra de uma ponta e vai andando devagar até a outra, fazendo gás no caminho. Simples, barato e bom para granja, mas ocupa bastante espaço no campo."},
+ {id:"tubular",nome:"Tubular / bolsa de lona",detalhe:"bolsa comprida tipo salsicha",forma:"tubular",lona:true,
+  rotulos:["2) Largura da bolsa (metros)","3) Comprimento da bolsa (metros)"],padrao:[1.5,10],
+  encher:0.75,parteDejeto:0.50,solidos:"perto de 6%, no máximo 12%",
+  info:"Tubular: bolsa comprida de lona/geomembrana. Enche só 75%, para deixar espaço para o gás.",
+  explica:"É uma bolsa comprida de lona forte, deitada no chão ou numa vala rasa. Enche com dejeto e água, a bolsa infla com o gás por cima. Fácil de montar no campo e de aumentar colocando outra bolsa, mas a lona precisa ser boa e protegida de furo, sol forte e animal."},
+ {id:"geomembrana",nome:"Tanque de geomembrana",detalhe:"tanque redondo forrado de lona",forma:"cilindroM",lona:true,
+  rotulos:["2) Largura do tanque (metros)","3) Altura do tanque (metros)"],padrao:[5,1.5],
+  encher:0.85,parteDejeto:0.40,solidos:"perto de 3% a 6%",
+  info:"Tanque redondo de geomembrana/lona no campo. Enche 85%. A conta mostra a área da lona e o custo só da lona.",
+  explica:"É um tanque redondo montado no campo, forrado com geomembrana, que é uma lona grossa e forte. Serve para guardar dejeto e, coberto, virar biodigestor. O custo maior é a lona: por isso a calculadora mostra quantos metros quadrados de lona vão e quanto custa só a lona, mais ou menos."},
+ {id:"indiano",nome:"Indiano",detalhe:"tampa do gás que sobe",forma:"cilindroM",
   rotulos:["2) Largura do biodigestor (metros)","3) Fundura do biodigestor (metros)"],padrao:[2,3],
   encher:0.80,parteDejeto:0.50,solidos:"perto de 6%",
-  info:"Indiano: redondo, com tampa do gás que sobe e desce. Enche 80%, metade dejeto e metade água."},
+  info:"Indiano: tanque redondo com campânula que flutua e guarda o gás com pressão certa. Enche 80%.",
+  explica:"É um tanque redondo de alvenaria com uma tampa grande que flutua sobre o líquido. Quando faz gás, a tampa sobe; quando usa o gás no fogão, ela desce. Assim a pressão do gás fica certinha. Bom para casa e sítio pequeno, com poucos animais."},
+ {id:"sertanejo",nome:"Sertanejo",detalhe:"placas de cimento e caixa d'água",forma:"cilindroM",
+  rotulos:["2) Largura do tanque (metros)","3) Altura do tanque (metros)"],padrao:[1.7,1.8],
+  encher:0.80,parteDejeto:0.50,solidos:"perto de 6%",
+  info:"Sertanejo: tanque de placas de cimento, igual cisterna, com caixa d'água emborcada guardando o gás. Padrão 1,70 x 1,80 metro.",
+  explica:"É o modelo do sertão, feito com placas de cimento igual cisterna de água. Tem caixa de entrada, onde mistura o esterco com água, o tanque redondo no meio e a caixa de saída do biofertilizante. Por cima vai uma caixa d'água emborcada que guarda o gás. Barato, simples de cuidar e feito para fogão de casa: mais ou menos 10 quilos de esterco com 10 litros de água por dia."},
  {id:"chines",nome:"Chinês",detalhe:"redondo enterrado, tampa fixa",forma:"cilindroM",
   rotulos:["2) Largura do biodigestor (metros)","3) Fundura do biodigestor (metros)"],padrao:[3,2.5],
   encher:0.85,parteDejeto:0.50,solidos:"perto de 6%",
-  info:"Chinês: redondo enterrado, com tampa fixa. Enche 85%, metade dejeto e metade água."},
- {id:"tubular",nome:"Tubular / bolsa",detalhe:"bolsa comprida tipo salsicha",forma:"tubular",
-  rotulos:["2) Largura da bolsa (metros)","3) Comprimento da bolsa (metros)"],padrao:[1.5,10],
-  encher:0.75,parteDejeto:0.50,solidos:"perto de 6%",
-  info:"Tubular: bolsa comprida de lona. Enche só 75%, para deixar espaço para o gás."}
+  info:"Chinês: tanque redondo enterrado, de alvenaria, com cúpula fixa. Enche 85%.",
+  explica:"É um tanque redondo enterrado, feito de tijolo e cimento, com a tampa fixa em forma de cúpula. O gás fica guardado na cúpula e a pressão muda conforme enche. Dura muitos anos se for bem feito, mas precisa vedar muito bem para não vazar gás."},
+ {id:"cstr",nome:"CSTR mistura completa",detalhe:"tanque com agitação contínua",forma:"cilindroM",
+  rotulos:["2) Largura do tanque (metros)","3) Altura do tanque (metros)"],padrao:[3,4],
+  encher:0.85,parteDejeto:0.60,solidos:"perto de 6% a 12%, aceita dejeto denso",
+  info:"CSTR: tanque de mistura completa, com agitação contínua e controle. Robusto para dejeto denso. Enche 85%, mais dejeto e menos água.",
+  explica:"CSTR é o tanque de mistura completa: um tanque redondo com misturador girando o tempo todo, deixando tudo igual lá dentro. É robusto, aceita dejeto mais denso e grosso, tem controle de temperatura e da comida que entra. Produz bem e de forma certa, mas custa mais caro e gasta energia para misturar. É modelo de granja grande e indústria."},
+ {id:"misturador",nome:"Com misturador",detalhe:"tanque com paletas que misturam",forma:"cilindroM",
+  rotulos:["2) Largura do tanque (metros)","3) Altura do tanque (metros)"],padrao:[2,3],
+  encher:0.85,parteDejeto:0.55,solidos:"perto de 6% a 10%",
+  info:"Tanque com misturador de paletas e motor. Misturar ajuda a bactéria a encostar no dejeto. Enche 85%.",
+  explica:"É um tanque com um misturador dentro, com paletas e motor, que mexe o dejeto de vez em quando ou direto. Misturar ajuda a bactéria a encostar na comida, não deixa criar crosta por cima e faz mais gás. Precisa de energia e de manutenção do motor."},
+ {id:"monobloco",nome:"Monobloco",detalhe:"tanque único pronto, tudo num só",forma:"cilindroM",
+  rotulos:["2) Largura do tanque (metros)","3) Altura do tanque (metros)"],padrao:[1,1.5],
+  encher:0.90,parteDejeto:0.20,solidos:"bem ralo, tipo esgoto de casa",
+  info:"Monobloco: um tanque só, pronto de fábrica, que faz o papel de fossa e filtro junto. É mais para esgoto de casa.",
+  explica:"Monobloco é um tanque único, pronto de fábrica, geralmente de plástico forte ou fibra. Num tanque só ele segura o sólido, digere e filtra o líquido. É muito usado para esgoto de casa e sítio. Para dejeto de animal fazer gás, ele é pequeno; serve mais para tratar esgoto sem cheiro."},
+ {id:"filtro",nome:"Reator filtro anaeróbico",detalhe:"líquido passa pelo filtro",forma:"cilindroM",
+  rotulos:["2) Largura do reator (metros)","3) Altura do reator (metros)"],padrao:[1.5,2],
+  encher:0.90,parteDejeto:0.20,solidos:"bem ralo, menos de 1% a 2%",
+  info:"Filtro anaeróbico: o líquido sobe passando por um leito de pedra ou plástico cheio de bactéria. Só líquido ralo.",
+  explica:"No filtro anaeróbico o líquido entra por baixo e sobe passando por um leito de pedra, brita ou pecinhas de plástico. As bactérias moram grudadas nesse leito e comem a sujeira do líquido. Funciona bem para esgoto e líquido ralo, mas entope se entrar dejeto grosso."},
+ {id:"uasb",nome:"ASB / UASB fluxo ascendente",detalhe:"líquido sobe pela manta de lodo",forma:"cilindroM",
+  rotulos:["2) Largura do reator (metros)","3) Altura do reator (metros)"],padrao:[2,5],
+  encher:0.90,parteDejeto:0.10,solidos:"bem ralo, menos de 1%",
+  info:"ASB/UASB: fluxo ascendente, o líquido sobe pela manta de lodo. Só para líquido bem ralo, tipo esgoto e água de indústria.",
+  explica:"No ASB, também chamado UASB, o líquido entra por baixo e sobe devagar por uma manta de lodo cheia de bactéria. O gás sobe e é separado lá em cima. Trata muito líquido em pouco tempo, mas só aceita líquido bem ralo, com menos de 1% de sólidos. Dejeto grosso de porco e vaca não serve direto nele."},
+ {id:"kit",nome:"Kit pronto",detalhe:"kit fossa + leito + vala",forma:"cilindroM",
+  rotulos:["2) Largura do tanque do kit (metros)","3) Altura do tanque do kit (metros)"],padrao:[1,1.47],
+  encher:0.90,parteDejeto:0.20,solidos:"bem ralo, tipo esgoto de casa",
+  info:"Kit pronto: biodigestor de fábrica com leito de secagem e vala. Tem tamanho por litros por dia e por número de pessoas.",
+  explica:"Kit pronto é o conjunto que já vem de fábrica: o tanque biodigestor, o leito de secagem do lodo e, em alguns, a vala de infiltração e a caixa de gordura. Vende por tamanho, tipo 600, 1.000, 2.500 litros por dia, conforme quantas pessoas moram na casa. É para esgoto de casa, fácil de instalar, mas não é para fazer gás de dejeto de animal."},
+ {id:"leito",nome:"Leito de secagem",detalhe:"seca o lodo, não faz gás",forma:"retangulo",
+  rotulos:["2) Largura do leito (metros)","3) Fundura do leito (metros)","4) Comprimento do leito (metros)"],padrao:[1,1,2],
+  encher:0.80,parteDejeto:1.00,solidos:"só lodo, sem água",
+  info:"Leito de secagem: recebe o lodo e deixa secar. Sozinho ele não faz gás, é parte do sistema.",
+  explica:"O leito de secagem não é biodigestor sozinho: ele recebe o lodo que sai do biodigestor ou da fossa e deixa esse lodo secar, escorrendo a água. Depois fica mais fácil retirar e descartar. Secar não quer dizer que já virou adubo liberado para usar; precisa cuidar e conferir."},
+ {id:"vala",nome:"Vala de infiltração",detalhe:"infiltra no solo, não faz gás",forma:"retangulo",
+  rotulos:["2) Largura da vala (metros)","3) Fundura da vala (metros)","4) Comprimento da vala (metros)"],padrao:[0.6,0.8,10],
+  encher:0.80,parteDejeto:0.05,solidos:"só líquido já tratado",
+  info:"Vala de infiltração: o líquido já tratado infiltra no solo. Sozinha ela não faz gás, é o final do sistema.",
+  explica:"A vala de infiltração é o final do sistema: o líquido já tratado sai por canos furados dentro da vala e infiltra devagar no solo. Sozinha ela não faz gás nem trata dejeto grosso. Precisa de solo que infiltra bem e longe de poço e de água, conforme a regra do lugar."},
+ {id:"pistonado",nome:"Fluxo pistonado",detalhe:"comprido, anda de uma ponta a outra",forma:"retangulo",lona:true,
+  rotulos:["2) Largura (metros)","3) Fundura (metros)","4) Comprimento (metros)"],padrao:[3,2.5,15],
+  encher:0.85,parteDejeto:0.65,solidos:"perto de 10% a 15%, dejeto grosso",
+  info:"Fluxo pistonado: tanque comprido, o dejeto anda como um pistão de uma ponta a outra. Aceita dejeto grosso, fica uns 20 dias.",
+  explica:"No fluxo pistonado o tanque é comprido e o dejeto entra de uma ponta e vai andando devagar até a outra, sem misturar tudo. Aceita dejeto mais grosso, com pouca água, e fica mais ou menos 20 dias lá dentro. É parente do canadense e da lagoa comprida."},
+ {id:"batelada",nome:"Batelada",detalhe:"enche, espera e esvazia",forma:"cilindroM",
+  rotulos:["2) Largura do tanque (metros)","3) Altura do tanque (metros)"],padrao:[2,2.5],
+  encher:0.80,parteDejeto:0.60,solidos:"perto de 10% a 20%, bem grosso",
+  info:"Batelada: enche de uma vez, fecha, espera fazer o gás e depois esvazia. Bom quando o dejeto vem de vez em quando.",
+  explica:"Na batelada você enche o tanque de uma vez, fecha bem, espera as bactérias trabalharem e fazerem o gás, e depois esvazia para começar de novo. É bom quando o dejeto aparece de vez em quando, tipo cama de galinha depois que vende o lote. Enquanto um tanque trabalha, outro pode estar enchendo."}
 ];
+
 let modeloAtual=MODELOS[0];
 function numero(n){return Math.round(n).toLocaleString("pt-BR")}
 function numeroDia(n){
@@ -134,6 +199,7 @@ function escolherModelo(id){
  modeloAtual=MODELOS.find(m=>m.id===id)||MODELOS[0];
  montarModelos();
  document.getElementById("modeloInfo").innerHTML=modeloAtual.info;
+ document.getElementById("modeloExplica").innerHTML="<div class=\"grande\">Como funciona: "+modeloAtual.nome+"</div><p>"+modeloAtual.explica+"</p>";
  document.getElementById("rotuloA").textContent=modeloAtual.rotulos[0];
  document.getElementById("rotuloB").textContent=modeloAtual.rotulos[1];
  document.getElementById("medidaA").value=modeloAtual.padrao[0];
@@ -174,6 +240,13 @@ function calcular(rolar=true){
  const retencao=cargaMisturaDia>0?Math.round(mistura/cargaMisturaDia):0;
  const porcos=lista[0].qtd, matrizes=lista[1].qtd;
  const encherPct=Math.round(modeloAtual.encher*100);
+ let areaLona=0;
+ if(modeloAtual.lona){
+   if(modeloAtual.forma==="retangulo")areaLona=2*a*c+2*b*(a+c);
+   else if(modeloAtual.forma==="tubular")areaLona=Math.PI*a*b;
+   else areaLona=2*Math.PI*(a/2)*(a/2)+Math.PI*a*b;
+ }
+ const custoLona=areaLona*30;
  let linhasAnimais="";
  lista.filter(x=>x.qtd>0).forEach(x=>{
    linhasAnimais+=`<div class="linha"><span>${x.icone} ${x.qtd} ${x.nome} por dia*</span><b>${numeroDia(x.qtd*x.porDia)} litros</b></div>`;
@@ -190,11 +263,18 @@ function calcular(rolar=true){
  <div class="linha"><span><b>Todos os animais por dia*</b></span><b>${numeroDia(porDia)} litros</b></div>
  <div class="linha"><span>Tempo para juntar*</span><b>± ${dias} dias</b></div>
  <div class="linha"><span>Tempo que fica dentro*</span><b>± ${retencao} dias</b></div>
- <p class="aviso">*Conta simples do dejeto por dia: porco ±5 litros, matriz ±10, vaca ±25, boi ±30, cabrito ±1, galinha ±0,1 e cachorro ±0,3. Pode mudar pelo tamanho e pela comida do animal. O tempo que fica dentro é a mistura dividida pela carga de cada dia.</p>`;
+ ${areaLona?`<div class="linha"><span>Lona / geomembrana*</span><b>± ${numero(areaLona)} m²</b></div>
+ <div class="linha"><span>Custo só da lona*</span><b>± R$ ${numero(custoLona)}</b></div>`:""}
+ <p class="aviso">*Conta simples do dejeto por dia: porco ±5 litros, matriz ±10, vaca ±25, boi ±30, cabrito ±1, galinha ±0,1 e cachorro ±0,3. Pode mudar pelo tamanho e pela comida do animal. O tempo que fica dentro é a mistura dividida pela carga de cada dia. Custo da lona calculado a R$ 30 o metro quadrado, só para ter ideia: conferir o preço do dia antes de comprar.</p>`;
  const animaisTexto=lista.filter(x=>x.qtd>0).map(x=>`${x.qtd} ${x.nome}`).join(", ");
  const medidas=modeloAtual.rotulos.map((r,i)=>`${r.replace(/^\d+\) /,"")}: ${[a,b,c][i]}`).slice(0,modeloAtual.rotulos.length).join("\n");
- texto=`Calculadora Biodigestor\nModelo: ${modeloAtual.nome} (${modeloAtual.detalhe})\n${medidas}\nAnimais: ${animaisTexto}\nMatrizes para ${porcos} porcos: ${matrizes} (conta simples: 1 matriz = 10 porcos)\nVolume total: ${numero(volume)} litros\nEncher ${encherPct}%: ${numero(mistura)} litros de mistura\nDejeto dos animais: ${numero(dejeto)} litros\nÁgua: ${numero(agua)} litros\nDejeto por dia: ${numeroDia(porDia)} litros\nTempo para juntar: ± ${dias} dias\nTempo que fica dentro: ± ${retencao} dias\nAnálise: sólidos ${modeloAtual.solidos} e pH entre 6,8 e 7,5, sem produto químico forte e sem desinfetante. Galinha e cachorro: dejeto forte, pouco de cada vez e mais água. Profissional conferir antes de montar.`;
+ texto=`Calculadora Biodigestor\nModelo: ${modeloAtual.nome} (${modeloAtual.detalhe})\n${medidas}\nAnimais: ${animaisTexto}\nMatrizes para ${porcos} porcos: ${matrizes} (conta simples: 1 matriz = 10 porcos)\nVolume total: ${numero(volume)} litros\nEncher ${encherPct}%: ${numero(mistura)} litros de mistura\nDejeto dos animais: ${numero(dejeto)} litros\nÁgua: ${numero(agua)} litros\nDejeto por dia: ${numeroDia(porDia)} litros\nTempo para juntar: ± ${dias} dias\nTempo que fica dentro: ± ${retencao} dias\n${areaLona?`Lona/geomembrana: ± ${numero(areaLona)} m², custo só da lona ± R$ ${numero(custoLona)} (a R$ 30/m², conferir preço do dia)\n`:""}Como funciona: ${modeloAtual.explica}\nAnálise: sólidos ${modeloAtual.solidos} e pH entre 6,8 e 7,5, sem produto químico forte e sem desinfetante. Galinha e cachorro: dejeto forte, pouco de cada vez e mais água. Profissional conferir antes de montar.`;
  if(rolar)document.getElementById("resultado").scrollIntoView({behavior:"smooth"});
+}
+function copiarExplicacao(){
+ const t=modeloAtual.nome+" - como funciona\n"+modeloAtual.explica+"\n"+modeloAtual.info;
+ if(navigator.clipboard){navigator.clipboard.writeText(t).then(()=>alert("Explicação copiada!"))}
+ else{prompt("Copia aqui:",t)}
 }
 function copiar(){
  if(!texto)calcular(false);
@@ -222,6 +302,7 @@ document.getElementById("matrizes").addEventListener("input",()=>{
 });
 montarModelos();
 document.getElementById("modeloInfo").innerHTML=modeloAtual.info;
+document.getElementById("modeloExplica").innerHTML="<div class=\"grande\">Como funciona: "+modeloAtual.nome+"</div><p>"+modeloAtual.explica+"</p>";
 mostrarAuto();
 calcular(false);
 </script></body></html>
