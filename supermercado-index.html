@@ -46,7 +46,8 @@ canvas{width:100%;border-radius:16px;background:#fdf6e3;display:block}
 <button class="verde" onclick="abrirCamera()">📺 ABRIR A CÂMERA</button>
 <button class="azul" onclick="ir('tTelefone')">📞 TELEFONE — pedir produtos</button>
 <button class="laranja" onclick="ir('tContratar')">🤝 CONTRATAR GENTE</button>
-<button class="roxo" id="btnPedidos" onclick="ir('tPedidos')">📋 PEDIDOS DO GERENTE</button>
+<button class="roxo" id="btnPedidos" onclick="ir('tPedidos')">📋 PEDIDOS DO GERENTE E DO RH</button>
+<button class="azul" onclick="ir('tFuncionarios')">👥 FUNCIONÁRIOS — demitir gente</button>
 <button class="amarelo" onclick="ir('tSalarios')">💵 SALÁRIOS — pagar dia 5</button>
 <button class="vermelho" onclick="ir('tFiliais')">🏪 FILIAIS — abrir outra loja</button>
 <button class="verde" onclick="atualizarJogo()">🔄 ATUALIZAR O JOGO</button>
@@ -93,9 +94,25 @@ canvas{width:100%;border-radius:16px;background:#fdf6e3;display:block}
 
 <!-- PEDIDOS DO GERENTE -->
 <div class="tela" id="tPedidos">
-<h2>📋 Pedidos do gerente</h2>
-<p class="meio" style="font-size:20px">O gerente faz entrevistas <b>2 vezes no mês: dia 10 e dia 20</b>.<br>Quem decide é você, dono!</p>
+<h2>📋 Pedidos do gerente e do RH</h2>
+<p class="meio" style="font-size:20px">Entrevistas <b>2 vezes no mês: dia 10 e dia 20</b>.<br>O RH mostra quem foi <b>aprovada</b> e quem <b>não foi</b>.<br>A aprovada passa por você, dono, faz o <b>exame admissional</b> e entra no cargo.</p>
 <div id="listaPedidos"></div>
+<button class="cinza" onclick="ir('tMesa')">⬅ VOLTAR PARA A MESA</button>
+</div>
+
+<!-- EXAME ADMISSIONAL -->
+<div class="tela" id="tExame">
+<h2>🩺 Exame admissional</h2>
+<div class="cartao" id="exameTexto"></div>
+<button class="verde" id="btnExame">🩺 FAZER O EXAME ADMISSIONAL</button>
+<button class="cinza" onclick="ir('tPedidos')">⬅ VOLTAR PARA OS PEDIDOS</button>
+</div>
+
+<!-- FUNCIONÁRIOS / DEMITIR -->
+<div class="tela" id="tFuncionarios">
+<h2>👥 Funcionários</h2>
+<p class="meio" style="font-size:20px">Aqui <b>você, dono, demite</b> quem quiser.<br>O gerente também pode pedir demissão nos pedidos, e você aprova ou não.</p>
+<div id="listaFuncionarios"></div>
 <button class="cinza" onclick="ir('tMesa')">⬅ VOLTAR PARA A MESA</button>
 </div>
 
@@ -116,7 +133,7 @@ canvas{width:100%;border-radius:16px;background:#fdf6e3;display:block}
 
 <script>
 "use strict";
-var JOGO_TELA_VERSAO = 3;
+var JOGO_TELA_VERSAO = 4;
 var JOGO_TELA_DATA = "22/12/2026";
 var CARGOS=[
  {id:"embalador",nome:"Embalador",salario:1621,cor:"#ef7d00",emoji:"🛍️"},
@@ -126,6 +143,7 @@ var CARGOS=[
  {id:"caixa",nome:"Caixa",salario:1900,cor:"#2e9e44",emoji:"🧾"},
  {id:"acougue",nome:"Atendente de açougue",salario:2100,cor:"#d32f2f",emoji:"🥩"},
  {id:"fiscal",nome:"Fiscal",salario:2300,cor:"#263238",emoji:"🕵️"},
+ {id:"rh",nome:"RH (contrata gente)",salario:2800,cor:"#00838f",emoji:"🗂️"},
  {id:"subgerente",nome:"Subgerente",salario:3200,cor:"#00838f",emoji:"👔"},
  {id:"gerente",nome:"Gerente",salario:4500,cor:"#283593",emoji:"🤵"}
 ];
@@ -154,6 +172,10 @@ var S;
 try{ S=JSON.parse(localStorage.getItem("supermercadoRS")||"null")||estadoNovo(); }
 catch(e){ S=estadoNovo(); }
 function salvar(){ try{localStorage.setItem("supermercadoRS",JSON.stringify(S));}catch(e){} }
+/* cargo novo (RH) e pedidos novos entram sem zerar o jogo guardado */
+S.lojas.forEach(function(l){ CARGOS.forEach(function(c){ if(typeof l.func[c.id]!=="number") l.func[c.id]=0; }); });
+if(!S.pedidos) S.pedidos=[];
+S.pedidos.forEach(function(p){ if(!p.tipo)p.tipo="contratar"; if(!p.origem)p.origem="gerente"; if(p.aprovada===undefined)p.aprovada=true; });
 /* novo-02: quem já jogava ganha a diferença uma vez só, sem zerar o progresso */
 if(!S.bonusInicio650){ S.dinheiro+=600000; S.bonusInicio650=true; salvar();
  setTimeout(function(){ aviso("🎉 Você ganhou R$ 600.000 a mais para abrir outra filial! Agora tem "+reais(S.dinheiro)+"."); },800); }
@@ -171,6 +193,7 @@ function ir(id){
  if(id==="tTelefone") montarTelefone();
  if(id==="tContratar") montarContratar();
  if(id==="tPedidos") montarPedidos();
+ if(id==="tFuncionarios") montarFuncionarios();
  if(id==="tSalarios") montarSalarios();
  if(id==="tFiliais") montarFiliais();
  if(id==="tCamera") montarCamLojas();
@@ -185,7 +208,7 @@ function atualizarBarra(){
  document.getElementById("bDia").textContent="📅 Dia "+S.dia;
  document.getElementById("bHora").textContent="🕗 "+horaTxt();
  document.getElementById("bVendas").textContent="🧾 Hoje: "+reais(S.vendasHoje);
- document.getElementById("btnPedidos").textContent="📋 PEDIDOS DO GERENTE"+(S.pedidos.length?" ("+S.pedidos.length+" esperando!)":"");
+ document.getElementById("btnPedidos").textContent="📋 PEDIDOS DO GERENTE E DO RH"+(S.pedidos.length?" ("+S.pedidos.length+" esperando!)":"");
 }
 
 /* ---------- CÂMERA / DESENHO ---------- */
@@ -247,6 +270,7 @@ function desenharLoja(ctx,W,H,loja,mini){
  if(loja.func.repositor>0){ bonequinho(ctx,185,240,"#7b1fa2"); if(!mini)rotulo(ctx,185,185,"REPOSITOR","#7b1fa2"); }
  if(loja.func.fiscal>0){ bonequinho(ctx,335,240,"#263238"); if(!mini)rotulo(ctx,335,185,"FISCAL","#263238"); }
  if(loja.func.gerente>0){ bonequinho(ctx,260,215,"#283593"); if(!mini)rotulo(ctx,260,160,"GERENTE","#283593"); }
+ if(loja.func.rh>0){ bonequinho(ctx,215,215,"#00838f",.9); if(!mini)rotulo(ctx,215,168,"RH","#00838f"); }
  // clientes com carrinho andando até o caixa
  clientes.forEach(function(c){
   var dx=c.alvoX-c.x, dy=c.alvoY-c.y, d=Math.hypot(dx,dy);
@@ -419,20 +443,44 @@ function assinarContrato(){
  },700);
 }
 
-/* ---------- PEDIDOS DO GERENTE ---------- */
+/* ---------- PEDIDOS DO GERENTE E DO RH ---------- */
+var exameAtual=null;
 function montarPedidos(){
  var div=document.getElementById("listaPedidos"); div.innerHTML="";
  if(!S.pedidos.length){
-  div.innerHTML="<div class='cartao meio'>Nenhum pedido agora.<br><span class='pequeno'>O gerente faz entrevistas 2 vezes no mês, no <b>dia 10</b> e no <b>dia 20</b>, e manda o pedido para você aprovar ou recusar. Sem gerente na loja, não vem pedido.</span></div>";
+  div.innerHTML="<div class='cartao meio'>Nenhum pedido agora.<br><span class='pequeno'>Entrevistas <b>2 vezes no mês, dia 10 e dia 20</b>: com <b>RH</b> na loja, o RH entrevista e mostra aprovada ou não; sem RH, o gerente entrevista. A aprovada passa por você, faz o exame admissional e entra no cargo. No dia 20 o gerente também pode pedir uma demissão para você aprovar.</span></div>";
   return;
  }
  S.pedidos.forEach(function(p,i){
   var c=cargo(p.cargo), l=S.lojas[p.loja];
   var d=document.createElement("div"); d.className="cartao";
-  d.innerHTML="<b>🙋 "+p.nome+"</b><br>Quer trabalhar de <b>"+c.emoji+" "+c.nome+"</b><br>Loja: <b>"+l.nome+" — "+l.bairro+"</b><br>Salário: <b>"+reais(c.salario)+" por mês</b><br><span class='pequeno'>Entrevista feita pelo gerente da "+l.nome+".</span>";
   var dupla=document.createElement("div"); dupla.className="dupla";
-  var sim=document.createElement("button"); sim.className="verde"; sim.textContent="✅ APROVAR";
-  sim.onclick=function(){ abrirContrato(p.loja,p.cargo,p.nome,i); };
+  if(p.tipo==="demitir"){
+   d.innerHTML="<b>⚠️ O gerente pede uma demissão</b><br>Demitir 1 <b>"+c.emoji+" "+c.nome+"</b><br>Loja: <b>"+l.nome+" — "+l.bairro+"</b><br>Motivo do gerente: <b>"+p.motivo+"</b><br><span class='pequeno'>Quem decide é você, dono.</span>";
+   var simD=document.createElement("button"); simD.className="vermelho"; simD.textContent="✅ APROVAR DEMISSÃO";
+   simD.onclick=function(){
+    if(l.func[p.cargo]>0) l.func[p.cargo]--;
+    S.pedidos.splice(i,1); salvar(); atualizarBarra(); montarPedidos();
+    alert("Você aprovou: 1 "+c.nome+" foi demitido da "+l.nome+".");
+   };
+   var naoD=document.createElement("button"); naoD.className="verde"; naoD.textContent="❌ NÃO, MANTER";
+   naoD.onclick=function(){
+    S.pedidos.splice(i,1); salvar(); atualizarBarra(); montarPedidos();
+    alert("Você não aprovou a demissão. O "+c.nome+" continua na "+l.nome+".");
+   };
+   dupla.appendChild(simD); dupla.appendChild(naoD); d.appendChild(dupla); div.appendChild(d); return;
+  }
+  if(p.aprovada===false){
+   d.innerHTML="<b>🙋 "+p.nome+"</b><br>Entrevista do RH para <b>"+c.emoji+" "+c.nome+"</b> na <b>"+l.nome+"</b><br><b style='color:#d32f2f;font-size:24px'>❌ NÃO APROVADA na entrevista</b><br><span class='pequeno'>O RH não aprovou, então ela não entra.</span>";
+   var entendi=document.createElement("button"); entendi.className="cinza"; entendi.textContent="👍 ENTENDI";
+   entendi.onclick=function(){ S.pedidos.splice(i,1); salvar(); atualizarBarra(); montarPedidos(); };
+   d.appendChild(entendi); div.appendChild(d); return;
+  }
+  d.innerHTML="<b>🙋 "+p.nome+"</b><br>Quer trabalhar de <b>"+c.emoji+" "+c.nome+"</b><br>Loja: <b>"+l.nome+" — "+l.bairro+"</b><br>Salário: <b>"+reais(c.salario)+" por mês</b><br>"+
+   (p.origem==="rh"?"<b style='color:#2e9e44;font-size:24px'>✅ APROVADA na entrevista do RH</b><br><span class='pequeno'>Agora passa por você, dono: aprovando, ela faz o exame admissional e entra no cargo.</span>"
+                  :"<span class='pequeno'>Entrevista feita pelo gerente da "+l.nome+". Aprovando, ela faz o exame admissional e entra no cargo.</span>");
+  var sim=document.createElement("button"); sim.className="verde"; sim.textContent="✅ APROVAR — COLOCAR NO CARGO";
+  sim.onclick=function(){ abrirExame(p); };
   var nao=document.createElement("button"); nao.className="vermelho"; nao.textContent="❌ RECUSAR";
   nao.onclick=function(){
    S.pedidos.splice(i,1); salvar(); atualizarBarra(); montarPedidos();
@@ -441,10 +489,64 @@ function montarPedidos(){
   dupla.appendChild(sim); dupla.appendChild(nao); d.appendChild(dupla); div.appendChild(d);
  });
 }
-/* Gerente faz entrevistas 2 vezes no mês do jogo: dia 10 e dia 20.
-   Pedido garantido nessas datas, sem sorte: cada loja com gerente manda 1 pedido.
-   Se o jogo atualizar (ou o gerente for contratado) depois da data, o pedido
-   daquela data chega na abertura/virada seguinte, sem perder e sem repetir. */
+/* dono aprovou -> exame admissional -> coloca no cargo */
+function abrirExame(p){
+ exameAtual=p;
+ var c=cargo(p.cargo), l=S.lojas[p.loja];
+ document.getElementById("exameTexto").innerHTML=
+  "<div class='meio' style='font-size:54px'>🩺</div>"+
+  "<p class='meio'><b>"+p.nome+"</b> foi aprovada e você aprovou também.</p>"+
+  "<div class='linha'><span>Cargo</span><b>"+c.emoji+" "+c.nome+"</b></div>"+
+  "<div class='linha'><span>Loja</span><b>"+l.nome+" — "+l.bairro+"</b></div>"+
+  "<div class='linha'><span>Salário</span><b>"+reais(c.salario)+" por mês</b></div>"+
+  "<p class='meio' id='exameResultado'>Antes de começar, ela faz o <b>exame admissional</b>.</p>";
+ var btn=document.getElementById("btnExame");
+ btn.disabled=false; btn.className="verde"; btn.textContent="🩺 FAZER O EXAME ADMISSIONAL";
+ btn.onclick=fazerExame;
+ ir("tExame");
+}
+function fazerExame(){
+ if(!exameAtual) return;
+ var p=exameAtual, c=cargo(p.cargo), l=S.lojas[p.loja];
+ document.getElementById("exameResultado").innerHTML="<b style='color:#2e9e44;font-size:26px'>✅ EXAME FEITO: APTA PARA TRABALHAR!</b>";
+ var btn=document.getElementById("btnExame");
+ btn.textContent="✍️ COLOCAR NO CARGO — ASSINAR CONTRATO";
+ btn.onclick=function(){
+  l.func[p.cargo]++;
+  var idx=S.pedidos.indexOf(p); if(idx>=0) S.pedidos.splice(idx,1);
+  exameAtual=null; salvar(); atualizarBarra();
+  alert("🎉 "+p.nome+" fez o exame, assinou e já começou a trabalhar de "+c.nome+" na "+l.nome+"!");
+  ir("tMesa"); aviso("✅ "+p.nome+" no cargo de "+c.nome+" na "+l.nome+"!");
+ };
+}
+/* ---------- FUNCIONÁRIOS / DEMITIR (o dono demite) ---------- */
+function montarFuncionarios(){
+ var div=document.getElementById("listaFuncionarios"); div.innerHTML="";
+ S.lojas.forEach(function(l,i){
+  if(!l.comprada) return;
+  var cab=document.createElement("div"); cab.className="cartao";
+  cab.innerHTML="<b>🏪 "+l.nome+" — "+l.bairro+"</b><br><span class='pequeno'>"+totalFunc(l)+" funcionários</span>";
+  div.appendChild(cab);
+  CARGOS.forEach(function(c){
+   var q=l.func[c.id]; if(!q) return;
+   var d=document.createElement("div"); d.className="cartao";
+   d.innerHTML="<b>"+c.emoji+" "+c.nome+" × "+q+"</b><br><span class='pequeno'>Salário "+reais(c.salario)+" por mês cada</span>";
+   var b=document.createElement("button"); b.className="vermelho"; b.textContent="🚪 DEMITIR 1 "+c.nome.toUpperCase();
+   b.onclick=function(){
+    if(!confirm("Demitir 1 "+c.nome+" da "+l.nome+"?\nVocê é o dono, quem manda é você.")) return;
+    if(l.func[c.id]>0) l.func[c.id]--;
+    salvar(); atualizarBarra(); montarFuncionarios();
+    aviso("🚪 1 "+c.nome+" demitido da "+l.nome+".");
+   };
+   d.appendChild(b); div.appendChild(d);
+  });
+ });
+}
+/* Entrevistas 2 vezes no mês do jogo: dia 10 e dia 20, pedido garantido, sem sorte.
+   Loja com RH: o RH entrevista 2 pessoas e mostra aprovada e não aprovada.
+   Loja sem RH mas com gerente: o gerente entrevista 1 pessoa.
+   No dia 20, o gerente também pede 1 demissão para o dono aprovar ou não.
+   Se o jogo atualizar (ou contratar RH/gerente) depois da data, chega ao abrir/virar o dia, sem repetir. */
 function gerenteEntrevista(){
  var mes=Math.floor((S.dia-1)/30)+1, diaMes=((S.dia-1)%30)+1;
  var dataEntrevista=diaMes>=20?20:(diaMes>=10?10:0);
@@ -452,19 +554,34 @@ function gerenteEntrevista(){
  if(!S.entrevistasGerente) S.entrevistasGerente={};
  var chave=mes+"-"+dataEntrevista;
  if(S.entrevistasGerente[chave]) return;
- var mandou=0;
+ var cargosLoja=["embalador","repositor","padaria","frios","caixa","acougue","fiscal"];
+ function cargoSorteado(){ return cargosLoja[Math.floor(Math.random()*cargosLoja.length)]; }
+ var motivos=["faltou muito ao trabalho","chega atrasado todo dia","não trabalha direito","briga com os clientes"];
+ var mandou=0, pedidosNovos=0;
  S.lojas.forEach(function(l,i){
-  if(l.comprada && l.func.gerente>0){
-   var cargosLoja=["embalador","repositor","padaria","frios","caixa","acougue","fiscal"];
-   var cid=cargosLoja[Math.floor(Math.random()*cargosLoja.length)];
-   S.pedidos.push({nome:nomePessoa(),cargo:cid,loja:i});
-   mandou++;
+  if(!l.comprada) return;
+  if(l.func.rh>0){
+   var aprovada={tipo:"contratar",origem:"rh",aprovada:true,nome:nomePessoa(),cargo:cargoSorteado(),loja:i};
+   var naoAprovada={tipo:"contratar",origem:"rh",aprovada:false,nome:nomePessoa(),cargo:cargoSorteado(),loja:i};
+   if(Math.random()<0.5){ S.pedidos.push(aprovada,naoAprovada); } else { S.pedidos.push(naoAprovada,aprovada); }
+   mandou++; pedidosNovos+=2;
+  } else if(l.func.gerente>0){
+   S.pedidos.push({tipo:"contratar",origem:"gerente",aprovada:true,nome:nomePessoa(),cargo:cargoSorteado(),loja:i});
+   mandou++; pedidosNovos++;
+  }
+  if(dataEntrevista===20 && l.func.gerente>0){
+   var presentes=cargosLoja.filter(function(cid){ return l.func[cid]>0; });
+   if(presentes.length){
+    S.pedidos.push({tipo:"demitir",origem:"gerente",cargo:presentes[Math.floor(Math.random()*presentes.length)],loja:i,
+      motivo:motivos[Math.floor(Math.random()*motivos.length)]});
+    pedidosNovos++;
+   }
   }
  });
- if(!mandou) return; /* sem gerente ainda: não marca, para não perder a entrevista do mês */
+ if(!mandou && !pedidosNovos) return; /* sem RH nem gerente ainda: não marca, para não perder a entrevista do mês */
  S.entrevistasGerente[chave]=true;
  salvar(); atualizarBarra();
- aviso("📋 Entrevista do gerente (dia "+dataEntrevista+")! "+(mandou===1?"Chegou 1 pedido":"Chegaram "+mandou+" pedidos")+" para você aprovar ou recusar em PEDIDOS DO GERENTE.");
+ aviso("📋 Entrevistas do dia "+dataEntrevista+"! Chegaram "+pedidosNovos+" pedidos para você ver em PEDIDOS DO GERENTE E DO RH.");
 }
 
 /* ---------- SALÁRIOS ---------- */
@@ -518,7 +635,7 @@ function montarFiliais(){
   var d=document.createElement("div"); d.className="cartao";
   if(l.comprada){
    d.innerHTML="<b>🏪 "+l.nome+" — "+l.bairro+"</b> ✅ sua<br>Funcionários: <b>"+totalFunc(l)+"</b> · Estoque: <b>"+Math.round(l.estoque)+"</b><br>"+
-    "Gerente: <b>"+l.func.gerente+"</b> · Subgerente: <b>"+l.func.subgerente+"</b> · Fiscal: <b>"+l.func.fiscal+"</b>";
+    "Gerente: <b>"+l.func.gerente+"</b> · RH: <b>"+l.func.rh+"</b> · Subgerente: <b>"+l.func.subgerente+"</b> · Fiscal: <b>"+l.func.fiscal+"</b>";
    var b=document.createElement("button"); b.className="azul"; b.textContent="📺 VER NA CÂMERA";
    b.onclick=function(){ lojaCamera=i; verDeposito=false; ir("tCamera"); };
    d.appendChild(b);
