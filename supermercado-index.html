@@ -28,7 +28,9 @@ canvas{width:100%;border-radius:16px;background:#fdf6e3;display:block}
 .meio{text-align:center}
 .pequeno{font-size:16px;color:#555}
 .dupla{display:flex;gap:10px}.dupla button{flex:1}
-.lojasBtn{display:flex;gap:8px}.lojasBtn button{flex:1;font-size:19px;padding:13px 4px}
+.lojasBtn{display:flex;gap:8px;flex-wrap:wrap}.lojasBtn button{flex:1 1 30%;font-size:17px;padding:11px 3px}
+input{width:100%;font-size:22px;padding:15px;border:3px solid #1565d8;border-radius:16px;margin:8px 0}
+#mapaBrasil{border:6px solid #2e7d32;touch-action:none}
 .sel{outline:5px solid #ffca28}
 #btnSair{position:absolute;top:8px;right:8px;width:auto;padding:7px 12px;margin:0;font-size:15px;border-radius:12px;background:#7f1414;box-shadow:none}
 .assinatura{font-family:cursive;font-size:30px;color:#1565d8}
@@ -49,7 +51,7 @@ canvas{width:100%;border-radius:16px;background:#fdf6e3;display:block}
 <button class="roxo" id="btnPedidos" onclick="ir('tPedidos')">📋 PEDIDOS DO GERENTE E DO RH</button>
 <button class="azul" onclick="ir('tFuncionarios')">👥 FUNCIONÁRIOS — demitir gente</button>
 <button class="amarelo" onclick="ir('tSalarios')">💵 SALÁRIOS — pagar dia 5</button>
-<button class="vermelho" onclick="ir('tFiliais')">🏪 FILIAIS — abrir outra loja</button>
+<button class="vermelho" onclick="ir('tFiliais')">🗺️ MAPA DO BRASIL — abrir e comprar supermercados</button>
 <button class="verde" onclick="atualizarJogo()">🔄 ATUALIZAR O JOGO</button>
 <p class="meio pequeno" id="estadoAtualizar">Atualiza aqui dentro, sem baixar arquivo novo. Precisa de internet. Seu progresso continua salvo.</p>
 <p class="meio pequeno">O jogo salva sozinho no seu celular.</p>
@@ -126,6 +128,16 @@ canvas{width:100%;border-radius:16px;background:#fdf6e3;display:block}
 
 <!-- FILIAIS -->
 <div class="tela" id="tFiliais">
+<h2>🗺️ Mapa do Brasil inteiro</h2>
+<p class="meio" style="font-size:20px">Todos os <b>estados</b> e as cidades.<br>Aumente com <b>dois dedos</b> ou nos botões. Arraste com um dedo.</p>
+<canvas id="mapaBrasil" width="520" height="520"></canvas>
+<div class="dupla"><button class="verde" onclick="zoomMapaSuper(1.4)">➕ AUMENTAR</button>
+<button class="vermelho" onclick="zoomMapaSuper(1/1.4)">➖ DIMINUIR</button></div>
+<button class="amarelo" onclick="zoomMapaSuper(0)">🎯 VER O BRASIL INTEIRO</button>
+<p class="meio" style="font-size:21px"><b>1)</b> Escolha o estado &nbsp; <b>2)</b> Escolha a cidade<br><b>3)</b> Abra um supermercado novo <b>ou compre um que já existe</b></p>
+<input id="buscaCidade" placeholder="🔎 Procurar cidade... ex.: São Paulo" oninput="montarCidadesSuper()">
+<div id="listaEstados"></div>
+<div id="listaCidades"></div>
 <h2>🏪 Suas lojas</h2>
 <div id="listaFiliais"></div>
 <button class="cinza" onclick="ir('tMesa')">⬅ VOLTAR PARA A MESA</button>
@@ -133,7 +145,7 @@ canvas{width:100%;border-radius:16px;background:#fdf6e3;display:block}
 
 <script>
 "use strict";
-var JOGO_TELA_VERSAO = 4;
+var JOGO_TELA_VERSAO = 5;
 var JOGO_TELA_DATA = "22/12/2026";
 var CARGOS=[
  {id:"embalador",nome:"Embalador",salario:1621,cor:"#ef7d00",emoji:"🛍️"},
@@ -628,8 +640,206 @@ function pagarSalarios(total,mes){
  alert("💵 Salários pagos! Todo mundo feliz.\nSaiu "+reais(total)+" do caixa.");
 }
 
+
+/* ===== MAPA DO BRASIL: todos os estados e cidades ===== */
+var ESTADOS=[
+["AC","Acre","Rio Branco",-9.97,-67.81,["Rio Branco","Cruzeiro do Sul","Sena Madureira","Tarauacá","Feijó","Brasiléia","Xapuri","Plácido de Castro"]],
+["AL","Alagoas","Maceió",-9.67,-35.74,["Maceió","Arapiraca","Rio Largo","Palmeira dos Índios","União dos Palmares","Penedo","São Miguel dos Campos","Delmiro Gouveia"]],
+["AP","Amapá","Macapá",0.03,-51.07,["Macapá","Santana","Laranjal do Jari","Oiapoque","Mazagão","Porto Grande","Tartarugalzinho","Pedra Branca do Amapari"]],
+["AM","Amazonas","Manaus",-3.12,-60.02,["Manaus","Parintins","Itacoatiara","Manacapuru","Coari","Tabatinga","Maués","Tefé"]],
+["BA","Bahia","Salvador",-12.97,-38.50,["Salvador","Feira de Santana","Vitória da Conquista","Camaçari","Itabuna","Juazeiro","Lauro de Freitas","Ilhéus","Jequié","Barreiras"]],
+["CE","Ceará","Fortaleza",-3.73,-38.52,["Fortaleza","Caucaia","Juazeiro do Norte","Maracanaú","Sobral","Crato","Itapipoca","Maranguape"]],
+["DF","Distrito Federal","Brasília",-15.79,-47.88,["Brasília","Ceilândia","Taguatinga","Samambaia","Planaltina","Águas Claras","Recanto das Emas","Gama"]],
+["ES","Espírito Santo","Vitória",-20.32,-40.34,["Vitória","Vila Velha","Serra","Cariacica","Linhares","Cachoeiro de Itapemirim","Colatina","Guarapari"]],
+["GO","Goiás","Goiânia",-16.69,-49.25,["Goiânia","Aparecida de Goiânia","Anápolis","Rio Verde","Luziânia","Águas Lindas de Goiás","Valparaíso de Goiás","Trindade"]],
+["MA","Maranhão","São Luís",-2.53,-44.30,["São Luís","Imperatriz","São José de Ribamar","Timon","Caxias","Codó","Paço do Lumiar","Açailândia"]],
+["MT","Mato Grosso","Cuiabá",-15.60,-56.10,["Cuiabá","Várzea Grande","Rondonópolis","Sinop","Tangará da Serra","Cáceres","Sorriso","Lucas do Rio Verde"]],
+["MS","Mato Grosso do Sul","Campo Grande",-20.47,-54.62,["Campo Grande","Dourados","Três Lagoas","Corumbá","Ponta Porã","Naviraí","Nova Andradina","Sidrolândia"]],
+["MG","Minas Gerais","Belo Horizonte",-19.92,-43.94,["Pará de Minas","Belo Horizonte","Uberlândia","Contagem","Juiz de Fora","Betim","Montes Claros","Ribeirão das Neves","Uberaba","Governador Valadares","Ipatinga","Divinópolis","Itaúna","Sete Lagoas","Poços de Caldas","Patos de Minas"]],
+["PA","Pará","Belém",-1.46,-48.49,["Belém","Ananindeua","Santarém","Marabá","Parauapebas","Castanhal","Abaetetuba","Cametá"]],
+["PB","Paraíba","João Pessoa",-7.12,-34.86,["João Pessoa","Campina Grande","Santa Rita","Patos","Bayeux","Sousa","Cajazeiras","Cabedelo"]],
+["PR","Paraná","Curitiba",-25.43,-49.27,["Curitiba","Londrina","Maringá","Ponta Grossa","Cascavel","São José dos Pinhais","Foz do Iguaçu","Colombo"]],
+["PE","Pernambuco","Recife",-8.05,-34.88,["Recife","Jaboatão dos Guararapes","Olinda","Caruaru","Petrolina","Paulista","Cabo de Santo Agostinho","Camaragibe"]],
+["PI","Piauí","Teresina",-5.09,-42.80,["Teresina","Parnaíba","Picos","Piripiri","Floriano","Barras","União","Altos"]],
+["RJ","Rio de Janeiro","Rio de Janeiro",-22.91,-43.17,["Rio de Janeiro","São Gonçalo","Duque de Caxias","Nova Iguaçu","Niterói","Belford Roxo","Campos dos Goytacazes","São João de Meriti"]],
+["RN","Rio Grande do Norte","Natal",-5.79,-35.21,["Natal","Mossoró","Parnamirim","São Gonçalo do Amarante","Macaíba","Ceará-Mirim","Caicó","Açu"]],
+["RS","Rio Grande do Sul","Porto Alegre",-30.03,-51.23,["Porto Alegre","Caxias do Sul","Pelotas","Canoas","Santa Maria","Gravataí","Viamão","Novo Hamburgo"]],
+["RO","Rondônia","Porto Velho",-8.76,-63.90,["Porto Velho","Ji-Paraná","Ariquemes","Vilhena","Cacoal","Rolim de Moura","Jaru","Guajará-Mirim"]],
+["RR","Roraima","Boa Vista",2.82,-60.67,["Boa Vista","Rorainópolis","Caracaraí","Alto Alegre","Mucajaí","Cantá","Bonfim","Pacaraima"]],
+["SC","Santa Catarina","Florianópolis",-27.60,-48.55,["Florianópolis","Joinville","Blumenau","São José","Chapecó","Itajaí","Criciúma","Jaraguá do Sul"]],
+["SP","São Paulo","São Paulo",-23.55,-46.63,["São Paulo","Guarulhos","Campinas","São Bernardo do Campo","Santo André","Osasco","São José dos Campos","Ribeirão Preto","Sorocaba","Mauá","Barretos","Santos"]],
+["SE","Sergipe","Aracaju",-10.95,-37.07,["Aracaju","Nossa Senhora do Socorro","Lagarto","Itabaiana","São Cristóvão","Estância","Tobias Barreto","Simão Dias"]],
+["TO","Tocantins","Palmas",-10.25,-48.32,["Palmas","Araguaína","Gurupi","Porto Nacional","Paraíso do Tocantins","Colinas do Tocantins","Guaraí","Tocantinópolis"]]];
+var BORDA_BRASIL=[[-51.8,4.4],[-50,1.5],[-44,-2.5],[-35,-5.5],[-34.8,-8],[-38.5,-13],[-39,-17.5],[-40.5,-21.8],[-48.7,-26],[-52,-32.5],[-57.5,-33.8],[-57,-30],[-55,-27],[-58.5,-22],[-62,-17.5],[-65,-10],[-69.5,-7],[-73.9,-4.2],[-70,0],[-66.8,1.2],[-63,4.5],[-60,5.2],[-55,5],[-51.8,4.4]];
+var estadoSel="MG", cidadeSel=null;
+var mapaZoomS=1,mapaXS=0,mapaYS=0;
+function pontoMapaS(lat,lon){return {x:(lon+74)/40*520,y:(5.5-lat)/40*520};}
+function zoomMapaSuper(f){
+ if(f===0){mapaZoomS=1;mapaXS=0;mapaYS=0;}
+ else{var novo=Math.max(1,Math.min(6,mapaZoomS*f));
+  mapaXS=260-(260-mapaXS)*(novo/mapaZoomS);mapaYS=260-(260-mapaYS)*(novo/mapaZoomS);mapaZoomS=novo;
+  if(mapaZoomS===1){mapaXS=0;mapaYS=0;}}
+ desenhaMapaSuper();
+}
+function desenhaMapaSuper(){
+ var c=document.getElementById("mapaBrasil"); if(!c)return;
+ var ctx=c.getContext("2d");
+ ctx.fillStyle="#b3e5fc";ctx.fillRect(0,0,520,520);
+ ctx.save();ctx.translate(mapaXS,mapaYS);ctx.scale(mapaZoomS,mapaZoomS);
+ ctx.fillStyle="#a5d6a7";ctx.strokeStyle="#2e7d32";ctx.lineWidth=3/mapaZoomS;ctx.beginPath();
+ BORDA_BRASIL.forEach(function(p,i){var q=pontoMapaS(p[1],p[0]);i?ctx.lineTo(q.x,q.y):ctx.moveTo(q.x,q.y);});
+ ctx.closePath();ctx.fill();ctx.stroke();
+ ctx.fillStyle="#1b5e20";ctx.font="bold "+(26/mapaZoomS)+"px Arial";ctx.textAlign="center";
+ ctx.fillText("BRASIL",240,120);
+ ESTADOS.forEach(function(e){
+  var q=pontoMapaS(e[3],e[4]), sel=e[0]===estadoSel;
+  ctx.fillStyle=sel?"#d32f2f":"#1565d8";ctx.beginPath();ctx.arc(q.x,q.y,(sel?8:5)/mapaZoomS,0,7);ctx.fill();
+  ctx.strokeStyle="#fff";ctx.lineWidth=2/mapaZoomS;ctx.stroke();
+  ctx.font="bold "+(14/mapaZoomS)+"px Arial";
+  var rot=mapaZoomS>=1.8?e[2]+" ("+e[0]+")":e[0];
+  var w=ctx.measureText(rot).width+10/mapaZoomS;
+  ctx.fillStyle="rgba(255,255,255,.92)";
+  ctx.beginPath();ctx.roundRect(q.x-w/2,q.y-26/mapaZoomS,w,19/mapaZoomS,7/mapaZoomS);ctx.fill();
+  ctx.fillStyle=sel?"#d32f2f":"#0d47a1";ctx.fillText(rot,q.x,q.y-12/mapaZoomS);
+ });
+ /* suas lojas no mapa */
+ S.lojas.forEach(function(l){
+  if(!l.comprada||l.lat===undefined)return;
+  var q=pontoMapaS(l.lat,l.lon);
+  ctx.font=(24/mapaZoomS)+"px Arial";ctx.textAlign="center";
+  ctx.fillText("🏪",q.x,q.y+22/mapaZoomS);
+  if(mapaZoomS>=1.6){ctx.font="bold "+(13/mapaZoomS)+"px Arial";
+   var w=ctx.measureText(l.nome).width+10/mapaZoomS;
+   ctx.fillStyle="rgba(255,248,225,.95)";
+   ctx.beginPath();ctx.roundRect(q.x-w/2,q.y+26/mapaZoomS,w,19/mapaZoomS,7/mapaZoomS);ctx.fill();
+   ctx.fillStyle="#222";ctx.fillText(l.nome,q.x,q.y+40/mapaZoomS);}
+ });
+ ctx.restore();
+}
+(function(){
+ var c=document.getElementById("mapaBrasil"); if(!c)return;
+ var arrastando=false,ultX=0,ultY=0,ultDist=0;
+ function pos(t){var r=c.getBoundingClientRect();return {x:(t.clientX-r.left)*520/r.width,y:(t.clientY-r.top)*520/r.height};}
+ c.addEventListener("touchstart",function(ev){ev.preventDefault();
+  if(ev.touches.length===1){arrastando=true;var p=pos(ev.touches[0]);ultX=p.x;ultY=p.y;}
+  else if(ev.touches.length===2){arrastando=false;
+   var a=pos(ev.touches[0]),b=pos(ev.touches[1]);ultDist=Math.hypot(a.x-b.x,a.y-b.y);}
+ },{passive:false});
+ c.addEventListener("touchmove",function(ev){ev.preventDefault();
+  if(ev.touches.length===1&&arrastando){var p=pos(ev.touches[0]);
+   mapaXS+=p.x-ultX;mapaYS+=p.y-ultY;ultX=p.x;ultY=p.y;desenhaMapaSuper();}
+  else if(ev.touches.length===2){var a=pos(ev.touches[0]),b=pos(ev.touches[1]);
+   var d=Math.hypot(a.x-b.x,a.y-b.y);
+   if(ultDist>0)zoomMapaSuper(d/ultDist); ultDist=d;}
+ },{passive:false});
+ c.addEventListener("touchend",function(ev){ev.preventDefault();arrastando=false;ultDist=0;},{passive:false});
+})();
+function estadoDe(uf){return ESTADOS.filter(function(e){return e[0]===uf;})[0];}
+function semAcento(t){return t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");}
+function precoCidade(cidade,capital){
+ if(cidade===capital)return 300000;
+ if(cidade==="Pará de Minas")return 250000;
+ var h=0;for(var i=0;i<cidade.length;i++)h+=cidade.charCodeAt(i)*(i+3);
+ return 150000+(h%7)*25000;
+}
+function jaTemLoja(cidade,uf){
+ return S.lojas.some(function(l){return l.comprada&&l.cidade===cidade&&l.uf===uf;});
+}
+function montarEstadosSuper(){
+ var div=document.getElementById("listaEstados");div.innerHTML="";
+ var cab=document.createElement("p");cab.className="meio";cab.style.fontSize="21px";
+ cab.innerHTML="<b>Escolha o estado:</b>";div.appendChild(cab);
+ var grade=document.createElement("div");grade.className="lojasBtn";
+ ESTADOS.forEach(function(e){
+  var b=document.createElement("button");
+  b.textContent=e[0]+" — "+e[1];
+  b.className=e[0]===estadoSel?"verde sel":"azul";
+  b.onclick=function(){estadoSel=e[0];cidadeSel=null;montarFiliais();};
+  grade.appendChild(b);
+ });
+ div.appendChild(grade);
+}
+function montarCidadesSuper(){
+ var div=document.getElementById("listaCidades");if(!div)return;div.innerHTML="";
+ var busca=semAcento((document.getElementById("buscaCidade")||{}).value||"");
+ var achadas=[];
+ ESTADOS.forEach(function(e){e[5].forEach(function(cid){
+  if(!busca&&e[0]!==estadoSel)return;
+  if(busca&&semAcento(cid).indexOf(busca)<0&&semAcento(e[1]).indexOf(busca)<0)return;
+  achadas.push([e,cid]);
+ });});
+ var cab=document.createElement("p");cab.className="meio";cab.style.fontSize="21px";
+ cab.innerHTML=busca?("<b>Cidades achadas: "+achadas.length+"</b>")
+   :("<b>Cidades de "+estadoDe(estadoSel)[1]+" ("+estadoSel+"):</b>");
+ div.appendChild(cab);
+ if(!achadas.length){div.innerHTML+="<div class='cartao meio'>Não achei essa cidade. Tente outro nome.</div>";return;}
+ achadas.slice(0,40).forEach(function(par){
+  var e=par[0],cid=par[1],preco=precoCidade(cid,e[2]),tem=jaTemLoja(cid,e[0]);
+  var d=document.createElement("div");d.className="cartao";
+  d.innerHTML="<b style='font-size:24px'>📍 "+cid+" — "+e[0]+"</b><br>"+
+   (tem?"✅ Você já tem supermercado aqui!":"Abrir um novo: <b>"+reais(preco)+"</b>");
+  if(!tem){
+   var b=document.createElement("button");b.className="verde";
+   b.textContent="🏪 ABRIR SUPERMERCADO NOVO EM "+cid.toUpperCase()+" — "+reais(preco);
+   b.onclick=function(){abrirNaCidade(e,cid,preco);};
+   d.appendChild(b);
+   /* supermercados que ja existem na cidade, para comprar prontos */
+   existentesDaCidade(e,cid).forEach(function(ex){
+    var b2=document.createElement("button");b2.className="laranja";
+    b2.textContent="🛒 COMPRAR "+ex.nome.toUpperCase()+" (já existe) — "+reais(ex.preco);
+    b2.onclick=function(){comprarExistente(e,cid,ex);};
+    d.appendChild(b2);
+    var info=document.createElement("p");info.className="pequeno meio";
+    info.textContent=ex.nome+": já vem com funcionários e estoque cheio, vendendo.";
+    d.appendChild(info);
+   });
+  }
+  div.appendChild(d);
+ });
+}
+function existentesDaCidade(e,cid){
+ var base=precoCidade(cid,e[2]);
+ var nomes=["Supermercado Central de "+cid,"Mercadão "+cid,"Supermercado Bom Preço de "+cid];
+ return nomes.map(function(n,i){
+  return {nome:n,preco:Math.round(base*(1.15+i*0.3)/1000)*1000,func:6+i*4,estoque:700+i*350};
+ });
+}
+function novaLojaCidade(nome,cidade,uf,lat,lon){
+ var l=lojaNova(nome,cidade+" — "+uf,0,true);
+ l.cidade=cidade;l.uf=uf;
+ l.lat=lat+(Math.random()-0.5)*0.7;l.lon=lon+(Math.random()-0.5)*0.7;
+ return l;
+}
+function abrirNaCidade(e,cid,preco){
+ if(S.dinheiro<preco){alert("Ainda não dá para abrir em "+cid+".\nPrecisa de "+reais(preco)+" e você tem "+reais(S.dinheiro)+".\nContinue vendendo!");return;}
+ if(!confirm("Abrir um supermercado novo em "+cid+" — "+e[0]+" por "+reais(preco)+"?"))return;
+ S.dinheiro-=preco;
+ var l=novaLojaCidade("Supermercado RS "+cid,cid,e[0],e[3],e[4]);
+ l.estoque=400;
+ S.lojas.push(l);
+ salvar();atualizarBarra();montarFiliais();
+ alert("🎉 Você abriu o Supermercado RS em "+cid+" — "+e[0]+"!\nAgora contrate gerente, RH e a equipe dela.");
+ aviso("🏪 Loja nova em "+cid+" — "+e[0]+"! Veja no mapa e na câmera.");
+}
+function comprarExistente(e,cid,ex){
+ if(S.dinheiro<ex.preco){alert("Ainda não dá para comprar o "+ex.nome+".\nPrecisa de "+reais(ex.preco)+" e você tem "+reais(S.dinheiro)+".\nContinue vendendo!");return;}
+ if(!confirm("Comprar o "+ex.nome+", que já existe em "+cid+" — "+e[0]+", por "+reais(ex.preco)+"?\nEle já vem com funcionários e estoque cheio, vendendo."))return;
+ S.dinheiro-=ex.preco;
+ var l=novaLojaCidade(ex.nome,cid,e[0],e[3],e[4]);
+ l.estoque=ex.estoque;
+ /* equipe que ja trabalhava la continua com voce */
+ l.func.caixa=2;l.func.embalador=1;l.func.repositor=2;l.func.padaria=1;l.func.frios=1;
+ l.func.acougue=1;l.func.fiscal=1;l.func.gerente=1;l.func.rh=1;
+ if(ex.func>11){l.func.caixa+=2;l.func.repositor+=2;}
+ S.lojas.push(l);
+ salvar();atualizarBarra();montarFiliais();
+ alert("🎉 Você comprou o "+ex.nome+" em "+cid+" — "+e[0]+"!\nEle já está vendendo, com a equipe e o estoque dele.");
+ aviso("🛒 "+ex.nome+" agora é seu! Veja no mapa e na câmera.");
+}
+
 /* ---------- FILIAIS ---------- */
 function montarFiliais(){
+ desenhaMapaSuper(); montarEstadosSuper(); montarCidadesSuper();
  var div=document.getElementById("listaFiliais"); div.innerHTML="";
  S.lojas.forEach(function(l,i){
   var d=document.createElement("div"); d.className="cartao";
