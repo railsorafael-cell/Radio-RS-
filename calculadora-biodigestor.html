@@ -1,0 +1,227 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Calculadora Biodigestor</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#e8f5e9;color:#123;padding:16px}
+h1{font-size:34px;text-align:center;margin:8px 0 4px}.sub{text-align:center;font-size:20px;margin-bottom:16px}
+.card{background:#fff;border-radius:20px;padding:18px;margin:14px 0;box-shadow:0 3px 12px #0002}
+label{display:block;font-size:24px;font-weight:bold;margin:14px 0 6px}
+input,select{width:100%;font-size:32px;padding:14px;border:3px solid #2e7d32;border-radius:14px;text-align:center;background:#fff}
+button{width:100%;font-size:28px;font-weight:bold;padding:18px;border:0;border-radius:16px;background:#2e7d32;color:#fff;margin-top:18px}
+button.copiar{background:#1565c0}
+.linha{font-size:24px;padding:12px 4px;border-bottom:2px solid #ddd;display:flex;justify-content:space-between;gap:10px}
+.linha b{white-space:nowrap;text-align:right}.verde{color:#2e7d32}.marrom{color:#6d4c41}.azul{color:#1565c0}
+.aviso{font-size:21px;line-height:1.45}.grande{font-size:30px;font-weight:bold;text-align:center}
+.auto{background:#fce4ec;border:3px solid #c2185b;border-radius:16px;padding:16px;margin-top:16px;font-size:27px;font-weight:bold;text-align:center;line-height:1.35}.auto small{display:block;font-size:19px;font-weight:normal;margin-top:6px}
+.animais{font-size:28px;font-weight:bold;text-align:center;background:#fff3e0;border:3px solid #ef6c00;border-radius:16px;padding:14px;margin-top:18px}
+.dica{font-size:19px;text-align:center;color:#444;margin-top:6px}
+.modelos{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.modelo{font-size:21px;padding:16px 8px;margin:0;background:#e0e0e0;color:#123;border:3px solid #9e9e9e;line-height:1.25}
+.modelo.ativo{background:#2e7d32;color:#fff;border-color:#1b5e20}
+.modelo small{display:block;font-size:16px;font-weight:normal;margin-top:4px}
+</style></head><body>
+<h1>♻️ Calculadora<br>Biodigestor</h1>
+<div class="sub">Porco, vaca, boi, cabrito,<br>galinha, cachorro e outros</div>
+<div class="card">
+<label>1) Qual é o modelo do biodigestor?</label>
+<div class="modelos" id="modelos"></div>
+<div class="auto" id="modeloInfo" style="background:#e8f5e9;border-color:#2e7d32"></div>
+<label id="rotuloA">2) Largura do buraco (centímetros)</label>
+<input id="medidaA" type="number" inputmode="decimal" value="90">
+<label id="rotuloB">3) Fundura do buraco (metros)</label>
+<input id="medidaB" type="number" inputmode="decimal" value="30">
+<div id="campoC" style="display:none">
+<label id="rotuloC">Comprimento (metros)</label>
+<input id="medidaC" type="number" inputmode="decimal" value="20">
+</div>
+<div class="animais">🐷🐮🐔 Quantos animais?</div>
+<div class="dica">Coloca só os que você tem.<br>Quem não tem, deixa 0.</div>
+<label>🐷 Quantos porcos?</label>
+<input id="porcos" type="number" inputmode="numeric" value="70">
+<label>🐷 Matrizes para esses porcos<br>(mostra automático)</label>
+<input id="matrizes" type="number" inputmode="numeric" value="7">
+<div class="auto" id="autoMatrizes"></div>
+<label>🐮 Quantas vacas?</label>
+<input id="vacas" type="number" inputmode="numeric" value="0">
+<label>🐂 Quantos bois?</label>
+<input id="bois" type="number" inputmode="numeric" value="0">
+<label>🐐 Quantos cabritos?</label>
+<input id="cabritos" type="number" inputmode="numeric" value="0">
+<label>🐔 Quantas galinhas?</label>
+<input id="galinhas" type="number" inputmode="numeric" value="0">
+<label>🐶 Quantos cachorros?</label>
+<input id="cachorros" type="number" inputmode="numeric" value="0">
+<label>🐾 Outro animal: qual é o nome?</label>
+<input id="outroNome" type="text" placeholder="Exemplo: cavalo" value="">
+<label>🐾 Quantos desse outro animal?</label>
+<input id="outroQtd" type="number" inputmode="numeric" value="0">
+<label>🐾 Ele é pequeno, médio ou grande?</label>
+<select id="outroTamanho">
+<option value="0.5">Pequeno</option>
+<option value="2" selected>Médio</option>
+<option value="10">Grande</option>
+<option value="25">Bem grande, tipo vaca</option>
+</select>
+<button onclick="calcular()">CALCULAR</button>
+</div>
+<div class="card" id="resultado"></div>
+<div class="card aviso" id="analise">
+<div class="grande">Análise do dejeto</div>
+<p>✅ Sólidos: <b id="solidos">perto de 6%</b> na mistura</p>
+<p>✅ pH: entre <b>6,8 e 7,5</b></p>
+<p>✅ Sem produto químico forte</p>
+<p>✅ Sem desinfetante</p>
+<p>🐮 Vaca e boi: dejeto com mais fibra, mistura bem com água.</p>
+<p>🐔 Galinha e 🐶 cachorro: dejeto forte, coloca pouco de cada vez e mais água.</p>
+<p>Se estiver muito grosso, coloca mais água.<br>Se estiver muito ralo, coloca mais dejeto.</p>
+<p><b>Profissional conferir antes de montar.</b></p>
+</div>
+<button class="copiar" onclick="copiar()">COPIAR O RESULTADO</button>
+<script>
+let texto="";
+// Conta simples de dejeto por dia, em litros. Pode mudar pelo tamanho e pela comida do animal.
+const ANIMAIS=[
+ {id:"porcos",nome:"porcos",icone:"🐷",porDia:5},
+ {id:"matrizes",nome:"matrizes",icone:"🐷",porDia:10},
+ {id:"vacas",nome:"vacas",icone:"🐮",porDia:25},
+ {id:"bois",nome:"bois",icone:"🐂",porDia:30},
+ {id:"cabritos",nome:"cabritos",icone:"🐐",porDia:1},
+ {id:"galinhas",nome:"galinhas",icone:"🐔",porDia:0.1},
+ {id:"cachorros",nome:"cachorros",icone:"🐶",porDia:0.3}
+];
+// Cada modelo tem sua conta: forma, quanto encher, parte de dejeto na mistura e sólidos.
+const MODELOS=[
+ {id:"buraco",nome:"Buraco redondo / manilha",detalhe:"tipo fossa, igual ao do pai",forma:"cilindroCm",
+  rotulos:["2) Largura do buraco (centímetros)","3) Fundura do buraco (metros)"],padrao:[90,30],
+  encher:0.80,parteDejeto:0.50,solidos:"perto de 6%",
+  info:"Buraco redondo de manilha, tipo fossa. Enche 80%, metade dejeto e metade água."},
+ {id:"lagoa",nome:"Lagoa Coberta",detalhe:"lagoa grande com lona por cima",forma:"retangulo",
+  rotulos:["2) Largura da lagoa (metros)","3) Fundura da lagoa (metros)","4) Comprimento da lagoa (metros)"],padrao:[10,3,20],
+  encher:0.85,parteDejeto:0.33,solidos:"perto de 2% a 3%, bem diluído",
+  info:"Lagoa Coberta: retângulo grande coberto com lona. Enche 85%, 1 parte de dejeto para 2 partes de água."},
+ {id:"cstr",nome:"CSTR",detalhe:"tanque redondo que mistura",forma:"cilindroM",
+  rotulos:["2) Largura do tanque (metros)","3) Altura do tanque (metros)"],padrao:[3,4],
+  encher:0.85,parteDejeto:0.60,solidos:"perto de 6% a 10%",
+  info:"CSTR: tanque redondo que mistura o dejeto. Enche 85%, mais dejeto e menos água."},
+ {id:"canadense",nome:"Canadense",detalhe:"vala comprida com lona",forma:"retangulo",
+  rotulos:["2) Largura da vala (metros)","3) Fundura da vala (metros)","4) Comprimento da vala (metros)"],padrao:[3,2,10],
+  encher:0.80,parteDejeto:0.50,solidos:"perto de 6%",
+  info:"Canadense: vala comprida coberta com lona. Enche 80%, metade dejeto e metade água."},
+ {id:"indiano",nome:"Indiano",detalhe:"redondo com tampa que sobe",forma:"cilindroM",
+  rotulos:["2) Largura do biodigestor (metros)","3) Fundura do biodigestor (metros)"],padrao:[2,3],
+  encher:0.80,parteDejeto:0.50,solidos:"perto de 6%",
+  info:"Indiano: redondo, com tampa do gás que sobe e desce. Enche 80%, metade dejeto e metade água."},
+ {id:"chines",nome:"Chinês",detalhe:"redondo enterrado, tampa fixa",forma:"cilindroM",
+  rotulos:["2) Largura do biodigestor (metros)","3) Fundura do biodigestor (metros)"],padrao:[3,2.5],
+  encher:0.85,parteDejeto:0.50,solidos:"perto de 6%",
+  info:"Chinês: redondo enterrado, com tampa fixa. Enche 85%, metade dejeto e metade água."},
+ {id:"tubular",nome:"Tubular / bolsa",detalhe:"bolsa comprida tipo salsicha",forma:"tubular",
+  rotulos:["2) Largura da bolsa (metros)","3) Comprimento da bolsa (metros)"],padrao:[1.5,10],
+  encher:0.75,parteDejeto:0.50,solidos:"perto de 6%",
+  info:"Tubular: bolsa comprida de lona. Enche só 75%, para deixar espaço para o gás."}
+];
+let modeloAtual=MODELOS[0];
+function numero(n){return Math.round(n).toLocaleString("pt-BR")}
+function numeroDia(n){
+ if(n>=10)return "± "+numero(n);
+ return "± "+n.toLocaleString("pt-BR",{maximumFractionDigits:1});
+}
+function valor(id){return parseFloat(String(document.getElementById(id).value).replace(",","."))||0}
+function montarModelos(){
+ document.getElementById("modelos").innerHTML=MODELOS.map(m=>
+  `<button type="button" class="modelo${m.id===modeloAtual.id?" ativo":""}" onclick="escolherModelo('${m.id}')">${m.nome}<small>${m.detalhe}</small></button>`).join("");
+}
+function escolherModelo(id){
+ modeloAtual=MODELOS.find(m=>m.id===id)||MODELOS[0];
+ montarModelos();
+ document.getElementById("modeloInfo").innerHTML=modeloAtual.info;
+ document.getElementById("rotuloA").textContent=modeloAtual.rotulos[0];
+ document.getElementById("rotuloB").textContent=modeloAtual.rotulos[1];
+ document.getElementById("medidaA").value=modeloAtual.padrao[0];
+ document.getElementById("medidaB").value=modeloAtual.padrao[1];
+ const temC=modeloAtual.rotulos.length>2;
+ document.getElementById("campoC").style.display=temC?"block":"none";
+ if(temC){
+   document.getElementById("rotuloC").textContent=modeloAtual.rotulos[2];
+   document.getElementById("medidaC").value=modeloAtual.padrao[2];
+ }
+ document.getElementById("solidos").textContent=modeloAtual.solidos;
+ calcular(false);
+}
+function volumeModelo(a,b,c){
+ if(modeloAtual.forma==="cilindroCm"){const r=(a/100)/2;return Math.PI*r*r*b*1000}
+ if(modeloAtual.forma==="cilindroM"){const r=a/2;return Math.PI*r*r*b*1000}
+ if(modeloAtual.forma==="retangulo"){return a*b*c*1000}
+ if(modeloAtual.forma==="tubular"){const r=a/2;return Math.PI*r*r*b*1000}
+ return 0;
+}
+function calcular(rolar=true){
+ const a=valor("medidaA"), b=valor("medidaB"), c=valor("medidaC");
+ const lista=ANIMAIS.map(x=>({...x,qtd:Math.max(0,parseInt(document.getElementById(x.id).value)||0)}));
+ const outroQtd=Math.max(0,parseInt(document.getElementById("outroQtd").value)||0);
+ const outroNome=(document.getElementById("outroNome").value||"outro animal").trim()||"outro animal";
+ const outroPorDia=parseFloat(document.getElementById("outroTamanho").value)||2;
+ if(outroQtd>0)lista.push({id:"outro",nome:outroNome,icone:"🐾",porDia:outroPorDia,qtd:outroQtd});
+ const totalAnimais=lista.reduce((s,x)=>s+x.qtd,0);
+ const precisaC=modeloAtual.rotulos.length>2;
+ if(!(a>0&&b>0&&(!precisaC||c>0)&&totalAnimais>0)){alert("Coloca as medidas e pelo menos um animal.");return}
+ const volume=volumeModelo(a,b,c);
+ const mistura=volume*modeloAtual.encher;
+ const dejeto=mistura*modeloAtual.parteDejeto;
+ const agua=mistura-dejeto;
+ const porDia=lista.reduce((s,x)=>s+x.qtd*x.porDia,0);
+ const dias=porDia>0?Math.ceil(dejeto/porDia):0;
+ const cargaMisturaDia=porDia/modeloAtual.parteDejeto;
+ const retencao=cargaMisturaDia>0?Math.round(mistura/cargaMisturaDia):0;
+ const porcos=lista[0].qtd, matrizes=lista[1].qtd;
+ const encherPct=Math.round(modeloAtual.encher*100);
+ let linhasAnimais="";
+ lista.filter(x=>x.qtd>0).forEach(x=>{
+   linhasAnimais+=`<div class="linha"><span>${x.icone} ${x.qtd} ${x.nome} por dia*</span><b>${numeroDia(x.qtd*x.porDia)} litros</b></div>`;
+ });
+ document.getElementById("resultado").innerHTML=
+ `<div class="grande">Resultado</div>
+ <div class="linha"><span>Modelo</span><b>${modeloAtual.nome}</b></div>
+ <div class="linha"><span>Volume total</span><b>${numero(volume)} litros</b></div>
+ <div class="linha verde"><span>Encher ${encherPct}%</span><b>${numero(mistura)} litros</b></div>
+ <div class="linha marrom"><span>Dejeto dos animais</span><b>${numero(dejeto)} litros</b></div>
+ <div class="linha azul"><span>Água</span><b>${numero(agua)} litros</b></div>
+ <div class="linha"><span>Matrizes para ${porcos} porcos</span><b>${matrizes} matrizes</b></div>
+ ${linhasAnimais}
+ <div class="linha"><span><b>Todos os animais por dia*</b></span><b>${numeroDia(porDia)} litros</b></div>
+ <div class="linha"><span>Tempo para juntar*</span><b>± ${dias} dias</b></div>
+ <div class="linha"><span>Tempo que fica dentro*</span><b>± ${retencao} dias</b></div>
+ <p class="aviso">*Conta simples do dejeto por dia: porco ±5 litros, matriz ±10, vaca ±25, boi ±30, cabrito ±1, galinha ±0,1 e cachorro ±0,3. Pode mudar pelo tamanho e pela comida do animal. O tempo que fica dentro é a mistura dividida pela carga de cada dia.</p>`;
+ const animaisTexto=lista.filter(x=>x.qtd>0).map(x=>`${x.qtd} ${x.nome}`).join(", ");
+ const medidas=modeloAtual.rotulos.map((r,i)=>`${r.replace(/^\d+\) /,"")}: ${[a,b,c][i]}`).slice(0,modeloAtual.rotulos.length).join("\n");
+ texto=`Calculadora Biodigestor\nModelo: ${modeloAtual.nome} (${modeloAtual.detalhe})\n${medidas}\nAnimais: ${animaisTexto}\nMatrizes para ${porcos} porcos: ${matrizes} (conta simples: 1 matriz = 10 porcos)\nVolume total: ${numero(volume)} litros\nEncher ${encherPct}%: ${numero(mistura)} litros de mistura\nDejeto dos animais: ${numero(dejeto)} litros\nÁgua: ${numero(agua)} litros\nDejeto por dia: ${numeroDia(porDia)} litros\nTempo para juntar: ± ${dias} dias\nTempo que fica dentro: ± ${retencao} dias\nAnálise: sólidos ${modeloAtual.solidos} e pH entre 6,8 e 7,5, sem produto químico forte e sem desinfetante. Galinha e cachorro: dejeto forte, pouco de cada vez e mais água. Profissional conferir antes de montar.`;
+ if(rolar)document.getElementById("resultado").scrollIntoView({behavior:"smooth"});
+}
+function copiar(){
+ if(!texto)calcular(false);
+ if(navigator.clipboard){navigator.clipboard.writeText(texto).then(()=>alert("Copiado!"))}
+ else{prompt("Copia aqui:",texto)}
+}
+function mostrarAuto(){
+ const porcos=parseInt(document.getElementById("porcos").value)||0;
+ const matrizes=parseInt(document.getElementById("matrizes").value)||0;
+ document.getElementById("autoMatrizes").innerHTML=`🐷 ${porcos} porcos = ${matrizes} matrizes<small>Conta simples: 1 matriz para cada 10 porcos. Pode mudar de uma criação para outra.</small>`;
+}
+document.getElementById("porcos").addEventListener("input",()=>{
+ const porcos=parseInt(document.getElementById("porcos").value)||0;
+ document.getElementById("matrizes").value=Math.ceil(porcos/10);
+ mostrarAuto(); calcular(false);
+});
+document.getElementById("matrizes").addEventListener("input",()=>{
+ const matrizes=parseInt(document.getElementById("matrizes").value)||0;
+ document.getElementById("porcos").value=matrizes*10;
+ mostrarAuto(); calcular(false);
+});
+["medidaA","medidaB","medidaC","vacas","bois","cabritos","galinhas","cachorros","outroQtd","outroNome","outroTamanho"].forEach(id=>{
+ document.getElementById(id).addEventListener("input",()=>calcular(false));
+ document.getElementById(id).addEventListener("change",()=>calcular(false));
+});
+montarModelos();
+document.getElementById("modeloInfo").innerHTML=modeloAtual.info;
+mostrarAuto();
+calcular(false);
+</script></body></html>
